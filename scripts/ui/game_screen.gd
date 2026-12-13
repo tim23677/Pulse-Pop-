@@ -253,7 +253,7 @@ func _finish(title: String, won: bool = false) -> void:
 	var stars := Challenges.stars_for(level_def, game) if won else 0
 	var run := {
 		"mode": mode, "score": game.score, "pulses": game.pulses_used, "cleared": game.total_cleared,
-		"chain": game.best_chain, "duration": elapsed, "perfect": game.perfect_clears,
+		"chain": game.best_chain, "duration": elapsed, "perfect": game.perfect_clears, "specials": game.specials_triggered,
 		"day": day, "challenge": opts.get("level", 0), "won": won, "stars": stars,
 	}
 	var summary: Dictionary = Save.record_run(run)

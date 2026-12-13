@@ -13,6 +13,7 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 		"leaderboards": return leaderboards(main)
 		"shop": return shop(main)
 		"help": return help(main)
+		"rewards": return rewards(main)
 		"about": return text_page(main, "About", ABOUT)
 		"privacy": return text_page(main, "Privacy", PRIVACY)
 		"support": return text_page(main, "Support", SUPPORT)
@@ -87,7 +88,10 @@ static func menu(main: Control) -> Control:
 
 	var lv: int = Save.level()
 	var top := UIKit.hbox(16)
-	top.add_child(UIKit.lbl("LEVEL %d" % lv, 34, Color(1, 1, 1, 0.8)))
+	var lv_label := UIKit.lbl("LEVEL %d" % lv, 34, Color(1, 1, 1, 0.8))
+	lv_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lv_label.custom_minimum_size = Vector2(230, 0)
+	top.add_child(lv_label)
 	var xp := UIKit.bar(Save.level_progress(), accent, 20)
 	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -133,7 +137,7 @@ static func menu(main: Control) -> Control:
 		row2.add_child(b)
 	root.add_child(row2)
 	var row3 := UIKit.hbox(16)
-	for entry in [["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"], ["SETTINGS", "settings"], ["INFO", "about"]]:
+	for entry in [["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"], ["SETTINGS", "settings"], ["INFO", "about"]]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row3.add_child(b)
@@ -301,6 +305,74 @@ static func help(main: Control) -> Control:
 		c.add_child(UIKit.pad(v, 14))
 		p[1].add_child(c)
 	return p[0]
+
+
+static func rewards(main: Control) -> Control:
+	var p := page(main, "Rewards")
+	var accent := UIKit.accent()
+	Save.refresh_day()
+	var day := Progression.effective_day(Save.data, SaveStore.day_number())
+	p[1].add_child(UIKit.lbl("Coins: %d" % Inventory.coins(Save.data), 36, Color(1, 0.85, 0.3)))
+	# daily reward
+	var rw: Dictionary = Save.data["rewards"]
+	var can := Progression.can_claim_daily(Save.data, SaveStore.day_number())
+	var next_streak := int(rw["streak"]) + 1 if int(rw["last_claim_day"]) == day - 1 else 1
+	var daily_text := "Daily reward: %d coins" % int(Progression.DAILY_REWARD_COINS[(next_streak - 1) % 7]) if can else "Daily reward claimed. Streak %d" % int(rw["streak"])
+	var db := UIKit.btn(daily_text, accent if can else Color(1, 1, 1, 0.3), 110, 34)
+	db.disabled = not can
+	db.pressed.connect(func() -> void:
+		var r := Progression.claim_daily(Save.data, SaveStore.day_number())
+		if r["ok"]:
+			Save.save()
+			Sfx.play("coin")
+		main.show_screen("rewards"))
+	p[1].add_child(db)
+	p[1].add_child(UIKit.lbl("Streak freezes: %d (one is earned every 7 days, it covers one missed day)" % int(rw["freezes"]), 26, Color(1, 1, 1, 0.55)))
+	# quests
+	for scope in ["daily", "weekly"]:
+		p[1].add_child(UIKit.lbl("Daily quests" if scope == "daily" else "Weekly quests", 40, Color.WHITE))
+		var items: Array = Save.data["quests"][scope]["items"]
+		for i in items.size():
+			p[1].add_child(_quest_row(main, scope, i, items[i]))
+	# season
+	var info := Progression.season_info(day)
+	var sx := int(Save.data["season"]["xp"])
+	var tier := Progression.season_tier(sx)
+	p[1].add_child(UIKit.lbl("Season: %s (%d days left)" % [info["name"], info["days_left"]], 40, Color.WHITE))
+	p[1].add_child(UIKit.lbl("Tier %d of %d. Rewards are cosmetic and coins only." % [tier, Progression.SEASON_TIERS], 28, Color(1, 1, 1, 0.6)))
+	var into := float(sx % Progression.SEASON_XP_PER_TIER) / Progression.SEASON_XP_PER_TIER if tier < Progression.SEASON_TIERS else 1.0
+	p[1].add_child(UIKit.bar(into, accent, 20))
+	var claimable := 0
+	for t in range(1, tier + 1):
+		if not Save.data["season"]["claimed"].has(str(t)):
+			claimable += 1
+	var cb := UIKit.btn("Claim %d season reward%s" % [claimable, "" if claimable == 1 else "s"] if claimable > 0 else "No season rewards waiting",
+		accent if claimable > 0 else Color(1, 1, 1, 0.3), 100, 32)
+	cb.disabled = claimable == 0
+	cb.pressed.connect(func() -> void:
+		for t in range(1, tier + 1):
+			Progression.claim_season_tier(Save.data, SaveStore.day_number(), t)
+		Save.save()
+		Sfx.play("coin")
+		main.show_screen("rewards"))
+	p[1].add_child(cb)
+	return p[0]
+
+
+static func _quest_row(main: Control, scope: String, index: int, it: Dictionary) -> Control:
+	var q := Progression.quest_def(it["id"])
+	var done := Progression.quest_done(it)
+	var label := "%s   %d / %d   (+%d coins)" % [q[1], int(it["progress"]), int(q[4]), int(q[5])]
+	if it["claimed"]:
+		label = "%s   claimed" % q[1]
+	var b := UIKit.btn(label, UIKit.accent() if done and not it["claimed"] else Color(1, 1, 1, 0.4), 90, 28)
+	b.disabled = not done or it["claimed"]
+	b.pressed.connect(func() -> void:
+		if Progression.claim_quest(Save.data, scope, index)["ok"]:
+			Save.save()
+			Sfx.play("coin")
+		main.show_screen("rewards"))
+	return b
 
 
 static func cosmetics(main: Control) -> Control:

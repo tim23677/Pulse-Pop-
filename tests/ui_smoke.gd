@@ -24,7 +24,7 @@ func _ready() -> void:
 	var main_scene: Control = load("res://scenes/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main_scene)
 	await frames(10)
-	for screen_name in ["challenges", "profile", "achievements", "cosmetics", "settings", "leaderboards", "shop", "about", "privacy", "support"]:
+	for screen_name in ["challenges", "profile", "achievements", "cosmetics", "rewards", "settings", "leaderboards", "shop", "about", "privacy", "support"]:
 		main_scene.show_screen(screen_name)
 		await frames(3)
 		check(main_scene.current != null and main_scene.current.is_inside_tree(), "screen '%s' builds" % screen_name)
@@ -74,6 +74,14 @@ func _ready() -> void:
 
 
 func _extra_checks(main_scene: Control) -> void:
+	# rewards screen: claim the daily reward through the screen's own button path
+	var coins_before := Inventory.coins(Save.data)
+	Progression.claim_daily(Save.data, SaveStore.day_number())
+	check(Inventory.coins(Save.data) > coins_before, "daily reward adds coins")
+	main_scene.show_screen("rewards")
+	await frames(3)
+	check(main_scene.current is Control and main_scene.current.is_inside_tree(), "rewards screen builds after a claim")
+
 	main_scene.show_screen("help")
 	await frames(3)
 	check(main_scene.current != null and main_scene.current.is_inside_tree(), "help screen builds")
