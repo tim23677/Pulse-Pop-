@@ -47,6 +47,7 @@ static func default_data() -> Dictionary:
 		"rewards": {"last_claim_day": -1, "streak": 0, "freezes": 0, "max_day_seen": 0},
 		"season": {"id": "", "xp": 0, "claimed": {}},
 		"resume": {},
+		"entitlements": {"products": {}, "transactions": {}},
 	}
 
 
@@ -184,6 +185,9 @@ static func _sanitize(d: Dictionary) -> void:
 	rw["freezes"] = clampi(int(rw["freezes"]), 0, Progression.MAX_FREEZES)
 	if not (d["resume"] is Dictionary):
 		d["resume"] = {}
+	for key in d["entitlements"]["products"].keys():
+		if not PurchaseService.PRODUCTS.has(key):
+			d["entitlements"]["products"].erase(key)
 
 
 # ---- saving ----------------------------------------------------------------------------------------------
@@ -386,7 +390,7 @@ func has_resume() -> bool:
 static func _merge_into(target: Dictionary, source: Dictionary) -> void:
 	for k in source:
 		if target.has(k) and target[k] is Dictionary and source[k] is Dictionary:
-			if target[k].is_empty() or k in ["owned", "daily_scores", "achievements", "challenges", "claimed", "resume"]:
+			if target[k].is_empty() or k in ["owned", "daily_scores", "achievements", "challenges", "claimed", "resume", "products", "transactions"]:
 				target[k] = source[k].duplicate(true)
 			else:
 				_merge_into(target[k], source[k])

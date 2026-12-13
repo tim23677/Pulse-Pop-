@@ -40,6 +40,8 @@ func _init() -> void:
 	SuiteSpecials.new().run(self)
 	SuiteSave.new().run(self)
 	SuiteTutorial.new().run(self)
+	SuiteServices.new().run(self)
+	SuiteOnline.new().run(self)
 	test_greedy_bot_on_challenges()
 	print("")
 	print("Result: %d passed, %d failed (%.1fs)" % [passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])

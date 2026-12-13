@@ -44,3 +44,32 @@ static func play_greedy(seed_value: int, config: Dictionary = {}, stop: Callable
 		game.apply_pulse(best.x, best.y)
 		guard += 1
 	return game
+
+
+## Beam search for a tap sequence that satisfies `goal` (Callable(game) -> bool) within the game's pulse budget.
+## `progress` is a Callable(game) -> float used to rank states (higher is better). Returns the tap log
+## (cell indices, row * 7 + col) or an empty array if none was found. The game is deterministic for a
+## given seed and config, so a returned log is a verifiable solution (see PulseGame.replay).
+static func search(seed_value: int, config: Dictionary, goal: Callable, progress: Callable, width: int = 40) -> Array:
+	var root := PulseGame.new()
+	root.setup(seed_value, config)
+	if goal.call(root):
+		return []
+	var beam: Array = [root]
+	for _depth in int(root.cfg["pulses"]) + 2:
+		var next: Array = []
+		for g: PulseGame in beam:
+			for m in g.valid_pulses():
+				var child := g.clone()
+				child.apply_pulse(m.x, m.y)
+				if goal.call(child):
+					return child.tap_log.duplicate()
+				if not child.game_over:
+					next.append([float(progress.call(child)) + float(child.pulses_left) * 25.0, child])
+		if next.is_empty():
+			return []
+		next.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		beam = []
+		for k in mini(width, next.size()):
+			beam.append(next[k][1])
+	return []
