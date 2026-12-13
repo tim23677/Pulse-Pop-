@@ -1,1 +1,88 @@
 extends Control
+## Root: owns the background, safe-area margins and screen switching.
+
+var holder: MarginContainer
+var bg: Control
+var current: Control
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg = BackgroundFx.new()
+	add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder = MarginContainer.new()
+	add_child(holder)
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_apply_safe_area()
+	get_tree().root.size_changed.connect(_apply_safe_area)
+	Save.changed.connect(func() -> void: bg.queue_redraw())
+	show_splash()
+
+
+func _apply_safe_area() -> void:
+	var win := Vector2(get_tree().root.size)
+	var safe := DisplayServer.get_display_safe_area()
+	var screen := Vector2(DisplayServer.screen_get_size())
+	var scale_x := size.x / maxf(win.x, 1.0)
+	var scale_y := size.y / maxf(win.y, 1.0)
+	var left := maxf(0.0, safe.position.x) * scale_x * (win.x / maxf(screen.x, 1.0))
+	var top := maxf(0.0, safe.position.y) * scale_y * (win.y / maxf(screen.y, 1.0))
+	var right := maxf(0.0, screen.x - safe.end.x) * scale_x * (win.x / maxf(screen.x, 1.0))
+	var bottom := maxf(0.0, screen.y - safe.end.y) * scale_y * (win.y / maxf(screen.y, 1.0))
+	holder.add_theme_constant_override("margin_left", int(left) + 40)
+	holder.add_theme_constant_override("margin_right", int(right) + 40)
+	holder.add_theme_constant_override("margin_top", int(top) + 40)
+	holder.add_theme_constant_override("margin_bottom", int(bottom) + 40)
+
+
+func _swap(screen: Control) -> void:
+	if current != null:
+		current.queue_free()
+	current = screen
+	screen.modulate.a = 0.0
+	holder.add_child(screen)
+	var tw := screen.create_tween()
+	tw.tween_property(screen, "modulate:a", 1.0, 0.18)
+
+
+func show_splash() -> void:
+	var s := Control.new()
+	var title := UIKit.lbl("PULSE POP", 120, UIKit.accent())
+	title.set_anchors_preset(Control.PRESET_CENTER)
+	title.size = Vector2(900, 160)
+	title.position = Vector2(-450, -80)
+	s.add_child(title)
+	var sub := UIKit.lbl("one tap. one pulse. a chain reaction.", 34, Color(1, 1, 1, 0.6))
+	sub.set_anchors_preset(Control.PRESET_CENTER)
+	sub.size = Vector2(900, 60)
+	sub.position = Vector2(-450, 80)
+	s.add_child(sub)
+	_swap(s)
+	var tw := title.create_tween().set_loops(2)
+	title.pivot_offset = Vector2(450, 80)
+	tw.tween_property(title, "scale", Vector2(1.05, 1.05), 0.4)
+	tw.tween_property(title, "scale", Vector2.ONE, 0.4)
+	Sfx.play("pulse")
+	await get_tree().create_timer(1.3).timeout
+	if current == s:
+		show_menu()
+
+
+func show_menu() -> void:
+	_swap(Screens.menu(self))
+
+
+func show_screen(screen_name: String, arg: Variant = null) -> void:
+	_swap(Screens.build(self, screen_name, arg))
+
+
+func start_game(mode: String, opts: Dictionary = {}) -> void:
+	var g := GameScreen.new()
+	g.setup(self, mode, opts)
+	_swap(g)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not (current is GameScreen):
+		show_menu()

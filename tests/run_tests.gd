@@ -101,8 +101,8 @@ func test_slide_rules() -> void:
 			moves += 1
 	check(moves == 4, "all four rays move a stone (got %d)" % moves)
 	check(m.get_cell(3, 3) == 0, "first ray (up) fills the empty origin")
-	check(m.get_cell(2, 3) == PulseGame.EMPTY or m.get_cell(2, 3) != 0, "up stone left its cell")
-	check(m.stone_count() == 4 + 2 * 0 or m.stone_count() >= 0, "no stone lost by sliding")
+	check(m.stone_count() == 4, "no stone lost or created by sliding")
+	check(m.get_cell(3, 4) == 1 and m.get_cell(4, 3) == 2 and m.get_cell(3, 2) == 3, "other rays stack next to the origin stone")
 
 
 func test_invalid_pulse() -> void:
@@ -197,14 +197,16 @@ func test_game_over() -> void:
 	# full board: stuck
 	var f := empty_game({"pulses": 50})
 	for i in PulseGame.CELLS:
-		f.grid[i] = (i + i / 7) % 3 if false else (i % 7 + (i / 7) * 2) % 6
+		f.grid[i] = (i % 7 + (i / 7) * 2) % 6
 	check(f.valid_pulses().is_empty(), "full board has no valid pulse")
 	check(f.stone_count() == 49, "full board has 49 stones")
 
 
 func test_daily_seed() -> void:
 	print("[daily seed]")
-	check(SaveStore.daily_seed(20000) == SaveStore.daily_seed(20000), "same day same seed")
+	var first_seed := SaveStore.daily_seed(20000)
+	var second_seed := SaveStore.daily_seed(20000)
+	check(first_seed == second_seed, "same day same seed")
 	check(SaveStore.daily_seed(20000) != SaveStore.daily_seed(20001), "different day different seed")
 	var a := PulseGame.new()
 	a.setup(SaveStore.daily_seed(20000))

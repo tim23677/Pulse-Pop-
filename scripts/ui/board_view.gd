@@ -1,0 +1,297 @@
+class_name BoardView
+extends Control
+## Draws the board and plays back the events produced by PulseGame. Contains no rules.
+
+signal cell_tapped(row: int, col: int)
+
+const STEP := 0.16
+
+var game: PulseGame
+var theme_id := "neon"
+var pulse_fx := "classic"
+var low_fx := false
+var busy := false
+var stones: Dictionary = {}
+var layer: Node2D
+var cs := 100.0
+var origin := Vector2.ZERO
+var preview := Vector2i(-1, -1)
+var pressing := false
+
+
+func _ready() -> void:
+	clip_contents = false
+	layer = Node2D.new()
+	add_child(layer)
+	resized.connect(_relayout)
+	_relayout()
+
+
+func bind(g: PulseGame) -> void:
+	game = g
+	sync_all()
+
+
+func _relayout() -> void:
+	cs = minf(size.x, size.y) / PulseGame.SIZE
+	origin = (size - Vector2(cs, cs) * PulseGame.SIZE) / 2.0
+	if layer != null:
+		layer.position = origin
+		for cell in stones:
+			stones[cell].position = _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
+			stones[cell].scale = Vector2.ONE
+			stones[cell].setup(stones[cell].color_index, stones[cell].color, cs * 0.34, low_fx)
+	queue_redraw()
+
+
+func _center(row: int, col: int) -> Vector2:
+	return Vector2((col + 0.5) * cs, (row + 0.5) * cs)
+
+
+func _tint(color_index: int) -> Color:
+	return Cosmetics.stone_color(theme_id, color_index)
+
+
+func _make_stone(row: int, col: int, color_index: int) -> StoneNode:
+	var s := StoneNode.new()
+	s.setup(color_index, _tint(color_index), cs * 0.34, low_fx)
+	s.position = _center(row, col)
+	layer.add_child(s)
+	stones[PulseGame.cell_index(row, col)] = s
+	return s
+
+
+func sync_all() -> void:
+	for cell in stones:
+		stones[cell].queue_free()
+	stones.clear()
+	if game == null:
+		return
+	for i in PulseGame.CELLS:
+		if game.grid[i] != PulseGame.EMPTY:
+			_make_stone(i / PulseGame.SIZE, i % PulseGame.SIZE, game.grid[i])
+	queue_redraw()
+
+
+func _draw() -> void:
+	var accent: Color = Cosmetics.theme(theme_id)["accent"]
+	var board_rect := Rect2(origin - Vector2(cs, cs) * 0.12, Vector2(cs, cs) * PulseGame.SIZE + Vector2(cs, cs) * 0.24)
+	draw_style_box(UIKit.style(Color(0, 0, 0, 0.35), Color(accent, 0.35), 36, 3), board_rect)
+	for r in PulseGame.SIZE:
+		for c in PulseGame.SIZE:
+			draw_circle(origin + _center(r, c), cs * 0.40, Color(1, 1, 1, 0.045))
+	if preview.x >= 0 and game != null and game.would_move(preview.x, preview.y):
+		var rng: int = game.cfg["range"]
+		for d in PulseGame.DIRS:
+			for k in range(1, rng + 1):
+				var r := preview.x + d.x * k
+				var c := preview.y + d.y * k
+				if not PulseGame.in_bounds(r, c):
+					break
+				draw_circle(origin + _center(r, c), cs * 0.40, Color(accent, 0.13))
+		draw_arc(origin + _center(preview.x, preview.y), cs * 0.44, 0.0, TAU, 40, accent, 5.0, true)
+	elif preview.x >= 0:
+		draw_arc(origin + _center(preview.x, preview.y), cs * 0.44, 0.0, TAU, 40, Color(1, 1, 1, 0.25), 3.0, true)
+
+
+func _cell_at(pos: Vector2) -> Vector2i:
+	var p := (pos - origin) / cs
+	var c := int(floor(p.x))
+	var r := int(floor(p.y))
+	if PulseGame.in_bounds(r, c):
+		return Vector2i(r, c)
+	return Vector2i(-1, -1)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			pressing = true
+			preview = _cell_at(event.position) if not busy else Vector2i(-1, -1)
+			queue_redraw()
+		else:
+			pressing = false
+			var cell := _cell_at(event.position)
+			preview = Vector2i(-1, -1)
+			queue_redraw()
+			if cell.x >= 0 and not busy:
+				cell_tapped.emit(cell.x, cell.y)
+	elif event is InputEventMouseMotion and pressing and not busy:
+		var cell := _cell_at(event.position)
+		if cell != preview:
+			preview = cell
+			queue_redraw()
+
+
+# ---- playback --------------------------------------------------------------------------
+
+func play(events: Array) -> void:
+	busy = true
+	var i := 0
+	while i < events.size():
+		if not is_inside_tree():
+			return
+		var type: String = events[i]["type"]
+		var j := i
+		while j < events.size() and events[j]["type"] == type:
+			j += 1
+		var run := events.slice(i, j)
+		i = j
+		match type:
+			"wave":
+				_wave(run[0])
+				await get_tree().create_timer(STEP * 1.3).timeout
+			"move":
+				await _moves(run)
+			"clear":
+				await _clears(run)
+			"spawn":
+				await _spawns(run)
+			"bonus":
+				_float_text("+%d PULSE" % run[0]["pulses"], size / 2.0, Color.WHITE, 1.0)
+			"perfect":
+				_float_text("PERFECT CLEAR!", size / 2.0 - Vector2(0, cs), Color(1, 0.9, 0.3), 1.4)
+				_shake(14.0)
+				Sfx.play("highscore")
+	busy = false
+	queue_redraw()
+
+
+func _wave(ev: Dictionary) -> void:
+	var cell: Vector2i = ev["cell"]
+	var accent: Color = Cosmetics.theme(theme_id)["accent"]
+	var fx: Dictionary = Cosmetics.PULSE_FX.get(pulse_fx, Cosmetics.PULSE_FX["classic"])
+	var center := origin + _center(cell.x, cell.y)
+	for n in int(fx["rings"]):
+		var ring := RingFx.new()
+		ring.position = center
+		ring.color = accent.lerp(Color.WHITE, 0.4 * n)
+		ring.width = 6.0
+		ring.sparks = bool(fx["sparks"]) and not low_fx
+		add_child(ring)
+		var reach := cs * (int(ev["range"]) + 0.6) * (1.0 - 0.18 * n)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(ring, "radius", reach, STEP * 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(0.05 * n)
+		tw.tween_property(ring, "modulate:a", 0.0, STEP * 2.2).set_delay(0.05 * n)
+		tw.chain().tween_callback(ring.queue_free)
+	Sfx.play("pulse")
+
+
+func _moves(run: Array) -> void:
+	var batch: Dictionary = {}
+	var any := false
+	for ev in run:
+		var from: Vector2i = ev["from"]
+		var to: Vector2i = ev["to"]
+		var fi := PulseGame.cell_index(from.x, from.y)
+		var ti := PulseGame.cell_index(to.x, to.y)
+		var node: StoneNode = stones.get(fi)
+		if node == null:
+			continue
+		if batch.has(node):
+			await get_tree().create_timer(STEP).timeout
+			batch.clear()
+		stones.erase(fi)
+		stones[ti] = node
+		batch[node] = true
+		any = true
+		var tw := create_tween()
+		tw.tween_property(node, "position", _center(to.x, to.y), STEP).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if any:
+		Sfx.play("move", 1.0, 0.7)
+		await get_tree().create_timer(STEP).timeout
+
+
+func _clears(run: Array) -> void:
+	var biggest := 0
+	var chain := 1
+	var pitch := 1.0
+	for ev in run:
+		var cells: Array = ev["cells"]
+		chain = int(ev["chain"])
+		biggest = maxi(biggest, cells.size())
+		var tint := _tint(int(ev["color"]))
+		var sum := Vector2.ZERO
+		for cell in cells:
+			var ci := PulseGame.cell_index(cell.x, cell.y)
+			sum += _center(cell.x, cell.y)
+			var node: StoneNode = stones.get(ci)
+			if node != null:
+				stones.erase(ci)
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(node, "scale", Vector2(1.5, 1.5), STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(node, "modulate:a", 0.0, STEP * 1.2)
+				tw.chain().tween_callback(node.queue_free)
+			if not low_fx:
+				_burst(origin + _center(cell.x, cell.y), tint, 10 + chain * 2)
+		var mid := origin + sum / cells.size()
+		_float_text("+%d" % ev["points"], mid, tint.lightened(0.4), 1.0 + 0.1 * minf(chain, 6))
+		if chain >= 2:
+			_float_text("CHAIN x%d" % chain, mid + Vector2(0, -cs * 0.6), Color.WHITE, 1.1 + 0.1 * minf(chain, 6))
+	pitch = 1.0 + 0.09 * (chain - 1)
+	Sfx.play("pop", pitch)
+	if chain >= 2:
+		Sfx.play("combo", pitch, 0.7)
+	Sfx.vibrate(20 + 10 * mini(chain, 5))
+	if biggest >= 5 or chain >= 3:
+		_shake(6.0 + 3.0 * mini(chain, 4))
+	await get_tree().create_timer(STEP * 1.5).timeout
+
+
+func _spawns(run: Array) -> void:
+	for ev in run:
+		var cell: Vector2i = ev["cell"]
+		var node := _make_stone(cell.x, cell.y, int(ev["color"]))
+		node.scale = Vector2.ZERO
+		var tw := create_tween()
+		tw.tween_property(node, "scale", Vector2.ONE, STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(STEP).timeout
+
+
+func _burst(pos: Vector2, tint: Color, amount: int) -> void:
+	var p := CPUParticles2D.new()
+	p.position = pos
+	p.emitting = false
+	p.one_shot = true
+	p.amount = amount
+	p.lifetime = 0.55
+	p.explosiveness = 1.0
+	p.spread = 180.0
+	p.direction = Vector2.UP
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = cs * 1.0
+	p.initial_velocity_max = cs * 2.6
+	p.scale_amount_min = cs * 0.05
+	p.scale_amount_max = cs * 0.1
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([tint.lightened(0.3), Color(tint, 0.0)])
+	p.color_ramp = grad
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
+
+func _float_text(text: String, pos: Vector2, tint: Color, scale_f: float) -> void:
+	var l := UIKit.lbl(text, int(cs * 0.42 * scale_f), tint)
+	l.size = Vector2(cs * 4.0, cs)
+	l.position = pos - l.size / 2.0
+	l.pivot_offset = l.size / 2.0
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("outline_size", 8)
+	l.z_index = 20
+	add_child(l)
+	l.scale = Vector2(0.4, 0.4)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", l.position.y - cs * 0.8, 0.9).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.55)
+	tw.chain().tween_callback(l.queue_free)
+
+
+func _shake(strength: float) -> void:
+	if low_fx:
+		return
+	var tw := create_tween()
+	for n in 5:
+		tw.tween_property(layer, "position", origin + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * (1.0 - n / 5.0), 0.035)
+	tw.tween_property(layer, "position", origin, 0.04)

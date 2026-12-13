@@ -1,0 +1,17 @@
+# UNTESTED: skeleton only. iOS builds need a macOS runner, an Apple Developer account, a
+# signing certificate and provisioning profile (as repository secrets) and Godot export templates.
+name: iOS release build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Not configured
+        run: |
+          echo "Godot exports an Xcode project here; signing and archiving need Apple credentials."
+          echo "See docs/RELEASE_CHECKLIST.md before enabling this job."
+          exit 1

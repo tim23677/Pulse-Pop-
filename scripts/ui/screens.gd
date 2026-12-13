@@ -1,0 +1,320 @@
+class_name Screens
+extends RefCounted
+## All menu-style screens, built in code from the UIKit helpers.
+
+
+static func build(main: Control, screen_name: String, _arg: Variant = null) -> Control:
+	match screen_name:
+		"challenges": return challenges(main)
+		"profile": return profile(main)
+		"achievements": return achievements(main)
+		"cosmetics": return cosmetics(main)
+		"settings": return settings(main)
+		"leaderboards": return leaderboards(main)
+		"shop": return shop(main)
+		"about": return text_page(main, "About", ABOUT)
+		"privacy": return text_page(main, "Privacy", PRIVACY)
+		"support": return text_page(main, "Support", SUPPORT)
+	return menu(main)
+
+
+const ABOUT := "Pulse Pop\n\nOne tap. One pulse. A chain reaction.\n\nTap a cell to send out a pulse. Every stone within reach slides towards the cell until it hits another stone. Three or more connected stones of the same colour pop. Popped cells pull their neighbours in, which can start the next chain. Chains multiply your points and refund pulses.\n\nBuilt with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
+const PRIVACY := "Pulse Pop works completely offline.\n\nThis version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access.\n\nYour progress (scores, statistics, settings) is stored in one file on this device. You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.\n\nIf online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, and the game will stay fully playable without them."
+const SUPPORT := "Having a problem or an idea?\n\nThe support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub.\n\nWhen reporting, mention your device, OS version and what you did right before the problem happened."
+
+
+static func page(main: Control, title: String) -> Array:
+	var root := UIKit.vbox(24)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var head := UIKit.hbox(16)
+	var back := UIKit.btn("<", UIKit.accent(), 100, 52, main.show_menu)
+	back.custom_minimum_size = Vector2(120, 100)
+	head.add_child(back)
+	var t := UIKit.lbl(title.to_upper(), 56, Color.WHITE)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(t)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(120, 0)
+	head.add_child(gap)
+	root.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	var content := UIKit.vbox(18)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	return [root, content]
+
+
+static func text_page(main: Control, title: String, body: String) -> Control:
+	var p := page(main, title)
+	var c := UIKit.card()
+	c.add_child(UIKit.pad(UIKit.lbl(body, 36, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)))
+	p[1].add_child(c)
+	return p[0]
+
+
+# ---- menu -------------------------------------------------------------------------------------
+
+static func menu(main: Control) -> Control:
+	var accent := UIKit.accent()
+	var root := UIKit.vbox(22)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var lv: int = Save.level()
+	var top := UIKit.hbox(16)
+	top.add_child(UIKit.lbl("LEVEL %d" % lv, 34, Color(1, 1, 1, 0.8)))
+	var xp := UIKit.bar(Save.level_progress(), accent, 20)
+	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(xp)
+	root.add_child(top)
+
+	var title := UIKit.lbl("PULSE POP", 124, accent)
+	title.add_theme_color_override("font_outline_color", Color(accent, 0.35))
+	title.add_theme_constant_override("outline_size", 14)
+	root.add_child(title)
+	root.add_child(UIKit.lbl("one tap. one pulse. a chain reaction.", 30, Color(1, 1, 1, 0.55)))
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(spacer)
+
+	var best := int(Save.data["highscores"]["classic"])
+	root.add_child(UIKit.btn("PLAY" + ("   best %d" % best if best > 0 else ""), accent, 170, 64, func() -> void: main.start_game("classic")))
+	var day := SaveStore.day_number()
+	var played_today := int(Save.data["daily_scores"].get(str(day), 0))
+	var streak := int(Save.data["stats"]["daily_streak"]) if int(Save.data["stats"]["last_daily"]) >= day - 1 else 0
+	var daily_text := "DAILY PULSE"
+	if streak > 0:
+		daily_text += "   streak %d" % streak
+	elif played_today > 0:
+		daily_text += "   %d" % played_today
+	root.add_child(UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: main.start_game("daily")))
+	root.add_child(UIKit.btn("CHALLENGES", Color("b266ff"), 130, 46, func() -> void: main.show_screen("challenges")))
+	var row1 := UIKit.hbox(16)
+	var ta := UIKit.btn("TIME ATTACK", Color("ff3ea5"), 120, 36, func() -> void: main.start_game("time_attack"))
+	ta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var en := UIKit.btn("ENDLESS", Color("3dff8a"), 120, 36, func() -> void: main.start_game("endless"))
+	en.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row1.add_child(ta)
+	row1.add_child(en)
+	root.add_child(row1)
+	var row2 := UIKit.hbox(16)
+	for entry in [["SCORES", "leaderboards"], ["PROFILE", "profile"], ["TROPHIES", "achievements"]]:
+		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.85), 100, 30, main.show_screen.bind(entry[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row2.add_child(b)
+	root.add_child(row2)
+	var row3 := UIKit.hbox(16)
+	for entry in [["LOOKS", "cosmetics"], ["SETTINGS", "settings"], ["INFO", "about"]]:
+		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row3.add_child(b)
+	root.add_child(row3)
+	return root
+
+
+# ---- challenges ----------------------------------------------------------------------------------
+
+static func challenges(main: Control) -> Control:
+	var p := page(main, "Challenges")
+	var won := int(Save.data["stats"]["challenges_won"])
+	p[1].add_child(UIKit.lbl("%d / %d completed" % [won, Challenges.COUNT], 34, Color(1, 1, 1, 0.7)))
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p[1].add_child(grid)
+	for n in range(1, Challenges.COUNT + 1):
+		var stars := int(Save.data["challenges"].get(str(n), 0))
+		var col := Color("b266ff") if stars == 0 else Color("ffd34d")
+		var b := UIKit.btn("%d\n%s" % [n, "*".repeat(stars) if stars > 0 else " "], col, 150, 34, main.start_game.bind("challenge", {"level": n}))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+	return p[0]
+
+
+# ---- profile + statistics ----------------------------------------------------------------------
+
+static func profile(main: Control) -> Control:
+	var p := page(main, "Profile")
+	var accent := UIKit.accent()
+	var s: Dictionary = Save.data["stats"]
+	var c := UIKit.card()
+	var inner := UIKit.vbox(14)
+	inner.add_child(UIKit.lbl("LEVEL %d" % Save.level(), 72, accent))
+	inner.add_child(UIKit.bar(Save.level_progress(), accent, 28))
+	var next_xp := SaveStore.xp_for_level(Save.level() + 1)
+	inner.add_child(UIKit.lbl("%d / %d XP" % [int(Save.data["xp"]), next_xp], 30, Color(1, 1, 1, 0.6)))
+	c.add_child(UIKit.pad(inner))
+	p[1].add_child(c)
+	var rounds := maxi(1, int(s["rounds"]))
+	var rows := [
+		["Rounds played", str(int(s["rounds"]))],
+		["Highest score", str(int(s["best_score"]))],
+		["Average score", str(int(int(s["total_score"]) / rounds)) if int(s["rounds"]) > 0 else "-"],
+		["Best chain", "x%d" % int(s["best_chain"])],
+		["Pulses fired", str(int(s["pulses"]))],
+		["Stones popped", str(int(s["cleared"]))],
+		["Longest run", "%d s" % int(float(s["longest_run"]))],
+		["Total play time", "%d min" % int(float(s["total_time"]) / 60.0)],
+		["Challenges won", "%d / %d" % [int(s["challenges_won"]), Challenges.COUNT]],
+		["Daily streak", str(int(s["daily_streak"]))],
+		["Best daily streak", str(int(s["best_streak"]))],
+		["Perfect clears", str(int(s["perfect_total"]))],
+		["Classic best", str(int(Save.data["highscores"]["classic"]))],
+		["Time Attack best", str(int(Save.data["highscores"]["time_attack"]))],
+		["Endless best", str(int(Save.data["highscores"]["endless"]))],
+	]
+	var stats := UIKit.card()
+	var list := UIKit.vbox(10)
+	for r in rows:
+		var h := UIKit.hbox(10)
+		var a := UIKit.lbl(r[0], 34, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(a)
+		h.add_child(UIKit.lbl(r[1], 36, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
+		list.add_child(h)
+	stats.add_child(UIKit.pad(list))
+	p[1].add_child(stats)
+	return p[0]
+
+
+static func leaderboards(main: Control) -> Control:
+	var p := page(main, "Scores")
+	p[1].add_child(UIKit.lbl("Your personal bests on this device", 32, Color(1, 1, 1, 0.7)))
+	for entry in [["Classic", "classic"], ["Time Attack", "time_attack"], ["Endless", "endless"]]:
+		var c := UIKit.card()
+		var h := UIKit.hbox(10)
+		var a := UIKit.lbl(entry[0], 42, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(a)
+		h.add_child(UIKit.lbl(str(int(Save.data["highscores"][entry[1]])), 48, UIKit.accent(), HORIZONTAL_ALIGNMENT_RIGHT))
+		c.add_child(UIKit.pad(h))
+		p[1].add_child(c)
+	p[1].add_child(UIKit.lbl("Daily Pulse, last 7 days", 36, Color(1, 1, 1, 0.8)))
+	var today := SaveStore.day_number()
+	var dc := UIKit.card()
+	var dl := UIKit.vbox(8)
+	for i in 7:
+		var d := today - i
+		var sc := int(Save.data["daily_scores"].get(str(d), 0))
+		var h := UIKit.hbox(10)
+		var a := UIKit.lbl("Today" if i == 0 else "%d days ago" % i, 32, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(a)
+		h.add_child(UIKit.lbl(str(sc) if sc > 0 else "-", 34, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
+		dl.add_child(h)
+	dc.add_child(UIKit.pad(dl))
+	p[1].add_child(dc)
+	p[1].add_child(UIKit.lbl("Global leaderboards are not part of this version.", 28, Color(1, 1, 1, 0.45)))
+	return p[0]
+
+
+static func achievements(main: Control) -> Control:
+	var p := page(main, "Trophies")
+	var have: Dictionary = Save.data["achievements"]
+	p[1].add_child(UIKit.lbl("%d / %d unlocked" % [have.size(), Achievements.LIST.size()], 34, Color(1, 1, 1, 0.7)))
+	for a in Achievements.LIST:
+		var ok := have.has(a[0])
+		var c := UIKit.card(Color(UIKit.accent(), 0.12) if ok else Color(1, 1, 1, 0.04))
+		var v := UIKit.vbox(4)
+		v.add_child(UIKit.lbl(("[x] " if ok else "[ ] ") + a[1], 40, Color.WHITE if ok else Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(UIKit.lbl(a[2], 28, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT))
+		c.add_child(UIKit.pad(v, 16))
+		p[1].add_child(c)
+	return p[0]
+
+
+static func cosmetics(main: Control) -> Control:
+	var p := page(main, "Looks")
+	var lv: int = Save.level()
+	p[1].add_child(UIKit.lbl("Cosmetics never change the rules or your score. They unlock with player level.", 28, Color(1, 1, 1, 0.6)))
+	p[1].add_child(UIKit.lbl("Colour themes", 40, Color.WHITE))
+	for id in Cosmetics.THEMES:
+		var t: Dictionary = Cosmetics.THEMES[id]
+		var open: bool = lv >= int(t["level"])
+		var selected: bool = String(Save.setting("theme")) == id
+		var row := UIKit.hbox(14)
+		var b := UIKit.btn(("%s%s" % [t["name"], "  (selected)" if selected else ""]) if open else "%s  (level %d)" % [t["name"], t["level"]], t["accent"] if open else Color(1, 1, 1, 0.3), 110, 34)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = not open
+		if open:
+			b.pressed.connect(func() -> void:
+				Save.set_setting("theme", id)
+				main.show_screen("cosmetics"))
+		row.add_child(b)
+		for ci in 6:
+			var sw := ColorRect.new()
+			sw.color = t["colors"][ci]
+			sw.custom_minimum_size = Vector2(26, 60)
+			row.add_child(sw)
+		p[1].add_child(row)
+	p[1].add_child(UIKit.lbl("Pulse effects", 40, Color.WHITE))
+	for id in Cosmetics.PULSE_FX:
+		var f: Dictionary = Cosmetics.PULSE_FX[id]
+		var open: bool = lv >= int(f["level"])
+		var selected: bool = String(Save.setting("pulse_fx")) == id
+		var b := UIKit.btn(("%s%s" % [f["name"], "  (selected)" if selected else ""]) if open else "%s  (level %d)" % [f["name"], f["level"]], UIKit.accent() if open else Color(1, 1, 1, 0.3), 110, 34)
+		b.disabled = not open
+		if open:
+			b.pressed.connect(func() -> void:
+				Save.set_setting("pulse_fx", id)
+				main.show_screen("cosmetics"))
+		p[1].add_child(b)
+	return p[0]
+
+
+static func settings(main: Control) -> Control:
+	var p := page(main, "Settings")
+	var accent := UIKit.accent()
+	for entry in [["Music", "music"], ["Sound effects", "sfx"]]:
+		var c := UIKit.card()
+		var v := UIKit.vbox(10)
+		v.add_child(UIKit.lbl(entry[0], 38, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT))
+		var s := HSlider.new()
+		s.min_value = 0.0
+		s.max_value = 1.0
+		s.step = 0.05
+		s.value = float(Save.setting(entry[1]))
+		s.custom_minimum_size = Vector2(0, 70)
+		var key: String = entry[1]
+		s.value_changed.connect(func(val: float) -> void: Save.set_setting(key, val))
+		s.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("tap"))
+		v.add_child(s)
+		c.add_child(UIKit.pad(v))
+		p[1].add_child(c)
+	for entry in [["Mute all sound", "mute"], ["Vibration", "vibration"], ["Reduced effects (saves battery)", "low_fx"]]:
+		var key: String = entry[1]
+		var b := UIKit.btn("", accent, 110, 34)
+		var refresh := func() -> void: b.text = "%s:  %s" % [entry[0], "ON" if bool(Save.setting(key)) else "OFF"]
+		refresh.call()
+		b.pressed.connect(func() -> void:
+			Save.set_setting(key, not bool(Save.setting(key)))
+			refresh.call())
+		p[1].add_child(b)
+	var reset := UIKit.btn("Reset all progress", Color("ff5252"), 110, 34)
+	reset.pressed.connect(func() -> void:
+		if reset.text.begins_with("Really"):
+			Save.reset_all()
+			main.show_screen("settings")
+		else:
+			reset.text = "Really delete everything? Tap again")
+	p[1].add_child(reset)
+	var links := UIKit.hbox(14)
+	for entry in [["Privacy", "privacy"], ["Support", "support"], ["About", "about"]]:
+		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.7), 100, 32, main.show_screen.bind(entry[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		links.add_child(b)
+	p[1].add_child(links)
+	return p[0]
+
+
+static func shop(main: Control) -> Control:
+	var p := page(main, "Shop")
+	p[1].add_child(UIKit.lbl("Pulse Pop is free to play. This version contains no purchases and no ads.", 34, Color(1, 1, 1, 0.8)))
+	return p[0]

@@ -1,0 +1,30 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+env:
+  GODOT_VERSION: "4.5-stable"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+      - name: Import project
+        run: godot --headless --path . --import || true
+      - name: Unit and simulation tests
+        run: godot --headless --path . -s tests/run_tests.gd
+      - name: UI smoke test
+        run: godot --headless --path . res://tests/ui_smoke.tscn
+      - name: GDScript lint
+        run: |
+          pip install "gdtoolkit>=4,<5"
+          gdlint scripts tests || true
