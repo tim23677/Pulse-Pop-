@@ -2,7 +2,11 @@
 
 Status legend: [x] done, [ ] open, [!] needs the owner.
 
-- [x] Unit, simulation and UI smoke tests pass (`docs/TEST_REPORT.md`)
+- [x] Unit, simulation, UI smoke, lint and secret scan pass in the container (`docs/TEST_REPORT.md`, commit id inside)
+- [ ] Android export attempted: BLOCKED here (no SDK, no export templates)
+- [ ] Privacy text in the game and the store forms updated if any ad, analytics or online feature is switched on [!]
+- [ ] Supabase: apply migration to the publisher's own project, build the score verification component, add sign-in screens [!]
+- [ ] Ads and purchases: add store plugins, a server receipt verifier, then replace the inert providers [!]
 - [ ] Human playtest on at least 3 devices (small phone, large phone, tablet)
 - [ ] Performance check on a low-end Android device (60 FPS goal, battery)
 - [ ] Android: install Godot export templates and Android SDK, create keystore [!], run `android-release.yml` (untested), test AAB on a device
