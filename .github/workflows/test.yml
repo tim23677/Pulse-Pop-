@@ -18,13 +18,17 @@ jobs:
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
-      - name: Import project
-        run: godot --headless --path . --import || true
-      - name: Unit and simulation tests
-        run: godot --headless --path . -s tests/run_tests.gd
-      - name: UI smoke test
-        run: godot --headless --path . res://tests/ui_smoke.tscn
-      - name: GDScript lint
-        run: |
-          pip install "gdtoolkit>=4,<5"
-          gdlint scripts tests || true
+      - name: Install gdtoolkit
+        run: pip install "gdtoolkit>=4,<5"
+      - name: Security checks
+        run: tools/security_check.sh
+      - name: Import, unit, simulation, UI smoke and lint
+        run: tools/run_all_tests.sh
+        env:
+          PULSE_SIM_GAMES: "2000"
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: docs/TEST_REPORT.md

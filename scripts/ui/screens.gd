@@ -18,9 +18,30 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 	return menu(main)
 
 
-const ABOUT := "Pulse Pop\n\nOne tap. One pulse. A chain reaction.\n\nTap a cell to send out a pulse. Every stone within reach slides towards the cell until it hits another stone. Three or more connected stones of the same colour pop. Popped cells pull their neighbours in, which can start the next chain. Chains multiply your points and refund pulses.\n\nBuilt with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
-const PRIVACY := "Pulse Pop works completely offline.\n\nThis version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access.\n\nYour progress (scores, statistics, settings) is stored in one file on this device. You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.\n\nIf online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, and the game will stay fully playable without them."
-const SUPPORT := "Having a problem or an idea?\n\nThe support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub.\n\nWhen reporting, mention your device, OS version and what you did right before the problem happened."
+const ABOUT := (
+	"Pulse Pop\n\n" +
+	"One tap. One pulse. A chain reaction.\n\n" +
+	"Tap a cell to send out a pulse. " +
+	"Every stone within reach slides towards the cell until it hits another stone. " +
+	"Three or more connected stones of the same colour pop. " +
+	"Popped cells pull their neighbours in, which can start the next chain. " +
+	"Chains multiply your points and refund pulses.\n\n" +
+	"Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
+)
+const PRIVACY := (
+	"Pulse Pop works completely offline.\n\n" +
+	"This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access.\n\n" +
+	"Your progress (scores, statistics, settings) is stored in one file on this device. " +
+	"You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.\n\n" +
+	"If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, "
+	+ "and the game will stay fully playable without them."
+)
+const SUPPORT := (
+	"Having a problem or an idea?\n\n" +
+	"The support contact for the store release is added by the publisher before the game goes live. " +
+	"Until then, please report problems through the project's issue tracker on GitHub.\n\n" +
+	"When reporting, mention your device, OS version and what you did right before the problem happened."
+)
 
 
 static func page(main: Control, title: String) -> Array:
