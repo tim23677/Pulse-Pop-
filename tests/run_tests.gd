@@ -37,6 +37,8 @@ func _init() -> void:
 	test_challenges()
 	test_save_store()
 	test_simulation_random(int(OS.get_environment("PULSE_SIM_GAMES") if OS.get_environment("PULSE_SIM_GAMES") != "" else "10000"))
+	SuiteSpecials.new().run(self)
+	SuiteSave.new().run(self)
 	test_greedy_bot_on_challenges()
 	print("")
 	print("Result: %d passed, %d failed (%.1fs)" % [passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -249,9 +251,10 @@ func test_challenges() -> void:
 func test_save_store() -> void:
 	print("[save]")
 	var s := SaveStore.new()
-	s.path = "user://test_save.json"
-	if FileAccess.file_exists(s.path):
-		DirAccess.remove_absolute(s.path)
+	s.path = "user://test_main_save.dat"
+	s.legacy_path = "user://test_main_legacy.json"
+	for suffix in ["", ".bak", ".tmp", ".corrupt", ".future"]:
+		DirAccess.remove_absolute(s.path + suffix)
 	s.load_data()
 	check(s.level() == 1, "new profile is level 1")
 	var sum := s.record_run({"mode": "classic", "score": 1200, "pulses": 12, "cleared": 40, "chain": 3, "duration": 90.0, "perfect": 0})
@@ -278,7 +281,12 @@ func test_save_store() -> void:
 	corrupt.store_string("{ not json")
 	corrupt.close()
 	s2.load_data()
-	check(int(s2.data["stats"]["rounds"]) == 0, "corrupt save falls back to defaults without crashing")
+	check(s2.last_load_result == "backup", "corrupt main file is recovered from the backup")
+	var bak := FileAccess.open(s.path + ".bak", FileAccess.WRITE)
+	bak.store_string("also broken")
+	bak.close()
+	s2.load_data()
+	check(int(s2.data["stats"]["rounds"]) == 0, "corrupt save and backup fall back to defaults without crashing")
 	DirAccess.remove_absolute(s.path)
 	s.free()
 	s2.free()

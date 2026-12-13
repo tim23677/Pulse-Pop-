@@ -232,41 +232,46 @@ static func achievements(main: Control) -> Control:
 
 static func cosmetics(main: Control) -> Control:
 	var p := page(main, "Looks")
-	var lv: int = Save.level()
-	p[1].add_child(UIKit.lbl("Cosmetics never change the rules or your score. They unlock with player level.", 28, Color(1, 1, 1, 0.6)))
-	p[1].add_child(UIKit.lbl("Colour themes", 40, Color.WHITE))
-	for id in Cosmetics.THEMES:
-		var t: Dictionary = Cosmetics.THEMES[id]
-		var open: bool = lv >= int(t["level"])
-		var selected: bool = String(Save.setting("theme")) == id
-		var row := UIKit.hbox(14)
-		var b := UIKit.btn(("%s%s" % [t["name"], "  (selected)" if selected else ""]) if open else "%s  (level %d)" % [t["name"], t["level"]], t["accent"] if open else Color(1, 1, 1, 0.3), 110, 34)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.disabled = not open
-		if open:
-			b.pressed.connect(func() -> void:
-				Save.set_setting("theme", id)
-				main.show_screen("cosmetics"))
-		row.add_child(b)
-		for ci in 6:
-			var sw := ColorRect.new()
-			sw.color = t["colors"][ci]
-			sw.custom_minimum_size = Vector2(26, 60)
-			row.add_child(sw)
-		p[1].add_child(row)
-	p[1].add_child(UIKit.lbl("Pulse effects", 40, Color.WHITE))
-	for id in Cosmetics.PULSE_FX:
-		var f: Dictionary = Cosmetics.PULSE_FX[id]
-		var open: bool = lv >= int(f["level"])
-		var selected: bool = String(Save.setting("pulse_fx")) == id
-		var b := UIKit.btn(("%s%s" % [f["name"], "  (selected)" if selected else ""]) if open else "%s  (level %d)" % [f["name"], f["level"]], UIKit.accent() if open else Color(1, 1, 1, 0.3), 110, 34)
-		b.disabled = not open
-		if open:
-			b.pressed.connect(func() -> void:
-				Save.set_setting("pulse_fx", id)
-				main.show_screen("cosmetics"))
-		p[1].add_child(b)
+	p[1].add_child(UIKit.lbl("Cosmetics never change rules or score. Coins: %d" % Inventory.coins(Save.data), 30, Color(1, 1, 1, 0.7)))
+	for cat in Cosmetics.CATEGORIES:
+		p[1].add_child(UIKit.lbl(Cosmetics.CATEGORY_NAMES[cat], 40, Color.WHITE))
+		for id in Cosmetics.items_in(cat):
+			p[1].add_child(_cosmetic_row(main, id))
 	return p[0]
+
+
+static func _cosmetic_row(main: Control, id: String) -> Control:
+	var it := Cosmetics.item(id)
+	var st := Inventory.status(Save.data, id)
+	var sel: bool = Save.equipped(String(it["cat"])) == id
+	var label := String(it["name"])
+	var col: Color = Cosmetics.RARITY_COLORS[it["rarity"]]
+	match st:
+		"owned":
+			label += "  (equipped)" if sel else ""
+		"buyable":
+			label += "  (%d coins)" % int(it["price"])
+		"locked_level":
+			label += "  (level %d)" % int(it["level"])
+		_:
+			label += "  (season reward)"
+	var b := UIKit.btn(label, col if st == "owned" or st == "buyable" else Color(1, 1, 1, 0.3), 90, 32)
+	b.disabled = st == "locked_level" or st == "season"
+	var armed := [false]
+	b.pressed.connect(func() -> void:
+		if st == "owned":
+			Save.equip(id)
+			main.show_screen("cosmetics")
+		elif st == "buyable":
+			if not armed[0]:
+				armed[0] = true
+				b.text = "Tap again to buy for %d coins" % int(it["price"])
+				return
+			var r := Inventory.buy(Save.data, id)
+			if r["ok"]:
+				Save.equip(id)
+			main.show_screen("cosmetics"))
+	return b
 
 
 static func settings(main: Control) -> Control:

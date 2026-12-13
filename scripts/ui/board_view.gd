@@ -8,7 +8,7 @@ const STEP := 0.16
 
 var game: PulseGame
 var theme_id := "neon"
-var pulse_fx := "classic"
+var pulse_fx := "classic_fx"
 var low_fx := false
 var busy := false
 var stones: Dictionary = {}
@@ -160,7 +160,7 @@ func play(events: Array) -> void:
 func _wave(ev: Dictionary) -> void:
 	var cell: Vector2i = ev["cell"]
 	var accent: Color = Cosmetics.theme(theme_id)["accent"]
-	var fx: Dictionary = Cosmetics.PULSE_FX.get(pulse_fx, Cosmetics.PULSE_FX["classic"])
+	var fx: Dictionary = Cosmetics.PULSE_FX.get(pulse_fx, Cosmetics.PULSE_FX["classic_fx"])
 	var center := origin + _center(cell.x, cell.y)
 	for n in int(fx["rings"]):
 		var ring := RingFx.new()

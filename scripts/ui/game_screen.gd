@@ -102,8 +102,8 @@ func _build() -> void:
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board.custom_minimum_size = Vector2(300, 300)
-	board.theme_id = String(Save.setting("theme"))
-	board.pulse_fx = String(Save.setting("pulse_fx"))
+	board.theme_id = String(Save.equipped("theme"))
+	board.pulse_fx = String(Save.equipped("pulse_fx"))
 	board.low_fx = bool(Save.setting("low_fx"))
 	root.add_child(board)
 	board.bind(game)

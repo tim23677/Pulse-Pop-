@@ -38,6 +38,19 @@ const LIST: Array = [
 ]
 
 
+const BIG := ["score_25k", "score_50k", "chain_7", "streak_30", "challenge_50", "rounds_200", "pulses_1000", "cleared_1000", "level_10", "challenge_25"]
+
+
+## Coin reward for unlocking an achievement.
+static func reward(id: String) -> int:
+	return 100 if id in BIG else 25
+
+
+## [current, target] for progress bars.
+static func progress(stats: Dictionary, a: Array) -> Array:
+	return [mini(int(stats.get(a[3], 0)), int(a[4])), int(a[4])]
+
+
 static func newly_unlocked(stats: Dictionary, already: Dictionary) -> Array:
 	var out: Array = []
 	for a in LIST:

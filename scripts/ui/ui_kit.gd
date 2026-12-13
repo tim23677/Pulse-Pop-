@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func accent() -> Color:
-	return Cosmetics.theme(String(Save.setting("theme")))["accent"]
+	return Cosmetics.theme(String(Save.equipped("theme")))["accent"]
 
 
 static func style(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 28, border_w: int = 0) -> StyleBoxFlat:

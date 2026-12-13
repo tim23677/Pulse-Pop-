@@ -17,7 +17,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var th := Cosmetics.theme(String(Save.setting("theme")))
+	var th := Cosmetics.theme(String(Save.equipped("theme")))
 	var top: Color = th["bg2"]
 	var bottom: Color = th["bg"]
 	var pts := PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
