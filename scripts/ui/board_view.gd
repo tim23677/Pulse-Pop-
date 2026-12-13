@@ -17,6 +17,7 @@ var cs := 100.0
 var origin := Vector2.ZERO
 var preview := Vector2i(-1, -1)
 var pressing := false
+var hint_cell := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _relayout() -> void:
 		for cell in stones:
 			stones[cell].position = _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
 			stones[cell].scale = Vector2.ONE
-			stones[cell].setup(stones[cell].color_index, stones[cell].color, cs * 0.34, low_fx)
+			stones[cell].setup(stones[cell].color_index, stones[cell].color, cs * 0.34, low_fx, stones[cell].kind)
 	queue_redraw()
 
 
@@ -52,9 +53,9 @@ func _tint(color_index: int) -> Color:
 	return Cosmetics.stone_color(theme_id, color_index)
 
 
-func _make_stone(row: int, col: int, color_index: int) -> StoneNode:
+func _make_stone(row: int, col: int, color_index: int, kind: int = 0) -> StoneNode:
 	var s := StoneNode.new()
-	s.setup(color_index, _tint(color_index), cs * 0.34, low_fx)
+	s.setup(color_index, _tint(color_index), cs * 0.34, low_fx, kind)
 	s.position = _center(row, col)
 	layer.add_child(s)
 	stones[PulseGame.cell_index(row, col)] = s
@@ -69,7 +70,7 @@ func sync_all() -> void:
 		return
 	for i in PulseGame.CELLS:
 		if game.grid[i] != PulseGame.EMPTY:
-			_make_stone(i / PulseGame.SIZE, i % PulseGame.SIZE, game.grid[i])
+			_make_stone(i / PulseGame.SIZE, i % PulseGame.SIZE, game.grid[i], game.special[i])
 	queue_redraw()
 
 
@@ -80,6 +81,8 @@ func _draw() -> void:
 	for r in PulseGame.SIZE:
 		for c in PulseGame.SIZE:
 			draw_circle(origin + _center(r, c), cs * 0.40, Color(1, 1, 1, 0.045))
+	if hint_cell.x >= 0:
+		draw_arc(origin + _center(hint_cell.x, hint_cell.y), cs * 0.46, 0.0, TAU, 40, Color(1, 0.9, 0.3, 0.9), 6.0, true)
 	if preview.x >= 0 and game != null and game.would_move(preview.x, preview.y):
 		var rng: int = game.cfg["range"]
 		for d in PulseGame.DIRS:
@@ -94,6 +97,19 @@ func _draw() -> void:
 		draw_arc(origin + _center(preview.x, preview.y), cs * 0.44, 0.0, TAU, 40, Color(1, 1, 1, 0.25), 3.0, true)
 
 
+func show_hint(cell: Vector2i) -> void:
+	hint_cell = cell
+	queue_redraw()
+	await get_tree().create_timer(2.2).timeout
+	if hint_cell == cell:
+		hint_cell = Vector2i(-1, -1)
+		queue_redraw()
+
+
+func float_note(text: String, tint: Color) -> void:
+	_float_text(text, Vector2(size.x / 2.0, cs * 0.3), tint, 1.0)
+
+
 func _cell_at(pos: Vector2) -> Vector2i:
 	var p := (pos - origin) / cs
 	var c := int(floor(p.x))
@@ -104,6 +120,7 @@ func _cell_at(pos: Vector2) -> Vector2i:
 
 
 func _gui_input(event: InputEvent) -> void:
+	hint_cell = Vector2i(-1, -1) if event is InputEventMouseButton and event.pressed else hint_cell
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			pressing = true
@@ -147,6 +164,10 @@ func play(events: Array) -> void:
 				await _clears(run)
 			"spawn":
 				await _spawns(run)
+			"blast":
+				await _blasts(run)
+			"recolor":
+				_recolors(run)
 			"bonus":
 				_float_text("+%d PULSE" % run[0]["pulses"], size / 2.0, Color.WHITE, 1.0)
 			"perfect":
@@ -198,7 +219,10 @@ func _moves(run: Array) -> void:
 		var tw := create_tween()
 		tw.tween_property(node, "position", _center(to.x, to.y), STEP).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if any:
-		Sfx.play("move", 1.0, 0.7)
+		var pulled := false
+		for ev in run:
+			pulled = pulled or bool(ev.get("magnet", false))
+		Sfx.play("magnet" if pulled else "move", 1.0, 0.7)
 		await get_tree().create_timer(STEP).timeout
 
 
@@ -238,10 +262,88 @@ func _clears(run: Array) -> void:
 	await get_tree().create_timer(STEP * 1.5).timeout
 
 
+func _blasts(run: Array) -> void:
+	for ev in run:
+		var kind: int = ev["kind"]
+		var center: Vector2i = ev["cell"]
+		var accent: Color = Cosmetics.theme(theme_id)["accent"]
+		match kind:
+			PulseGame.MULT:
+				_float_text("MULTIPLIER +1", origin + _center(center.x, center.y), Color(1, 0.9, 0.3), 1.1)
+				Sfx.play("mult")
+				continue
+			PulseGame.BOMB:
+				Sfx.play("bomb")
+				Sfx.vibrate(60)
+				_shake(10.0)
+			PulseGame.BOLT_H, PulseGame.BOLT_V:
+				Sfx.play("bolt")
+				Sfx.vibrate(40)
+				_bolt_line(center, kind == PulseGame.BOLT_H, accent)
+		if not low_fx:
+			_flash(origin + _center(center.x, center.y), accent)
+		var cells: Array = ev["cells"]
+		for k in cells.size():
+			var cell: Vector2i = cells[k]
+			var ci := PulseGame.cell_index(cell.x, cell.y)
+			var node: StoneNode = stones.get(ci)
+			if node != null:
+				stones.erase(ci)
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(node, "scale", Vector2(1.6, 1.6), STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(node, "modulate:a", 0.0, STEP * 1.2)
+				tw.chain().tween_callback(node.queue_free)
+			if not low_fx and k < ev["colors"].size():
+				_burst(origin + _center(cell.x, cell.y), _tint(int(ev["colors"][k])), 8)
+		if int(ev["points"]) > 0:
+			_float_text("+%d" % int(ev["points"]), origin + _center(center.x, center.y), Color.WHITE, 1.2)
+	await get_tree().create_timer(STEP * 1.6).timeout
+
+
+func _bolt_line(center: Vector2i, horizontal: bool, tint: Color) -> void:
+	var line := ColorRect.new()
+	line.color = Color(tint, 0.8)
+	line.z_index = 10
+	if horizontal:
+		line.size = Vector2(cs * PulseGame.SIZE, cs * 0.16)
+		line.position = origin + Vector2(0, (center.x + 0.5) * cs - cs * 0.08)
+	else:
+		line.size = Vector2(cs * 0.16, cs * PulseGame.SIZE)
+		line.position = origin + Vector2((center.y + 0.5) * cs - cs * 0.08, 0)
+	add_child(line)
+	var tw := create_tween()
+	tw.tween_property(line, "modulate:a", 0.0, STEP * 2.0)
+	tw.tween_callback(line.queue_free)
+
+
+func _flash(pos: Vector2, tint: Color) -> void:
+	var ring := RingFx.new()
+	ring.position = pos
+	ring.color = tint.lerp(Color.WHITE, 0.5)
+	ring.width = 10.0
+	add_child(ring)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(ring, "radius", cs * 1.8, STEP * 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "modulate:a", 0.0, STEP * 2.0)
+	tw.chain().tween_callback(ring.queue_free)
+
+
+func _recolors(run: Array) -> void:
+	for ev in run:
+		var cell: Vector2i = ev["cell"]
+		var node: StoneNode = stones.get(PulseGame.cell_index(cell.x, cell.y))
+		if node != null:
+			node.setup(int(ev["color"]), _tint(int(ev["color"])), cs * 0.34, low_fx, node.kind)
+			var tw := create_tween()
+			tw.tween_property(node, "scale", Vector2(1.25, 1.25), 0.06)
+			tw.tween_property(node, "scale", Vector2.ONE, 0.1)
+	Sfx.play("recolor", 1.0, 0.5)
+
+
 func _spawns(run: Array) -> void:
 	for ev in run:
 		var cell: Vector2i = ev["cell"]
-		var node := _make_stone(cell.x, cell.y, int(ev["color"]))
+		var node := _make_stone(cell.x, cell.y, int(ev["color"]), int(ev.get("special", 0)))
 		node.scale = Vector2.ZERO
 		var tw := create_tween()
 		tw.tween_property(node, "scale", Vector2.ONE, STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

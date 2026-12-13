@@ -33,6 +33,8 @@ func run(t: Object) -> void:
 	_run_recording(t)
 	_inventory(t)
 	_progression(t)
+	_resume(t)
+	_time_bonus(t)
 	_clean()
 
 
@@ -252,3 +254,40 @@ func _progression(t: Object) -> void:
 	Progression.add_season_xp(h, day, Progression.SEASON_XP_PER_TIER * 30)
 	var claimed := Progression.claim_season_tier(h, day, 10)
 	t.check(bool(claimed["ok"]) and Inventory.owns(h, Progression.season_reward(Progression.season_index(day), 10)["item"]), "tier 10 grants exclusive item")
+
+
+func _resume(t: Object) -> void:
+	print("[resume]")
+	_clean()
+	var g := PulseGame.new()
+	g.setup(77, {})
+	for m in g.valid_pulses().slice(0, 3):
+		g.apply_pulse(m.x, m.y)
+	var s := _store()
+	s.load_data()
+	s.store_resume("classic", {}, g.to_dict(), 12.5, 0.0)
+	var s2 := _store()
+	s2.load_data()
+	t.check(s2.has_resume(), "resume survives save and load")
+	var g2 := PulseGame.new()
+	t.check(g2.from_dict(s2.data["resume"]["game"]), "resumed game state is accepted")
+	t.check(g2.score == g.score and g2.pulses_left == g.pulses_left and g2.grid == g.grid and g2.special == g.special,
+		"resumed state equals the saved one")
+	var next := g.valid_pulses()[0]
+	var a := g.apply_pulse(next.x, next.y)
+	var b := g2.apply_pulse(next.x, next.y)
+	t.check(g.score == g2.score and g.grid == g2.grid and a["events"].size() == b["events"].size(), "resumed game continues identically")
+	s.free()
+	s2.free()
+
+
+func _time_bonus(t: Object) -> void:
+	print("[time bonus]")
+	t.check(TimeBonus.seconds_for(0, false) == 0.0 and TimeBonus.seconds_for(1, false) == 0.0, "no bonus without a chain")
+	t.check(TimeBonus.seconds_for(2, false) == 1.0 and TimeBonus.seconds_for(3, false) == 2.0, "chain 2 and 3 bonus")
+	t.check(TimeBonus.seconds_for(4, false) == 3.0 and TimeBonus.seconds_for(9, false) == 5.0, "chain 4 and 5+ bonus")
+	t.check(TimeBonus.seconds_for(1, true) == 5.0, "perfect clear bonus")
+	t.check(TimeBonus.add(88.0, 9, true) == TimeBonus.MAX_CLOCK, "clock is capped")
+	var ev := [{"type": "clear", "chain": 1}, {"type": "clear", "chain": 3}, {"type": "perfect"}]
+	var sm := TimeBonus.summarize(ev)
+	t.check(int(sm["chain"]) == 3 and bool(sm["perfect"]), "events summarised")

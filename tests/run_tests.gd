@@ -308,6 +308,12 @@ func test_simulation_random(games: int) -> void:
 		for v in g.grid:
 			if v < -1 or v >= 6:
 				invalid_state += 1
+		for ci in PulseGame.CELLS:
+			if g.grid[ci] == PulseGame.EMPTY and g.special[ci] != PulseGame.NONE:
+				invalid_state += 1
+		var roundtrip := PulseGame.new()
+		if not roundtrip.from_dict(JSON.parse_string(JSON.stringify(g.to_dict()))) or roundtrip.grid != g.grid or roundtrip.score != g.score:
+			invalid_state += 1
 		if not g.find_groups().is_empty():
 			leftover_groups += 1
 		if g.score < 0:

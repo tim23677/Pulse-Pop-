@@ -31,6 +31,16 @@ func _ready() -> void:
 		tapped += 1
 	_shot("04_game_after_pulses")
 	print("tapped %d pulses, score %d" % [tapped, gs.game.score])
+	# board with one of every special stone
+	gs.game.set_cell(0, 0, 0, PulseGame.BOMB)
+	gs.game.set_cell(0, 2, 1, PulseGame.BOLT_H)
+	gs.game.set_cell(0, 4, 2, PulseGame.BOLT_V)
+	gs.game.set_cell(0, 6, 3, PulseGame.MULT)
+	gs.game.set_cell(2, 0, 4, PulseGame.CHAMELEON)
+	gs.game.set_cell(2, 2, 0, PulseGame.MAGNET)
+	gs.board.sync_all()
+	await _frames(30)
+	_shot("04b_specials")
 	main_scene.show_screen("challenges")
 	await _frames(30)
 	_shot("05_challenges")

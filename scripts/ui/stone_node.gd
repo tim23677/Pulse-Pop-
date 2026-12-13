@@ -7,9 +7,13 @@ var color := Color.WHITE
 var radius := 40.0
 var low_fx := false
 var cell := -1
+var kind := 0
+var _t := 0.0
 
 
-func setup(index: int, tint: Color, r: float, low: bool) -> void:
+func setup(index: int, tint: Color, r: float, low: bool, special_kind: int = 0) -> void:
+	kind = special_kind
+	set_process(kind == PulseGame.CHAMELEON and not low)
 	color_index = index
 	color = tint
 	radius = r
@@ -64,3 +68,55 @@ func _draw() -> void:
 	var closed := pts.duplicate()
 	closed.append(pts[0])
 	draw_polyline(closed, color.lightened(0.25), 3.0, true)
+	if kind != 0:
+		draw_arc(Vector2.ZERO, radius * 1.1, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 2.5, true)
+		_draw_special()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+## Glyphs are drawn in dark and light so they read on every colour theme.
+func _draw_special() -> void:
+	var r := radius
+	var dark := Color(0.04, 0.03, 0.1, 0.92)
+	var light := Color(1, 1, 1, 0.95)
+	match kind:
+		PulseGame.BOMB:
+			draw_circle(Vector2(0, r * 0.08), r * 0.46, dark)
+			draw_line(Vector2(r * 0.2, -r * 0.3), Vector2(r * 0.5, -r * 0.62), light, 3.0, true)
+			draw_circle(Vector2(r * 0.55, -r * 0.68), r * 0.13, Color(1, 0.8, 0.2))
+		PulseGame.BOLT_H:
+			_arrow(Vector2(-1, 0), r, dark)
+			_arrow(Vector2(1, 0), r, dark)
+		PulseGame.BOLT_V:
+			_arrow(Vector2(0, -1), r, dark)
+			_arrow(Vector2(0, 1), r, dark)
+		PulseGame.MULT:
+			var w := r * 0.4
+			draw_line(Vector2(-w, -w), Vector2(w, w), dark, 6.0, true)
+			draw_line(Vector2(-w, w), Vector2(w, -w), dark, 6.0, true)
+			draw_line(Vector2(-w, -w), Vector2(w, w), light, 2.5, true)
+			draw_line(Vector2(-w, w), Vector2(w, -w), light, 2.5, true)
+		PulseGame.CHAMELEON:
+			for i in 4:
+				var a := _t * 2.4 + TAU * i / 4.0
+				draw_circle(Vector2(cos(a), sin(a)) * r * 0.5, r * 0.11, light)
+			draw_circle(Vector2.ZERO, r * 0.16, dark)
+		PulseGame.MAGNET:
+			var pts := PackedVector2Array()
+			for i in 15:
+				var a := PI * i / 14.0
+				pts.append(Vector2(cos(a), sin(a)) * r * 0.42 + Vector2(0, -r * 0.05))
+			draw_polyline(pts, dark, 8.0, true)
+			draw_line(Vector2(-r * 0.42, -r * 0.05), Vector2(-r * 0.42, -r * 0.45), Color(1, 0.35, 0.35), 8.0)
+			draw_line(Vector2(r * 0.42, -r * 0.05), Vector2(r * 0.42, -r * 0.45), Color(0.4, 0.6, 1), 8.0)
+
+
+func _arrow(dir: Vector2, r: float, col: Color) -> void:
+	var tip := dir * r * 0.62
+	var side := Vector2(-dir.y, dir.x)
+	draw_colored_polygon(PackedVector2Array([tip, dir * r * 0.18 + side * r * 0.3, dir * r * 0.18 - side * r * 0.3]), col)
+	draw_line(dir * r * 0.18, dir * r * 0.05, col, 5.0)

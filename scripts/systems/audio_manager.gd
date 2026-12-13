@@ -9,6 +9,8 @@ var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _ready_done := false
+var _last_played: Dictionary = {}
+const MIN_GAP_MS := 35
 
 
 func _ready() -> void:
@@ -46,6 +48,10 @@ func play(name: String, pitch: float = 1.0, volume: float = 1.0) -> void:
 	var s := _settings()
 	if bool(s["mute"]) or float(s["sfx"]) <= 0.001:
 		return
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(name, -1000)) < MIN_GAP_MS:
+		return
+	_last_played[name] = now
 	var p := _pool[_next]
 	_next = (_next + 1) % _pool.size()
 	p.stream = _bank[name]
@@ -82,6 +88,14 @@ func _build_bank() -> void:
 	_bank["highscore"] = _arp([523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0], 0.09, 0.55)
 	_bank["gameover"] = _arp([392.0, 329.63, 261.63, 196.0], 0.16, 0.5)
 	_bank["unlock"] = _arp([659.25, 880.0, 1318.5], 0.08, 0.5)
+	_bank["bomb"] = _noise(0.45, 0.7, 7.0, 90.0)
+	_bank["bolt"] = _tone([[1500.0, 200.0]], 0.28, 0.55, 8.0)
+	_bank["mult"] = _arp([392.0, 587.33, 783.99], 0.05, 0.5)
+	_bank["recolor"] = _tone([[760.0, 980.0]], 0.08, 0.3, 24.0)
+	_bank["magnet"] = _tone([[140.0, 260.0]], 0.22, 0.5, 10.0)
+	_bank["levelup"] = _arp([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.08, 0.55)
+	_bank["achievement"] = _arp([784.0, 988.0, 1175.0, 1568.0], 0.07, 0.5)
+	_bank["coin"] = _tone([[1200.0, 1700.0]], 0.1, 0.4, 18.0)
 
 
 func _wav(samples: PackedFloat32Array, rate: int = RATE) -> AudioStreamWAV:
@@ -110,6 +124,22 @@ func _tone(segments: Array, dur: float, vol: float, decay: float) -> AudioStream
 		phase += TAU * f / RATE
 		var env := exp(-decay * t) * minf(1.0, t * 400.0)
 		out[i] = (sin(phase) + 0.25 * sin(phase * 2.0)) * env * vol
+	return _wav(out)
+
+
+## Filtered noise burst with a low sine thump. `cutoff_decay` shapes how fast it darkens.
+func _noise(dur: float, vol: float, decay: float, thump_hz: float) -> AudioStreamWAV:
+	var n := int(dur * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var env := exp(-decay * t) * minf(1.0, t * 500.0)
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * clampf(0.5 * exp(-4.0 * t), 0.05, 0.5)
+		out[i] = (lp * 1.4 + sin(TAU * thump_hz * t * exp(-3.0 * t)) * 0.8) * env * vol
 	return _wav(out)
 
 

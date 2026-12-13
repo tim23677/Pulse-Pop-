@@ -103,6 +103,8 @@ static func menu(main: Control) -> Control:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(spacer)
 
+	if Save.has_resume():
+		root.add_child(UIKit.btn("RESUME ROUND", Color("3dff8a"), 130, 46, func() -> void: _resume_round(main)))
 	var best := int(Save.data["highscores"]["classic"])
 	root.add_child(UIKit.btn("PLAY" + ("   best %d" % best if best > 0 else ""), accent, 170, 64, func() -> void: main.start_game("classic")))
 	var day := SaveStore.day_number()
@@ -249,6 +251,15 @@ static func achievements(main: Control) -> Control:
 		c.add_child(UIKit.pad(v, 16))
 		p[1].add_child(c)
 	return p[0]
+
+
+static func _resume_round(main: Control) -> void:
+	var r: Dictionary = Save.data["resume"].duplicate(true)
+	Save.clear_resume()
+	Save.save()
+	var o: Dictionary = r.get("opts", {}).duplicate()
+	o["resume"] = r
+	main.start_game(String(r["mode"]), o)
 
 
 static func cosmetics(main: Control) -> Control:

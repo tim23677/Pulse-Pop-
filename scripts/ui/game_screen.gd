@@ -22,6 +22,9 @@ var finished := false
 var paused := false
 var level_def: Dictionary = {}
 var day := 0
+var processing := false
+var undo_btn: Button
+var hint_btn: Button
 
 
 func setup(m: Control, game_mode: String, options: Dictionary = {}) -> void:
@@ -39,6 +42,18 @@ func _ready() -> void:
 
 func _start_game() -> void:
 	game = PulseGame.new()
+	if opts.has("resume"):
+		var r: Dictionary = opts["resume"]
+		if game.from_dict(r["game"]):
+			elapsed = float(r.get("elapsed", 0.0))
+			time_left = float(r.get("time_left", 60.0))
+			started = true
+			if mode == "daily":
+				day = SaveStore.day_number()
+			if mode == "challenge":
+				level_def = Challenges.get_level(int(opts["level"]))
+			return
+		game = PulseGame.new()
 	var seed_value := int(Time.get_ticks_usec() % 2147483647)
 	var cfg := {}
 	match mode:
@@ -109,6 +124,15 @@ func _build() -> void:
 	board.bind(game)
 	board.cell_tapped.connect(_on_tap)
 
+	var bar := UIKit.hbox(14)
+	undo_btn = UIKit.btn("", Color(1, 1, 1, 0.8), 90, 36, _undo)
+	undo_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_btn = UIKit.btn("HINT", accent, 90, 36, _hint)
+	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(undo_btn)
+	bar.add_child(hint_btn)
+	root.add_child(bar)
+
 	if mode == "challenge":
 		goal_label.text = Challenges.describe(level_def)
 	elif mode == "time_attack":
@@ -166,16 +190,45 @@ func _update_hud(animate: bool = true) -> void:
 		pulses_label.text = "PULSES %d" % game.pulses_left
 		time_label.text = ""
 	chain_label.text = "BEST CHAIN x%d" % game.best_chain if game.best_chain > 0 else ""
+	if undo_btn != null:
+		undo_btn.text = "UNDO (%d)" % game.undo_charges
+		undo_btn.disabled = not game.can_undo()
+
+
+func _undo() -> void:
+	if finished or paused or processing or board.busy or overlay != null:
+		return
+	if game.undo():
+		board.sync_all()
+		Sfx.play("charge")
+		_update_hud(false)
+		goal_label.text = "Undone"
+
+
+func _hint() -> void:
+	if finished or paused or processing or board.busy or overlay != null:
+		return
+	var cell := game.suggest()
+	if cell.x >= 0:
+		board.show_hint(cell)
+		Sfx.play("tap", 1.2)
 
 
 func _on_tap(row: int, col: int) -> void:
-	if finished or paused or overlay != null:
+	if finished or paused or overlay != null or processing or board.busy:
 		return
 	var res := game.apply_pulse(row, col)
 	if not res["valid"]:
 		Sfx.play("tap", 0.8)
 		return
+	processing = true
 	started = true
+	if mode == "time_attack":
+		var sm := TimeBonus.summarize(res["events"])
+		var gain := TimeBonus.seconds_for(int(sm["chain"]), bool(sm["perfect"]))
+		if gain > 0.0:
+			time_left = TimeBonus.add(time_left, int(sm["chain"]), bool(sm["perfect"]))
+			board.float_note("+%d s" % int(gain), Color(0.5, 1, 0.8))
 	var pulse_tw := create_tween()
 	score_label.pivot_offset = score_label.size / 2.0
 	pulse_tw.tween_property(score_label, "scale", Vector2(1.06, 1.06), 0.08)
@@ -183,6 +236,7 @@ func _on_tap(row: int, col: int) -> void:
 	await board.play(res["events"])
 	if not is_inside_tree():
 		return
+	processing = false
 	_update_hud()
 	if mode == "challenge" and Challenges.goal_met(level_def, game):
 		_finish("CHALLENGE COMPLETE", true)
@@ -265,6 +319,8 @@ func _share() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if not finished and not paused and is_inside_tree():
+			if not processing and started and not game.game_over:
+				Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
 			_pause()
 
 
@@ -290,7 +346,20 @@ func _pause() -> void:
 	buttons.add_child(UIKit.btn("RESUME", accent, 120, 46, _resume))
 	if mode != "daily":
 		buttons.add_child(UIKit.btn("RESTART", accent, 110, 42, func() -> void: main.start_game(mode, opts)))
-	buttons.add_child(UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 42, func() -> void: main.show_menu()))
+	buttons.add_child(UIKit.btn("SAVE AND LEAVE", Color(1, 1, 1, 0.8), 110, 42, _save_and_leave))
+
+
+func _save_and_leave() -> void:
+	if not processing and not finished and started and not game.game_over:
+		Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+	main.show_menu()
+
+
+func _resume_opts() -> Dictionary:
+	var o := {}
+	if opts.has("level"):
+		o["level"] = int(opts["level"])
+	return o
 
 
 func _resume() -> void:
