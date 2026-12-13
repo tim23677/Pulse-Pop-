@@ -66,6 +66,72 @@ func _ready() -> void:
 	again.load_data()
 	check(int(again.data["xp"]) == saved_xp, "progress persists to disk")
 	again.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://ui_smoke_save.json"))
+	await _extra_checks(main_scene)
+	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.path + suffix))
 	print("UI smoke: %d checks, %d failed" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+func _extra_checks(main_scene: Control) -> void:
+	main_scene.show_screen("help")
+	await frames(3)
+	check(main_scene.current != null and main_scene.current.is_inside_tree(), "help screen builds")
+	# tutorial: play every board step with its scripted tap
+	Save.set_setting("tutorial_done", false)
+	main_scene.start_tutorial()
+	await frames(3)
+	var tut: TutorialScreen = main_scene.current
+	check(tut is TutorialScreen, "tutorial starts")
+	var guard := 0
+	while is_instance_valid(tut) and tut.is_inside_tree() and tut.index < tut.steps.size() - 1 and guard < 10:
+		var st: Dictionary = tut.steps[tut.index]
+		if st.has("tap"):
+			var wrong := Vector2i(0, 6) if st["tap"] != Vector2i(0, 6) else Vector2i(6, 6)
+			tut._on_tap(wrong.x, wrong.y)
+			check(not tut.step_done, "wrong tap does not complete tutorial step %d" % (tut.index + 1))
+			tut._on_tap(st["tap"].x, st["tap"].y)
+			var wait := 0
+			while not tut.step_done and wait < 400:
+				await frames(1)
+				wait += 1
+			check(tut.step_done, "tutorial step %d completes by its scripted tap" % (tut.index + 1))
+		tut._next()
+		guard += 1
+	check(tut.index == tut.steps.size() - 1, "tutorial reaches the last step")
+	tut._next()
+	await frames(3)
+	check(bool(Save.setting("tutorial_done")) and not (main_scene.current is TutorialScreen), "tutorial finish marks it done and returns to menu")
+	# game screen: undo and hint buttons, double-tap guard
+	main_scene.start_game("classic")
+	await frames(3)
+	var gs: GameScreen = main_scene.current
+	var m: Vector2i = gs.game.valid_pulses()[0]
+	var score_before := gs.game.score
+	var used_before := gs.game.pulses_used
+	gs._on_tap(m.x, m.y)
+	gs._on_tap(m.x, m.y)
+	check(gs.game.pulses_used == used_before + 1, "second tap during animation is ignored")
+	while gs.processing or gs.board.busy:
+		await frames(1)
+	check(gs.game.can_undo(), "undo available after a pulse")
+	gs._undo()
+	check(gs.game.pulses_used == used_before and gs.game.score == score_before, "undo restores the previous state")
+	gs._hint()
+	check(gs.board.hint_cell.x >= 0, "hint highlights a cell")
+	# resume: leave mid-round, then resume from the menu
+	gs._on_tap(m.x, m.y)
+	while gs.processing or gs.board.busy:
+		await frames(1)
+	var grid_at_leave := gs.game.grid.duplicate()
+	gs._pause()
+	gs._save_and_leave()
+	await frames(3)
+	check(Save.has_resume(), "leaving mid-round stores a resume")
+	Screens._resume_round(main_scene)
+	await frames(3)
+	var gs2: GameScreen = main_scene.current
+	check(gs2 is GameScreen and gs2.game.grid == grid_at_leave, "resumed round has the same board")
+	check(not Save.has_resume(), "resume is consumed")
+	main_scene.show_menu()
+	await frames(3)

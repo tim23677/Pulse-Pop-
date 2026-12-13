@@ -66,7 +66,10 @@ func show_splash() -> void:
 	Sfx.play("pulse")
 	await get_tree().create_timer(1.3).timeout
 	if current == s:
-		show_menu()
+		if bool(Save.setting("tutorial_done")):
+			show_menu()
+		else:
+			start_tutorial()
 
 
 func show_menu() -> void:
@@ -75,6 +78,12 @@ func show_menu() -> void:
 
 func show_screen(screen_name: String, arg: Variant = null) -> void:
 	_swap(Screens.build(self, screen_name, arg))
+
+
+func start_tutorial() -> void:
+	var t := TutorialScreen.new()
+	t.setup(self)
+	_swap(t)
 
 
 func start_game(mode: String, opts: Dictionary = {}) -> void:

@@ -39,6 +39,7 @@ func _init() -> void:
 	test_simulation_random(int(OS.get_environment("PULSE_SIM_GAMES") if OS.get_environment("PULSE_SIM_GAMES") != "" else "10000"))
 	SuiteSpecials.new().run(self)
 	SuiteSave.new().run(self)
+	SuiteTutorial.new().run(self)
 	test_greedy_bot_on_challenges()
 	print("")
 	print("Result: %d passed, %d failed (%.1fs)" % [passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])

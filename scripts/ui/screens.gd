@@ -12,6 +12,7 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 		"settings": return settings(main)
 		"leaderboards": return leaderboards(main)
 		"shop": return shop(main)
+		"help": return help(main)
 		"about": return text_page(main, "About", ABOUT)
 		"privacy": return text_page(main, "Privacy", PRIVACY)
 		"support": return text_page(main, "Support", SUPPORT)
@@ -132,7 +133,7 @@ static func menu(main: Control) -> Control:
 		row2.add_child(b)
 	root.add_child(row2)
 	var row3 := UIKit.hbox(16)
-	for entry in [["LOOKS", "cosmetics"], ["SETTINGS", "settings"], ["INFO", "about"]]:
+	for entry in [["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"], ["SETTINGS", "settings"], ["INFO", "about"]]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row3.add_child(b)
@@ -260,6 +261,46 @@ static func _resume_round(main: Control) -> void:
 	var o: Dictionary = r.get("opts", {}).duplicate()
 	o["resume"] = r
 	main.start_game(String(r["mode"]), o)
+
+
+const RULES := (
+	"Tap a cell. A pulse runs from it in four directions, 4 cells far. Every stone it reaches slides towards the cell " +
+	"until it meets another stone.\n\n" +
+	"Three or more connected stones of the same colour pop. Score is 10 x n x (n - 2) x chain level for n stones.\n\n" +
+	"Each popped cell pulls its direct neighbours in. New groups pop as the next chain level. " +
+	"A chain of 2 or 3 gives 1 pulse back, a chain of 4 or more gives 2.\n\n" +
+	"Clear the whole board for 500 bonus points. A pulse that moves nothing costs nothing. " +
+	"After each pulse new stones appear. The game ends when you have no pulses left or no pulse can move a stone."
+)
+const SPECIALS := [
+	["Bomb", "Pops the 3 x 3 area around it when it is part of a popped group."],
+	["Arrow left and right", "Clears its whole row when popped."],
+	["Arrow up and down", "Clears its whole column when popped."],
+	["Cross", "Adds 1 to the chain multiplier of that pop."],
+	["Ring", "Changes colour after every pulse."],
+	["Magnet", "Never slides. Pulls a stone of its colour from 2 cells away next to it."],
+]
+
+
+static func help(main: Control) -> Control:
+	var p := page(main, "How to play")
+	p[1].add_child(UIKit.btn("REPLAY TUTORIAL", UIKit.accent(), 110, 42, main.start_tutorial))
+	var l := UIKit.lbl(RULES, 32, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p[1].add_child(l)
+	p[1].add_child(UIKit.lbl("Special stones", 40, Color.WHITE))
+	for sp in SPECIALS:
+		var c := UIKit.card()
+		var v := UIKit.vbox(4)
+		v.add_child(UIKit.lbl(sp[0], 34, UIKit.accent(), HORIZONTAL_ALIGNMENT_LEFT))
+		var d := UIKit.lbl(sp[1], 28, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_LEFT)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(d)
+		c.add_child(UIKit.pad(v, 14))
+		p[1].add_child(c)
+	return p[0]
 
 
 static func cosmetics(main: Control) -> Control:
