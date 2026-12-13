@@ -1,0 +1,16 @@
+.godot/
+.import/
+*.translation
+export/*.apk
+export/*.aab
+export/*.ipa
+export/*.keystore
+export/*.jks
+*.keystore
+*.p12
+*.mobileprovision
+.env
+android/build/
+builds/
+.mono/
+data_*.log
