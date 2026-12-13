@@ -1,23 +1,16 @@
 # Pulse Pop
 
-One tap. One pulse. A chain reaction. A minimalist chain-reaction puzzle for mobile, built with Godot 4.5 and GDScript.
+Mobile puzzle game for portrait phones, built with Godot 4.5 (GDScript). Tap a cell, send a pulse, pop groups, trigger chains.
+The game runs fully offline. Rules: docs/GAMEPLAY_RULES.md. Architecture: docs/ARCHITECTURE.md.
 
-Tap a cell: stones within reach slide towards it. Three or more connected stones of one colour pop, the emptied cells pull their neighbours in, and that can pop more. Chains multiply points and refund pulses.
+Modes: Classic, Daily Pulse (same board for everyone each day), Time Attack, Endless, 50 Challenges. Six special stones, undo, hint,
+tutorial, achievements, cosmetics, local statistics.
 
-## Status: v0.1.0 playable prototype with full feature set, not store-ready
-Working and tested: rules core, Classic / Daily Pulse / Time Attack / Endless / 50 Challenges, XP, levels, 32 achievements, statistics, cosmetics, settings, local scores, synthesised sound, animations and particles.
-Not done: Android/iOS release builds, real-device tests, human playtests, online features, ads, purchases, store assets. See `docs/RELEASE_CHECKLIST.md` and `docs/TEST_REPORT.md`.
-
-## Run
+## Run and test
 ```
-godot --path .                       # play (desktop window, portrait)
-godot --headless --path . -s tests/run_tests.gd          # unit + simulation tests
-godot --headless --path . res://tests/ui_smoke.tscn      # UI integration test
+godot --path .                  # play (desktop window)
+tools/run_all_tests.sh          # import, unit and simulation tests, UI smoke test, lint; writes docs/TEST_REPORT.md
+tools/security_check.sh         # secret scan
 ```
-First run after cloning: `godot --headless --path . --import`.
-
-## Docs
-`docs/GAMEPLAY_RULES.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, `SECURITY_REVIEW.md`, `TOOLS_AND_INTEGRATIONS.md`, `COMPETITOR_ANALYSIS.md`, `RELEASE_CHECKLIST.md`, `ROADMAP.md`, `STORE_LISTING.md`.
-
-## Licence
-Not chosen yet (see release checklist). Until then all rights are reserved.
+Setup, Android, iOS and Supabase notes: docs/SETUP_GUIDE.md. What is not done or not verified: docs/KNOWN_LIMITATIONS.md.
+Never commit keystores, certificates or API keys.

@@ -4,7 +4,8 @@
 set -u
 cd "$(dirname "$0")/.."
 fail=0
-files() { git ls-files | grep -v -E '^(tools/security_check.sh|docs/)'; }
+# tests/suite_online.gd mentions the string only to assert that it is never sent
+files() { git ls-files | grep -v -E '^(tools/security_check.sh|docs/|tests/suite_online.gd)'; }
 check() {  # description, regex
   local hits
   hits="$(files | xargs -r grep -I -n -E "$2" 2>/dev/null || true)"

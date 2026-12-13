@@ -221,7 +221,7 @@ func _moves(run: Array) -> void:
 	if any:
 		var pulled := false
 		for ev in run:
-			pulled = pulled or bool(ev.get("magnet", false))
+			pulled = pulled or ev.has("magnet")
 		Sfx.play("magnet" if pulled else "move", 1.0, 0.7)
 		await get_tree().create_timer(STEP).timeout
 

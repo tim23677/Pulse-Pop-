@@ -233,6 +233,7 @@ func _serialization(t: Object) -> void:
 
 
 func _replay(t: Object) -> void:
+	_clone_keeps_log(t)
 	print("[replay]")
 	var ok := 0
 	for s in 40:
@@ -265,3 +266,16 @@ func _preview_and_hint(t: Object) -> void:
 	t.check(h.x >= 0 and g.would_move(h.x, h.y), "hint is a valid pulse")
 	var done := blank()
 	t.check(done.suggest() == Vector2i(-1, -1), "no hint on a board without moves")
+
+
+func _clone_keeps_log(t: Object) -> void:
+	var g := PulseGame.new()
+	g.setup(5, {})
+	var m := g.valid_pulses()[0]
+	g.apply_pulse(m.x, m.y)
+	var c := g.clone()
+	var m2 := c.valid_pulses()[0]
+	c.apply_pulse(m2.x, m2.y)
+	t.check(c.tap_log.size() == 2 and g.tap_log.size() == 1, "clone keeps the tap log and does not share it")
+	var r := PulseGame.replay(5, {}, c.tap_log)
+	t.check(r.score == c.score and r.grid == c.grid, "tap log of a cloned game replays to the same state")

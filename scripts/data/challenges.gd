@@ -3,6 +3,8 @@ extends RefCounted
 ## 50 hand-parameterised challenge levels. Goals are checked after every pulse.
 
 const COUNT := 50
+## Levels whose generated goal had no solution in the solver search (tools/solve_challenges.gd). Value replaces the goal value.
+const EASED := {32: 3, 42: 3}
 const COLOR_NAMES := ["Cyan", "Pink", "Orange", "Purple", "Yellow", "Green"]
 
 
@@ -26,7 +28,10 @@ static func get_level(number: int) -> Dictionary:
 			goal = {"type": "chain", "value": 2 + (tier + 1) / 2}
 			cfg["pulses"] = 16
 		2:
-			goal = {"type": "color", "color": (i / 5) % 6, "value": 6 + tier * 2}
+			var target_color := (i / 5) % 6
+			if target_color >= int(cfg["colors"]):
+				target_color %= int(cfg["colors"])  # a colour that is not in play could never be popped
+			goal = {"type": "color", "color": target_color, "value": 6 + tier * 2}
 			cfg["pulses"] = 16
 		3:
 			goal = {"type": "cleared", "value": 14 + i / 2}
@@ -35,6 +40,8 @@ static func get_level(number: int) -> Dictionary:
 			goal = {"type": "score", "value": 180 + i * 12}
 			cfg["pulses"] = maxi(6, 10 - tier)
 			cfg["fill"] = 26
+	if EASED.has(number):
+		goal["value"] = EASED[number]
 	return {"id": number, "seed": 7000 + number * 31, "cfg": cfg, "goal": goal}
 
 

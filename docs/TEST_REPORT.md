@@ -1,13 +1,13 @@
 # Test report
 
-Generated: 2026-12-13T22:29:46Z
-Commit: b22ebf3 (uncommitted changes present)
+Generated: 2026-12-13T23:08:19Z
+Commit: 969c8b8 (uncommitted changes present)
 Godot: 4.5.stable.official.876b29033
-Simulated games: 300
+Simulated games: 500
 
 - import: PASS 
-- unit_sim: PASS Result: 239 passed, 0 failed (28.1s)
-- ui_smoke: PASS UI smoke: 26 checks, 0 failed
+- unit_sim: PASS Result: 425 passed, 0 failed (33.5s)
+- ui_smoke: PASS UI smoke: 43 checks, 0 failed
 - lint: PASS 
 
 Only the steps listed here were run. Real-device, audio-output and performance tests are not part of this script.

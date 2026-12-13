@@ -131,6 +131,7 @@ func clone() -> PulseGame:
 	g.specials_triggered = specials_triggered
 	g.perfect_clears = perfect_clears
 	g.undo_charges = undo_charges
+	g.tap_log = tap_log.duplicate()
 	g.game_over = game_over
 	g.over_reason = over_reason
 	return g

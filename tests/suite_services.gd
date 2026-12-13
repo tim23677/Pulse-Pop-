@@ -7,6 +7,7 @@ func run(t: Object) -> void:
 	_ad_policy(t)
 	_rewarded(t)
 	_purchases(t)
+	_analytics(t)
 
 
 func _ad_policy(t: Object) -> void:
@@ -66,3 +67,21 @@ func _purchases(t: Object) -> void:
 	forged["entitlements"]["products"]["not_a_product"] = true
 	SaveStore._sanitize(forged)
 	t.check(not forged["entitlements"]["products"].has("not_a_product"), "unknown entitlement dropped on load")
+
+
+func _analytics(t: Object) -> void:
+	print("[analytics]")
+	var a := Analytics.new()
+	t.check(not a.track("round_end", {"score": 5}) and a.buffer.is_empty(), "nothing recorded without consent")
+	a.set_consent(true)
+	t.check(a.track("round_end", {"score": 5, "mode": "classic", "name": "Tim", "note": "x".repeat(50)}), "allowed event recorded")
+	t.check(not a.buffer[0]["p"].has("name") and not a.buffer[0]["p"].has("note"), "unlisted properties dropped")
+	t.check(not a.track("login", {}), "unknown event refused")
+	for i in 300:
+		a.track("round_end", {"score": i})
+	t.check(a.buffer.size() == Analytics.MAX_BUFFER, "buffer is bounded")
+	t.check(not a.flush(func(_e: Array) -> bool: return false) and a.buffer.size() == Analytics.MAX_BUFFER, "failed send keeps events")
+	t.check(a.flush(func(_e: Array) -> bool: return true) and a.buffer.is_empty(), "successful send clears events")
+	a.track("round_end", {"score": 1})
+	a.set_consent(false)
+	t.check(a.buffer.is_empty(), "withdrawing consent deletes the buffer")
