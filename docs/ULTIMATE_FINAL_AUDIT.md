@@ -1,120 +1,106 @@
-# Abschlussprüfung vom 14.12.2026
+# Abschlussprüfung, zweite Runde (14.12.2026)
 
-Ausgangspunkt: Commit 8303faf auf main. Ergebnis: Branch `claude/inspiring-meitner-tc7820`, main ist unverändert.
-Nichts wurde veröffentlicht oder deployt. Nichts wurde auf einem echten Gerät geprüft.
+Ausgangspunkt: Commit bcb5b8c auf `claude/inspiring-meitner-tc7820`. Ergebnis: Branch `claude/ultimate-release`.
+Nichts wurde in einem Store veröffentlicht oder deployt. Nichts wurde auf einem echten Gerät geprüft.
+Statusbegriffe wie in `KNOWN_LIMITATIONS.md`: IMPLEMENTED, TESTED, VERIFIED, BLOCKED, NOT IMPLEMENTED.
 
 ## 1. Ursprünglicher Zustand
-Spielbares Godot-4.5-Spiel mit 8 Modi, 50 Aufgaben, 5 Bossen, Kosmetik, Deutsch und Englisch. 1002 Einheitentests und
-65 UI-Prüfungen liefen lokal fehlerfrei. Der CI-Lauf auf GitHub war rot. Online-Teil: eine SQL-Migration und ein Client gegen
-einen Mock, ohne Oberfläche.
+Spielbares Spiel mit 8 Modi, 60 Aufgaben, 5 Bossen, 11 Spezialsteinen, Online-Client und serverseitiger Score-Prüfung.
+CI auf diesem Branch grün, auf main rot wegen eines Fehlalarms im Security-Check. Die Lücken aus der ersten Prüfung standen
+in Abschnitt 20 der vorigen Fassung dieses Dokuments (in der Git-Historie).
 
 ## 2. Gefundene Probleme
-- CI rot: der Security-Check schlug auf ein Wort in einer Skill-Dokumentation an. Zugleich prüfte er `docs/` gar nicht.
-- Datenverlust: ein Spielstand aus neuerer Version wurde überschrieben, eine beschädigte Datei zerstörte das gute Backup,
-  eine fortgesetzte Runde ging bei einem App-Ende verloren, andere Modi löschten die gespeicherte Runde.
-- Ausnutzbar: Tagespuls beliebig wiederholbar, Zeitstein plus Undo gab endlos Sekunden, der letzte Puls ließ sich durch
-  Verlassen zurücknehmen, Undo behielt den Fortschritt von Farbzielen.
-- Bedienung: die Android-Zurück-Taste beendete die App, Profil und Bestenlisten brachen Werte buchstabenweise um, der
-  Überspringen-Knopf im Tutorial war leer, Partikel waren um ein Vielfaches zu groß, Zen-Punkte wurden nie gespeichert.
-- Server: Migration 0001 ließ Nutzerkennungen und Zuglisten öffentlich lesen und erlaubte erneutes Einreichen nach
-  Profillöschung.
+Es fehlten Saison-Events mit eigener Optik, Ketten-Vorschau, Mastery, Replay-Steuerung, Anzeigenamen und
+Kontowiederherstellung. Eine unabhängige Prüfung der neuen Änderungen fand danach: fehlender E-Mail-Satz im
+Einwilligungstext, mehrfach nutzbares belohntes Undo, Vorschau ohne Bonus für ein leeres Brett, abweichendes Replay nach
+Werbe-Undo, gelöschte Eingaben auf der Online-Seite, irreführende Meldungen bei der Wiederherstellung und unmarkierten
+ersten Kettenschritt ohne Zugvorschau. Ein älterer Fehler beim Cloud-Merge konnte Saison-XP verlieren.
 
-## 3. Verbesserungen
-Alle oben genannten Punkte sind behoben und durch Tests abgesichert. Dazu: Saison-Belohnungen bei zurückgestellter Uhr,
-Vorschau der Tagesbelohnung, Cloud-Zusammenführung von Boss-Siegen und Aufgabenzähler, Texte der Farbziele (jetzt nach Form),
-vertauschte Zahlen im deutschen Kettenziel, Umbruch langer Knopftexte.
+## 3. Änderungen
+Alle Punkte aus Abschnitt 2 sind behoben. Für das Undo, den Vorschau-Bonus und den Cloud-Merge gibt es neue Tests; die
+Text- und Oberflächenkorrekturen haben keinen eigenen Test. Offen bleibt: ein Kauf kann nach Neuinstallation eines
+Gastkontos nicht auf das neue Konto übertragen werden.
 
-## 4. Neue Funktionen
-Zugvorschau, Markierung wirkungsloser Tipps, Undo-Animation, Countdown im Zeitrennen, Speichern nach jedem Puls,
-"Runde beenden" in Zen, Wochen-Events und Boss-Events, sechstes Aufgabenkapitel, Fortschrittsanzeige bei Zielen,
-Stufenanzeige in Endlos und Überleben, Kaufverlauf, serverseitige Score-Prüfung, Online-Client mit Gastkonto,
-Synchronisation, Einreichen, Bestenlisten und Kontolöschung.
+## 4. Neue Funktionen (IMPLEMENTED, TESTED)
+Ketten-Vorschau (Einstellung, standardmäßig aus), eigener Effekt und Ton je Spezialstein, Combo-Mastery mit fünf Rängen,
+erweiterte Profilwerte, Fortschrittsbalken für Erfolge, vier saisonale Events mit exklusiver Optik, Boss-Trophäen,
+Level-Meldung, Replay mit Pause, Einzelschritt und Tempo, Season-Pass-Spur, Anzeigename, E-Mail-Wiederherstellung,
+serverseitige Kauferfassung. Die Online- und Kaufteile sind nur gegen Attrappen und ein lokales PostgreSQL getestet.
 
 ## 5. Geänderte Dateien
-`git diff --name-status 8303faf` zeigt die vollständige Liste. Schwerpunkte: `scripts/systems/save_data.gd`,
-`scripts/ui/{game_screen,screens,board_view,main,ui_kit,tutorial_screen}.gd`, `scripts/services/{online_service,save_merge}.gd`,
-`scripts/data/{challenges,challenge_solutions,achievements,bosses}.gd`, die Testsuiten und die Dokumente.
+`git diff --name-status bcb5b8c`. Schwerpunkte: `scripts/ui/`, `scripts/systems/`, `scripts/services/`, `scripts/data/`.
 
 ## 6. Neue Dateien
-`scripts/data/events.gd`, `scripts/gameplay/pulse_preview.gd`, `scripts/ui/online_screen.gd`, `backend/supabase/functions/`,
-`backend/supabase/migrations/0002_score_verification.sql`, `backend/supabase/tests/`, `tools/make_vectors.gd`,
-`tools/check_events.gd`, `tests/{suite_events.gd,security_check_test.sh,online_http_test.gd,online_stub_server.mjs}`,
-`docs/BACKEND_SETUP.md`, dieses Dokument.
+`scripts/data/mastery.gd`, `scripts/ui/special_fx.gd`, `scripts/services/services.gd`,
+`backend/supabase/migrations/0003_names_and_purchases.sql`, `backend/supabase/functions/verify-purchase/`,
+`backend/supabase/functions/_shared/purchase.ts`, `tests/suite_features.gd` und neue Screenshots.
 
-## 7. Neue Abhängigkeiten
-Keine im Spiel. Für Tests zusätzlich Node 22 (CI) und ein lokales PostgreSQL für die Datenbanktests.
+## 7. Installierte Werkzeuge
+Nur in der Entwicklungsumgebung: Android SDK, Godot-Exportvorlagen und Debug-Schlüssel über `tools/android_setup.sh`.
+Das Spiel hat keine neue Abhängigkeit.
 
 ## 8. Sicherheit
-Scanner repariert und getestet. Score-Prüfung mit strikter Wiederholung der Züge, Serverzeit, Ratenbegrenzung und Schutz vor
-Doppeleinreichung. Row Level Security lokal getestet. Keine Schlüssel im Repository. Offen: keine externe Prüfung, kein Test
-gegen ein echtes Supabase-Projekt, Spielstand lokal veränderbar.
+Security-Check ohne Befund, RLS-Tests bestanden, keine Schlüssel im Client. Der Server erfasst Käufe nur nach Bestätigung
+durch eine Store-Prüfung, die noch nicht existiert. Namen haben keine Inhaltsmoderation. Keine externe Prüfung.
 
 ## 9. Performance
-Regelwerk auf dem Entwicklungsrechner: 1,3 bis 1,5 ms je Puls, Tipp-Funktion 40 bis 44 ms. Bildrate, Speicher, Akku und
-Startzeit auf Telefonen wurden nicht gemessen.
+In dieser Runde nicht gemessen. Auf Telefonen wurde nie gemessen (Bildrate, Speicher, Akku, Startzeit).
 
-## 10. Gameplay
-Kernmechanik und Regelversion 2 unverändert, gespeicherte Lösungen und Tagesbretter bleiben gültig. Kapitel 5 und 6 sind
-deutlich schwerer (ein einfacher Bot gewinnt dort 2 von 10). Drei der neuen Level brauchten niedrigere Ziele (52, 57, 58).
-Kein Test mit Menschen.
+## 10. Balance
+Simulationen, keine Menschen. Der einfache Bot, der nur einen Zug vorausschaut, gewinnt 36 von 60 Aufgaben. Er sagt
+nichts darüber, wie schwer die übrigen 24 für Menschen sind; jede Aufgabe hat eine nachgespielte Lösung.
 
-## 11. UI/UX
-Jeder Bildschirm wird in beiden Sprachen bei normaler und großer Schrift auf zerdrückte Texte und zu schmale Knöpfe geprüft.
-Aufnahmen stammen aus einem virtuellen Display mit 1080x1920. Notches und Tablets wurden nicht geprüft.
+## 11. Tests
+Voller Lauf auf Commit 6b41278 mit 2000 Zufallsspielen (`TEST_REPORT.md`): Einheiten- und Simulationstests 1227 bestanden,
+0 fehlgeschlagen. UI-Prüfung 182 bestanden. Lint bestanden.
+Server-Tests 21 von 21, Datenbanktests bestanden, HTTP-Test 14 von 14, Security-Check ohne Befund, Paritätsvektoren unverändert.
 
-## 12. Testergebnisse
-Voller Lauf auf Commit 5d06408 mit 10.000 Zufallsspielen (`docs/TEST_REPORT.md`): Einheiten- und Simulationstests
-1155 bestanden, 0 fehlgeschlagen. UI-Prüfung 165 bestanden. HTTP-Test des Online-Clients und Lint bestanden.
-Server-Tests 18 von 18, Datenbanktests bestanden, Security-Check ohne Befund, 104 Wochen- und 26 Boss-Events gewinnbar.
+## 12. GitHub Actions
+Der Lauf für diesen Stand steht am Pull Request. Die Release-Workflows für Android und iOS wurden nie ausgeführt.
 
-## 13. GitHub Actions
-Der Lauf für Commit 5d06408 war erfolgreich (Run 49272961494), einschließlich Server-, Datenbank- und Security-Schritt.
-Die Workflows für Android- und iOS-Release wurden nie ausgeführt.
+## 13. Android
+Debug-APK und Debug-AAB erfolgreich gebaut (versionName 0.1.0, targetSdk 36, nur VIBRATE, 16-KB-Ausrichtung), vor den
+letzten Korrekturen aus Abschnitt 3. Nicht installiert, kein Release-Schlüssel. Online-Funktionen sind in diesem Build
+nicht nutzbar, weil die INTERNET-Berechtigung fehlt.
 
-## 14. Android
-Debug-APK mit dem Endstand gebaut: targetSdk 36, compileSdk 35, nur VIBRATE, 16-KB-Ausrichtung. Nicht installiert.
-Kein Release-Build mit eigenem Schlüssel, das AAB wurde nach der Anhebung nicht neu gebaut.
+## 14. iOS
+BLOCKED: braucht macOS, Xcode und ein Apple-Entwicklerkonto.
 
-## 15. iOS
-Nicht gebaut. Braucht macOS, Xcode und ein Apple-Entwicklerkonto.
+## 15. Backend
+Migrationen 0001 bis 0003 und zwei Edge Functions, lokal getestet, nicht deployt. E-Mail-Vorlagen, SMTP und Grants siehe
+`BACKEND_SETUP.md`.
 
-## 16. Backend
-Implementiert und lokal getestet, nicht deployt. Im verbundenen Supabase-Konto liegt ein leeres Projekt, das nicht verändert
-wurde. Anleitung: `docs/BACKEND_SETUP.md`.
+## 16. Monetarisierung
+Schnittstellen und Test-Provider. Keine echte Werbung, keine Käufe, Season Pass nicht kaufbar.
 
-## 17. Monetarisierung
-Nur Schnittstellen und Test-Provider. Keine Werbung, keine Käufe, keine Belegprüfung auf dem Server.
+## 17. Datenschutz
+Die ausgelieferte Version nutzt kein Netz. `PRIVACY_POLICY.md` beschreibt nun Name und E-Mail und enthält weiter
+Platzhalter, die der Herausgeber ausfüllen muss. Keine Analyse, keine Einwilligungsabfrage dafür.
 
-## 18. Datenschutz
-Die Standardversion nutzt kein Netz und sammelt nichts. Der Text in `docs/PRIVACY_POLICY.md` hat noch Platzhalter des
-Herausgebers. Vor dem Einschalten der Online-Funktionen müssen der Text im Spiel und die Store-Angaben geändert werden.
-Kein Analytics-Endpunkt, keine Einwilligungsabfrage.
+## 18. Externe Abhängigkeiten
+Supabase-Projekt und Freigabe zum Deployen, SMTP, Play-Console- und Apple-Konto, Upload-Schlüssel, Geräte, Impressum,
+Kontaktadressen, Paketkennung, Werbenetzwerk, Store-Produkte und Store-Prüfschlüssel.
 
-## 19. Offene externe Abhängigkeiten
-Freigabe zum Deployen auf Supabase, Play-Console- und Apple-Konto, Upload-Schlüssel, echte Geräte, Impressum und
-Kontaktadressen, endgültige Paketkennung, gegebenenfalls Werbenetzwerk und Store-Produkte.
-
-## 20. Verbleibende Schritte bis zum Release
-1. Auf mindestens zwei Android-Geräten und einem iPhone spielen: Touch, Ton, Vibration, Ränder, Bildrate.
-2. Spieltests mit Menschen, danach Balance anpassen.
+## 19. Release-Checkliste und verbleibende Aufgaben, nach Priorität
+1. Auf zwei Android-Geräten und einem iPhone spielen: Touch, Ton, Vibration, Ränder, Tablet, Bildrate.
+2. Spieltests mit Menschen, danach Balance.
 3. Upload-Schlüssel erzeugen, Release-Workflow ausführen, AAB testen.
-4. Datenschutz- und Supportseite veröffentlichen, Store-Screenshots erstellen, Fragebögen ausfüllen.
-5. Entscheiden, ob Online-Funktionen in die erste Version sollen.
+4. Datenschutz- und Supportseite veröffentlichen, Store-Screenshots vom Gerät, Fragebögen.
+5. Entscheiden, ob Online-Funktionen in Version 1 sollen; falls ja, gegen ein Testprojekt prüfen.
+6. Vor Verkauf: Store-Prüfung, Billing-Plugin, Regel zur Kaufwiederherstellung.
 
-Nicht umgesetzt: saisonale Sonder-Events mit eigener Kosmetik, Analytics-Einwilligung, E-Mail-Konten und Anzeigenamen,
-Ketten-Vorschau über den ersten Pop hinaus, Änderungen an der Zufallsverteilung der Startbretter.
+Nicht umgesetzt: Analytics-Einwilligung, Namensmoderation, vom Server vergebene Seeds, Deutsch-Lektorat der langen Texte.
 
-## Bewertung
+## 20. Bewertung
 
 | Bereich | Note von 10 | Begründung |
 |---|---|---|
-| Gameplay | 6 | tragfähige Idee und viele Modi, Spielspaß und Balance ungeprüft |
-| Codequalität | 7 | Regeln sauber getrennt und getestet, UI-Dateien groß und von Hand gebaut |
-| UI/UX | 6 | lesbar und konsistent, schlicht, nur im virtuellen Display gesehen |
-| Performance | 5 | Regeln schnell, auf Geräten nichts gemessen |
-| Sicherheit | 7 | gute Grundlagen, keine externe Prüfung und kein echter Server |
-| Testing | 8 | breite automatische Tests mit CI, keine Gerätetests |
+| Gameplay | 6 | viele Modi und Ziele, Spielspaß ungeprüft |
+| Codequalität | 7 | Regeln getrennt und getestet, UI-Dateien groß |
+| UI/UX | 6 | lesbar, nur im virtuellen Display gesehen |
+| Performance | 5 | auf Geräten nichts gemessen |
+| Sicherheit | 7 | gute Grundlagen, keine externe Prüfung |
+| Testing | 8 | breite automatische Tests, keine Gerätetests |
 | Online-Architektur | 6 | vollständig gebaut, nie gegen den echten Dienst gelaufen |
-| Monetarisierung | 2 | nur Schnittstellen |
-| Store Readiness | 3 | Konten, Schlüssel, Geräte, Screenshots und Rechtstexte fehlen |
-| Gesamteindruck | 6 | solider Stand für interne Tests, noch kein Release |
+| Monetarisierung | 3 | Schnittstellen und Kauferfassung, nichts kaufbar |
+| Store Readiness | 3 | Konten, Schlüssel, Geräte und Rechtstexte fehlen |
