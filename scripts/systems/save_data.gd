@@ -39,6 +39,7 @@ static func default_data() -> Dictionary:
 			"mute": false,
 			"vibration": true,
 			"low_fx": false,
+			"move_preview": true,
 			"reduce_motion": false,
 			"perf": "auto",
 			"analytics_consent": false,

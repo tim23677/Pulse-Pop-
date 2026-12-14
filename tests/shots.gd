@@ -16,6 +16,14 @@ func _ready() -> void:
 	await _frames(30)
 	var gs: GameScreen = main_scene.current
 	_shot("02_game_start")
+	for m in gs.game.valid_pulses():
+		if not PulsePreview.pops(gs.game, m.x, m.y).is_empty():
+			gs.board.preview = m
+			gs.board.queue_redraw()
+			await _frames(5)
+			_shot("02b_preview")
+			gs.board.preview = Vector2i(-1, -1)
+			break
 	# play a few pulses via the same path as a tap
 	var tapped := 0
 	for i in 6:

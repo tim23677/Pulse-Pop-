@@ -19,7 +19,7 @@ for en, de in [
  ("PULSE POP","PULSE POP"),("LEVEL %d","LEVEL %d"),("Level %d","Level %d"),("BEST %d","REKORD %d"),("PULSES %d","PULSE %d"),
  ("BEST CHAIN x%d","BESTE KETTE x%d"),("CHAIN x%d","KETTE x%d"),("UNDO (%d)","ZURÜCK (%d)"),("HINT","TIPP"),("RESTART","NEUSTART"),
  ("PAUSED","PAUSE"),("SAVE AND LEAVE","SPEICHERN UND VERLASSEN"),("GAME OVER","SPIEL VORBEI"),("TIME UP","ZEIT ABGELAUFEN"),
- ("NO MOVES LEFT","KEINE ZÜGE MEHR"),("NEW RECORD","NEUER REKORD"),("PLAY AGAIN","NOCHMAL"),("FINISH ROUND","RUNDE BEENDEN"),("ROUND COMPLETE","RUNDE BEENDET"),("PRACTICE RUN, FIRST TRY COUNTS","ÜBUNGSRUNDE, DER ERSTE VERSUCH ZÄHLT"),("TRY AGAIN","NOCHMAL VERSUCHEN"),
+ ("NO MOVES LEFT","KEINE ZÜGE MEHR"),("NEW RECORD","NEUER REKORD"),("PLAY AGAIN","NOCHMAL"),("FINISH ROUND","RUNDE BEENDEN"),("Move preview","Zugvorschau"),("Zen best","Zen-Rekord"),("Survival best","Überleben-Rekord"),("Bosses defeated","Bosse besiegt"),("ROUND COMPLETE","RUNDE BEENDET"),("PRACTICE RUN, FIRST TRY COUNTS","ÜBUNGSRUNDE, DER ERSTE VERSUCH ZÄHLT"),("TRY AGAIN","NOCHMAL VERSUCHEN"),
  ("NEXT","WEITER"),("NEXT CHALLENGE","NÄCHSTE AUFGABE"),("NOT QUITE","FAST"),("PERFECT CLEAR!","BRETT GELEERT!"),("MULTIPLIER +1","MULTIPLIKATOR +1"),
  ("SHARE RESULT","ERGEBNIS TEILEN"),("Result copied to clipboard","Ergebnis in die Zwischenablage kopiert"),("Undone","Zurückgenommen"),
  ("+%d XP   LEVEL %d","+%d EP   LEVEL %d"),("Pulses %d   Popped %d   Best chain x%d","Pulse %d   Gepoppt %d   Beste Kette x%d"),

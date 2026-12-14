@@ -38,6 +38,14 @@ static func lbl(
 	return l
 
 
+## A short value at the end of a row. It never wraps: a wrapping label gets no width of its own inside an
+## HBox and would break letter by letter.
+static func value(text: String, size: int, color: Color = Color.WHITE) -> Label:
+	var l := lbl(text, size, color, HORIZONTAL_ALIGNMENT_RIGHT)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return l
+
+
 static func btn(
 	text: String, color: Color, height: int = 120, font: int = 44, on_press: Callable = Callable()
 ) -> Button:

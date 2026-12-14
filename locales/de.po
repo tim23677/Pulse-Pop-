@@ -143,6 +143,9 @@ msgstr "Boss"
 msgid "Bosses"
 msgstr "Bosse"
 
+msgid "Bosses defeated"
+msgstr "Bosse besiegt"
+
 msgid "Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
 msgstr "Gebaut mit Godot 4. Alle Klänge werden im Spiel erzeugt, alle Grafiken im Code gezeichnet."
 
@@ -511,6 +514,9 @@ msgstr "Je länger du durchhältst, desto mehr Farben und Steine."
 
 msgid "More special stones"
 msgstr "Weitere Spezialsteine"
+
+msgid "Move preview"
+msgstr "Zugvorschau"
 
 msgid "Music"
 msgstr "Musik"
@@ -944,6 +950,9 @@ msgstr "Support"
 msgid "Survival"
 msgstr "Überleben"
 
+msgid "Survival best"
+msgstr "Überleben-Rekord"
+
 msgid "TAP THE GLOWING CELL"
 msgstr "TIPPE AUF DAS LEUCHTENDE FELD"
 
@@ -1126,6 +1135,9 @@ msgstr "ZEN"
 
 msgid "Zen"
 msgstr "Zen"
+
+msgid "Zen best"
+msgstr "Zen-Rekord"
 
 msgid "one tap. one pulse. a chain reaction."
 msgstr "ein tipp. ein pulse. eine kettenreaktion."

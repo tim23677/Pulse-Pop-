@@ -21,12 +21,26 @@ var origin := Vector2.ZERO
 var preview := Vector2i(-1, -1)
 var pressing := false
 var hint_cell := Vector2i(-1, -1)
+var show_moves := true
+var overlay_layer: Control
+var rejected := Vector2i(-1, -1)
+var reject_t := 0.0
+var _preview_key := Vector2i(-1, -1)
+var _preview_move_list: Array[Dictionary] = []
+var _preview_pop_list := PackedInt32Array()
 
 
 func _ready() -> void:
 	clip_contents = false
 	layer = Node2D.new()
 	add_child(layer)
+	# drawn above the stones: arrows and markers
+	overlay_layer = Control.new()
+	overlay_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_layer.z_index = 5
+	add_child(overlay_layer)
+	overlay_layer.draw.connect(_draw_overlay)
+	set_process(false)
 	resized.connect(_relayout)
 	_relayout()
 
@@ -68,7 +82,10 @@ func _make_stone(row: int, col: int, color_index: int, kind: int = 0) -> StoneNo
 	return s
 
 
-func sync_all() -> void:
+## Rebuilds all stones from the model. `animated` lets them grow in, used after undo.
+func sync_all(animated: bool = false) -> void:
+	hint_cell = Vector2i(-1, -1)
+	_preview_key = Vector2i(-1, -1)
 	for cell in stones:
 		stones[cell].queue_free()
 	stones.clear()
@@ -76,7 +93,13 @@ func sync_all() -> void:
 		return
 	for i in PulseGame.CELLS:
 		if game.grid[i] != PulseGame.EMPTY:
-			_make_stone(i / PulseGame.SIZE, i % PulseGame.SIZE, game.grid[i], game.special[i])
+			var node := _make_stone(
+				i / PulseGame.SIZE, i % PulseGame.SIZE, game.grid[i], game.special[i]
+			)
+			if animated and not low_fx:
+				node.scale = Vector2(0.55, 0.55)
+				var tw := create_tween()
+				tw.tween_property(node, "scale", Vector2.ONE, STEP * 1.4).set_trans(Tween.TRANS_BACK)
 	queue_redraw()
 
 
@@ -121,6 +144,68 @@ func _draw() -> void:
 			3.0,
 			true
 		)
+	if overlay_layer != null:
+		overlay_layer.queue_redraw()
+
+
+## Direction arrows and the stones that would pop for the cell under the finger, and the mark of a rejected tap.
+func _draw_overlay() -> void:
+	if rejected.x >= 0:
+		var c := origin + _center(rejected.x, rejected.y)
+		var wobble := 0.0 if low_fx else sin(reject_t * 60.0) * cs * 0.06 * reject_t
+		var col := Color(1, 0.35, 0.4, clampf(reject_t * 2.5, 0.0, 1.0))
+		var half := cs * 0.2
+		c.x += wobble
+		overlay_layer.draw_arc(c, cs * 0.42, 0.0, TAU, 40, col, 6.0, true)
+		overlay_layer.draw_line(c - Vector2(half, half), c + Vector2(half, half), col, 6.0, true)
+		overlay_layer.draw_line(c - Vector2(half, -half), c + Vector2(half, -half), col, 6.0, true)
+	if not show_moves or game == null or preview.x < 0 or busy:
+		return
+	if preview != _preview_key:
+		_preview_key = preview
+		_preview_move_list = []
+		if game.would_move(preview.x, preview.y):
+			_preview_move_list = game.preview_moves(preview.x, preview.y)
+		_preview_pop_list = PulsePreview.pops(game, preview.x, preview.y)
+	for mv in _preview_move_list:
+		var a := origin + _center(mv["from"].x, mv["from"].y)
+		var b := origin + _center(mv["to"].x, mv["to"].y)
+		var dir := (b - a).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		var tip := b - dir * cs * 0.05
+		overlay_layer.draw_line(a, tip, Color(1, 1, 1, 0.8), 5.0, true)
+		overlay_layer.draw_colored_polygon(
+			PackedVector2Array(
+				[tip + dir * cs * 0.12, tip - dir * cs * 0.1 + side * cs * 0.11, tip - dir * cs * 0.1 - side * cs * 0.11]
+			),
+			Color(1, 1, 1, 0.9)
+		)
+	for cell in _preview_pop_list:
+		overlay_layer.draw_arc(
+			origin + _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE),
+			cs * 0.40,
+			0.0,
+			TAU,
+			32,
+			Color(1, 0.9, 0.35, 0.95),
+			5.0,
+			true
+		)
+
+
+## A tap that moves nothing: short red mark on that cell.
+func reject(cell: Vector2i) -> void:
+	rejected = cell
+	reject_t = 0.45
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	reject_t -= delta
+	if reject_t <= 0.0:
+		rejected = Vector2i(-1, -1)
+		set_process(false)
+	overlay_layer.queue_redraw()
 
 
 func show_hint(cell: Vector2i) -> void:
@@ -156,6 +241,7 @@ func _gui_input(event: InputEvent) -> void:
 			pressing = false
 			var cell := _cell_at(event.position)
 			preview = Vector2i(-1, -1)
+			_preview_key = Vector2i(-1, -1)
 			queue_redraw()
 			if cell.x >= 0 and not busy:
 				cell_tapped.emit(cell.x, cell.y)
@@ -300,7 +386,11 @@ func _clears(run: Array) -> void:
 			if not low_fx:
 				_burst(origin + _center(cell.x, cell.y), tint, 10 + chain * 2)
 		var mid := origin + sum / cells.size()
-		_float_text("+%d" % ev["points"], mid, tint.lightened(0.4), 1.0 + 0.1 * minf(chain, 6))
+		# mult above the chain level means a multiplier stone was part of the pop
+		var label := "+%d" % ev["points"]
+		if int(ev["mult"]) > chain:
+			label += "  x%d" % int(ev["mult"])
+		_float_text(label, mid, tint.lightened(0.4), 1.0 + 0.1 * minf(chain, 6))
 		if chain >= 2:
 			_combo_effect(mid, chain)
 	pitch = 1.0 + 0.09 * (chain - 1)

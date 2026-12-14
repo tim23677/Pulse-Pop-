@@ -202,6 +202,7 @@ func _extra_checks(main_scene: Control) -> void:
 			main_scene.current != null and main_scene.current.is_inside_tree(),
 			"german screen '%s' builds" % screen_name
 		)
+	await _layout_checks(main_scene)
 	main_scene.start_game("boss", {"level": 1})
 	await frames(3)
 	check(main_scene.current is GameScreen, "boss starts in german")
@@ -301,6 +302,22 @@ func _regression_checks(main_scene: Control) -> void:
 	gs._on_tap(3, 2)
 	await _settle(gs)
 	check(gs.time_left <= TimeBonus.MAX_CLOCK, "time stones respect the clock cap")
+	# press and hold shows where stones go, a dead tap marks the cell
+	Save.data["resume"] = {}
+	main_scene.start_game("classic")
+	await frames(3)
+	gs = main_scene.current
+	_time_stone_board(gs)
+	gs.board.preview = Vector2i(3, 2)
+	gs.board.queue_redraw()
+	await frames(3)
+	check(
+		gs.board._preview_move_list.size() == 3 and gs.board._preview_pop_list.size() == 3,
+		"preview shows the three moving and popping stones"
+	)
+	gs.board.preview = Vector2i(-1, -1)
+	gs._on_tap(0, 0)
+	check(gs.board.rejected == Vector2i(0, 0) and gs.game.pulses_used == 0, "dead tap is marked and free")
 	# Zen never runs out of pulses, so the player must be able to end a round and keep the score
 	Save.data["resume"] = {}
 	Save.data["highscores"]["zen"] = 0
@@ -331,3 +348,49 @@ func _time_stone_board(gs: GameScreen) -> void:
 	gs.game.set_cell(3, 5, 0)
 	gs.game.set_cell(3, 6, 0)
 	gs.board.sync_all()
+
+
+## Text must be readable: no button narrower than its text, no label squeezed to a letter per line.
+func _layout_problems(node: Node, out: Array) -> void:
+	if node is Button and node.is_visible_in_tree() and node.text != "":
+		var font: Font = node.get_theme_font("font")
+		var size_px: int = node.get_theme_font_size("font_size")
+		var need: float = font.get_string_size(node.tr(node.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+		if need > node.size.x:
+			out.append("button '%s' %d > %d" % [node.tr(node.text), need, node.size.x])
+	if node is Label and node.is_visible_in_tree() and node.text.length() > 1:
+		# a single word that needs more than one line is being broken letter by letter
+		if not node.text.contains(" ") and not node.text.contains("\n") and node.get_line_count() > 1:
+			out.append("label '%s' broken into %d lines" % [node.text, node.get_line_count()])
+	for c in node.get_children():
+		_layout_problems(c, out)
+
+
+func _layout_checks(main_scene: Control) -> void:
+	for lang in ["en", "de"]:
+		Loc.apply(lang)
+		for scale in [1.0, 1.5]:
+			CosmeticFx.text_scale = scale
+			for screen_name in [
+				"menu", "settings", "help", "profile", "achievements", "cosmetics", "rewards",
+				"challenges", "bosses", "leaderboards", "shop", "about", "privacy", "support",
+				"tutorial", "classic", "zen"
+			]:
+				match screen_name:
+					"menu":
+						main_scene.show_menu()
+					"tutorial":
+						main_scene.start_tutorial()
+					"classic", "zen":
+						main_scene.start_game(screen_name)
+					_:
+						main_scene.show_screen(screen_name)
+				await frames(4)
+				var problems: Array = []
+				_layout_problems(main_scene.current, problems)
+				check(
+					problems.is_empty(),
+					"%s %s x%.1f: %s" % [lang, screen_name, scale, str(problems.slice(0, 4))]
+				)
+	CosmeticFx.text_scale = 1.0
+	Loc.apply("de")

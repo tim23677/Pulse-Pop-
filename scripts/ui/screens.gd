@@ -297,6 +297,9 @@ static func profile(main: Control) -> Control:
 		["Classic best", str(int(Save.data["highscores"]["classic"]))],
 		["Time Attack best", str(int(Save.data["highscores"]["time_attack"]))],
 		["Endless best", str(int(Save.data["highscores"]["endless"]))],
+		["Zen best", str(int(Save.data["highscores"]["zen"]))],
+		["Survival best", str(int(Save.data["highscores"]["survival"]))],
+		["Bosses defeated", "%d / %d" % [int(s["bosses_won"]), Bosses.COUNT]],
 	]
 	var stats := UIKit.card()
 	var list := UIKit.vbox(10)
@@ -305,7 +308,7 @@ static func profile(main: Control) -> Control:
 		var a := UIKit.lbl(r[0], 34, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(UIKit.lbl(r[1], 36, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
+		h.add_child(UIKit.value(r[1], 36))
 		list.add_child(h)
 	stats.add_child(UIKit.pad(list))
 	p[1].add_child(stats)
@@ -327,14 +330,7 @@ static func leaderboards(main: Control) -> Control:
 		var a := UIKit.lbl(entry[0], 42, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(
-			UIKit.lbl(
-				str(int(Save.data["highscores"][entry[1]])),
-				48,
-				UIKit.accent(),
-				HORIZONTAL_ALIGNMENT_RIGHT
-			)
-		)
+		h.add_child(UIKit.value(str(int(Save.data["highscores"][entry[1]])), 48, UIKit.accent()))
 		var vbox := UIKit.vbox(8)
 		vbox.add_child(h)
 		var rp: Variant = Save.data["replays"].get(entry[1])
@@ -368,9 +364,7 @@ static func leaderboards(main: Control) -> Control:
 		)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(
-			UIKit.lbl(str(sc) if sc > 0 else "-", 34, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
-		)
+		h.add_child(UIKit.value(str(sc) if sc > 0 else "-", 34))
 		dl.add_child(h)
 	dc.add_child(UIKit.pad(dl))
 	p[1].add_child(dc)
@@ -658,6 +652,7 @@ static func settings(main: Control) -> Control:
 	for entry in [
 		["Mute all sound", "mute"],
 		["Vibration", "vibration"],
+		["Move preview", "move_preview"],
 		["Reduced effects (saves battery)", "low_fx"]
 	]:
 		var key: String = entry[1]

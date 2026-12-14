@@ -29,7 +29,10 @@ func _ready() -> void:
 	title_label = UIKit.lbl("", 56, accent)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title_label)
-	top.add_child(UIKit.btn("SKIP", Color(1, 1, 1, 0.7), 80, 30, _finish))
+	var skip := UIKit.btn("SKIP", Color(1, 1, 1, 0.7), 80, 30, _finish)
+	skip.custom_minimum_size = Vector2(220, 80)
+	skip.clip_text = false
+	top.add_child(skip)
 	root.add_child(top)
 	text_label = UIKit.lbl("", 34, Color(1, 1, 1, 0.85))
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

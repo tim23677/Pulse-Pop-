@@ -29,6 +29,7 @@ var great_pulses := 0
 ## One entry per pulse that can still be undone: what it added outside the rules state.
 var _undo_extras: Array = []
 var replaying := false
+var _last_tick := 0
 
 
 func setup(m: Control, game_mode: String, options: Dictionary = {}) -> void:
@@ -144,6 +145,7 @@ func _build() -> void:
 	board.combo_id = String(Save.equipped("combo"))
 	board.low_fx = bool(Save.setting("low_fx")) or bool(Save.setting("reduce_motion"))
 	root.add_child(board)
+	board.show_moves = bool(Save.setting("move_preview"))
 	board.bind(game)
 	board.cell_tapped.connect(_on_tap)
 
@@ -208,6 +210,7 @@ func _process(delta: float) -> void:
 			time_left = maxf(0.0, time_left - delta)
 			time_label.text = "%d" % ceili(time_left)
 			time_label.modulate = Color(1, 0.4, 0.4) if time_left < 10.0 else Color.WHITE
+			_countdown()
 			if time_left <= 0.0 and not board.busy:
 				_finish("TIME UP")
 	if absf(shown_score - game.score) > 0.5:
@@ -215,6 +218,20 @@ func _process(delta: float) -> void:
 			shown_score, game.score, maxf(8.0, absf(game.score - shown_score) * 8.0 * delta)
 		)
 		score_label.text = _fmt(int(shown_score))
+
+
+## Last five seconds of Time Attack: one tick per second, and the number grows unless motion is reduced.
+func _countdown() -> void:
+	var second := ceili(time_left)
+	if second == _last_tick or second > 5 or second <= 0:
+		return
+	_last_tick = second
+	Sfx.play("tap", 1.6)
+	if not board.low_fx:
+		time_label.pivot_offset = time_label.size / 2.0
+		var tw := create_tween()
+		tw.tween_property(time_label, "scale", Vector2(1.35, 1.35), 0.08)
+		tw.tween_property(time_label, "scale", Vector2.ONE, 0.25)
 
 
 static func _fmt(n: int) -> String:
@@ -254,7 +271,7 @@ func _undo() -> void:
 			time_left = maxf(0.0, time_left - float(extra["seconds"]))
 			great_pulses -= int(extra["great"])
 		_autosave()
-		board.sync_all()
+		board.sync_all(true)
 		Sfx.play("charge")
 		_update_hud(false)
 		goal_label.text = Loc.t("Undone")
@@ -275,6 +292,8 @@ func _on_tap(row: int, col: int) -> void:
 	var res := game.apply_pulse(row, col)
 	if not res["valid"]:
 		Sfx.play("tap", 0.8)
+		Sfx.vibrate(40)
+		board.reject(Vector2i(row, col))
 		goal_label.text = Loc.t("That pulse moves nothing. It costs no pulse.")
 		return
 	processing = true

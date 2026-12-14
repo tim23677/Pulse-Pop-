@@ -23,6 +23,8 @@ func run(t: Object) -> void:
 	_serialization(t)
 	_replay(t)
 	_preview_and_hint(t)
+	_preview_pops(t)
+	_undo_counters(t)
 
 
 func _bomb(t: Object) -> void:
@@ -333,3 +335,49 @@ func _clone_keeps_log(t: Object) -> void:
 		r.score == c.score and r.grid == c.grid,
 		"tap log of a cloned game replays to the same state"
 	)
+
+
+## The highlight shown while a finger rests on a cell must match what the pulse then really pops first.
+func _preview_pops(t: Object) -> void:
+	print("[preview pops]")
+	var wrong := 0
+	var checked := 0
+	for s in 150:
+		var g := PulseGame.new()
+		g.setup(9000 + s, {"special_rate": 30, "special_after": 0})
+		for m in g.valid_pulses():
+			var predicted := Array(PulsePreview.pops(g, m.x, m.y))
+			var before := g.grid.duplicate()
+			var actual := {}
+			var probe := g.clone()
+			for e in probe.apply_pulse(m.x, m.y)["events"]:
+				if e["type"] == "spawn":
+					break
+				if e["type"] == "clear" and int(e["chain"]) == 1:
+					for c in e["cells"]:
+						actual[PulseGame.cell_index(c.x, c.y)] = true
+			var keys := actual.keys()
+			keys.sort()
+			checked += 1
+			if predicted != keys or g.grid != before:
+				wrong += 1
+	t.check(checked > 500 and wrong == 0, "preview matches the first pop (%d of %d wrong)" % [wrong, checked])
+
+
+## Colour goals and chain statistics must go back with an undo, not keep the undone pulse.
+func _undo_counters(t: Object) -> void:
+	var stale := 0
+	for s in 60:
+		var g := PulseGame.new()
+		g.setup(400 + s)
+		for m in g.valid_pulses():
+			var colors: Array = g.cleared_by_color.duplicate()
+			var hist: Array = g.chain_hist.duplicate()
+			g.apply_pulse(m.x, m.y)
+			if not g.can_undo():
+				break
+			g.undo()
+			if g.cleared_by_color != colors or g.chain_hist != hist:
+				stale += 1
+			break
+	t.check(stale == 0, "undo restores colour and chain counters (%d stale)" % stale)
