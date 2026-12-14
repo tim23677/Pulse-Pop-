@@ -301,7 +301,7 @@ static func _submit(svc: OnlineService, run: Dictionary, button: Button) -> void
 		elif r["status"] == "recorded":
 			button.text = "Score submitted"
 		else:
-			button.text = "Your best score is higher"
+			button.text = "Your earlier score stays on the board"
 		return
 	button.text = message(r["reason"])
 	# only failures that can pass by themselves offer another try
