@@ -463,7 +463,7 @@ func request_recovery(email: String) -> Dictionary:
 	var r: Dictionary = await _send("POST", "/auth/v1/otp", {"email": email, "create_user": false})
 	var status := int(r["status"])
 	# an unknown address gets the same answer as a known one, so accounts cannot be probed
-	if status in [200, 204, 400, 422]:
+	if status in [200, 204, 422]:
 		return _end({"ok": true})
 	return _end({"ok": false, "reason": _reason(r)})
 
@@ -498,6 +498,8 @@ func _account_call(method: String, path: String, body: Dictionary) -> Dictionary
 	var r: Dictionary = await _send_signed(method, path, body)
 	if int(r["status"]) in [200, 204]:
 		return _end({"ok": true})
+	if "email_exists" in str(r["body"]):
+		return _end({"ok": false, "reason": "email_taken"})
 	if "invalid_name" in str(r["body"]):
 		return _end({"ok": false, "reason": "invalid_name"})
 	return _end({"ok": false, "reason": _reason(r)})

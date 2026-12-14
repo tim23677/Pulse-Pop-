@@ -448,7 +448,7 @@ static func _sanitize_resume(d: Dictionary, slot: String) -> void:
 		d[slot] = {}
 		return
 	var opts: Dictionary = {}
-	for k in ["level", "day", "great"]:
+	for k in ["level", "day", "great", "ad_used"]:
 		if r.get("opts", {}).has(k):
 			opts[k] = _int_of(r["opts"][k], 0, 0, 10000000)
 	d[slot] = {

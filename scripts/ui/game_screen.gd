@@ -73,6 +73,7 @@ func _start_game() -> void:
 			time_left = float(r.get("time_left", 60.0))
 			started = true
 			great_pulses = int(opts.get("great", 0))
+			_ad_used = int(opts.get("ad_used", 0)) == 1
 			if mode == "daily":
 				day = int(opts.get("day", SaveStore.day_number()))
 			if mode == "challenge":
@@ -373,17 +374,25 @@ func _undo() -> void:
 ## (the server replays those runs with the normal number of undos).
 func can_offer_rewarded_undo() -> bool:
 	return (
-		Services.ads.provider.available() and not replaying and not _ad_used and not (mode in GameModes.RANKED)
+		Services.ads.provider.available()
+		and not replaying
+		and not _ad_used
+		and not (mode in GameModes.RANKED)
 	)
 
 
 func _rewarded_undo() -> void:
 	if _ad_used or finished or paused or processing or board.busy or overlay != null:
 		return
+	# nothing to take back yet: do not show an ad for a button that would stay grey
+	if not game.has_history():
+		goal_label.text = Loc.t("Make a pulse first.")
+		return
 	if Services.ads.request_rewarded_undo(game)["granted"]:
 		_ad_used = true
 		ad_btn.disabled = true
 		_update_hud(false)
+		_autosave()
 
 
 func _hint() -> void:
@@ -488,7 +497,8 @@ func _record(won: bool) -> void:
 		"best_pulse": game.best_pulse,
 		"great_pulses": great_pulses,
 		"chain_hist": game.chain_hist.duplicate(),
-		"taps": game.tap_log.duplicate(),
+		# an undo from an ad is not in the tap log, so such a run cannot be replayed faithfully
+		"taps": [] if _ad_used else game.tap_log.duplicate(),
 		"seed": game.initial_seed,
 		"resume_id": run_id,
 		"event": level_def.get("id", "") if mode == "event" else "",
@@ -667,7 +677,7 @@ func _restart() -> void:
 	if Save.drop_round(mode, run_id):
 		Save.save()
 	var fresh := opts.duplicate()
-	var keys := ["resume", "replay", "great"]
+	var keys := ["resume", "replay", "great", "ad_used"]
 	if mode != "event":
 		keys.append("day")
 	for key in keys:
@@ -723,6 +733,8 @@ func _resume_opts() -> Dictionary:
 	if mode == "daily" or mode == "event":
 		o["day"] = day
 	o["great"] = great_pulses
+	if _ad_used:
+		o["ad_used"] = 1
 	return o
 
 

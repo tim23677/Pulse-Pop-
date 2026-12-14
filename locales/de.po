@@ -281,9 +281,6 @@ msgstr "Wechselt nach jedem Pulse die Farbe."
 msgid "Chapter %d   %d / 30 stars"
 msgstr "Kapitel %d   %d / 30 Sterne"
 
-msgid "Check your e-mail for the code."
-msgstr "Der Code ist in deinem E-Mail-Postfach."
-
 msgid "Chroma Frame"
 msgstr "Chromarahmen"
 
@@ -632,6 +629,9 @@ msgstr "INFO"
 msgid "If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, and the game will stay fully playable without them."
 msgstr "Falls später Online-Funktionen (globale Bestenlisten, Cloud-Speicherstand) hinzukommen, sind sie optional, werden vor der Veröffentlichung hier beschrieben, und das Spiel bleibt ohne sie vollständig spielbar."
 
+msgid "If this address can receive one, the code is on its way."
+msgstr "Wenn an diese Adresse ein Code geschickt werden kann, ist er unterwegs."
+
 msgid "LEVEL %d"
 msgstr "LEVEL %d"
 
@@ -673,6 +673,9 @@ msgstr "MULTIPLIKATOR +1"
 
 msgid "Magnet"
 msgstr "Magnet"
+
+msgid "Make a pulse first."
+msgstr "Führe zuerst einen Puls aus."
 
 msgid "Many bombs on the board."
 msgstr "Viele Bomben auf dem Brett."
@@ -1369,6 +1372,9 @@ msgstr "Den Support-Kontakt für die Store-Version trägt der Herausgeber ein, b
 
 msgid "This Daily Pulse board is over."
 msgstr "Dieses Tagespuls-Brett ist abgelaufen."
+
+msgid "This e-mail belongs to another account. Sign out and restore that account instead."
+msgstr "Diese E-Mail gehört zu einem anderen Konto. Melde dich ab und stelle stattdessen jenes Konto wieder her."
 
 msgid "This removes the account, its cloud save and its leaderboard entries. Progress on this device stays."
 msgstr "Dies entfernt das Konto, seinen Cloud-Speicherstand und seine Bestenlisten-Einträge. Der Fortschritt auf diesem Gerät bleibt."

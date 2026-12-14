@@ -33,6 +33,8 @@ func _store() -> SaveStore:
 
 ## The preview must report exactly what the pulse does before new stones arrive.
 func _chain_preview(t: Object) -> void:
+	_perfect_preview(t)
+	_season_merge(t)
 	var checked := 0
 	var wrong := 0
 	var chains := 0
@@ -172,3 +174,25 @@ func _season_tracks(t: Object) -> void:
 	Progression.ensure_season(s.data, today)
 	t.check(int(s.data["inventory"]["coins"]) == coins + open, "turning the clock back pays nothing")
 	s.free()
+
+
+func _perfect_preview(t: Object) -> void:
+	var g := PulseGame.new()
+	g.setup(1, {"spawn_min": 0, "spawn_max": 0})
+	g.grid.fill(PulseGame.EMPTY)
+	g.special.fill(0)
+	for col in [0, 1, 6]:
+		g.grid[PulseGame.cell_index(3, col)] = 0
+	var seen := int(PulsePreview.chain(g, 3, 3)["points"])
+	var before := g.score
+	g.apply_pulse(3, 3)
+	t.check(g.perfect_clears == 1 and seen == g.score - before, "preview includes the perfect clear bonus")
+
+
+func _season_merge(t: Object) -> void:
+	var now := {"id": "s4", "xp": 450, "claimed": {"1": true}}
+	var same := {"id": "s4", "xp": 100, "claimed": {"2": true}}
+	var old := {"id": "s3", "xp": 900, "claimed": {}}
+	t.check(SaveMerge._merge_season(old, now) == now, "cloud merge keeps the newer season")
+	var both := SaveMerge._merge_season(now, same)
+	t.check(int(both["xp"]) == 450 and both["claimed"].size() == 2, "same season merges without losses")

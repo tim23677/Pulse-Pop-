@@ -52,6 +52,28 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 			if int(out[pair[0]][id]) > 0:
 				won += 1
 		out["stats"][pair[1]] = maxi(int(out["stats"][pair[1]]), won)
+	out["season"] = _merge_season(base.get("season", {}), other.get("season", {}))
 	out["resume"] = {}
 	out["daily_run"] = {}
 	return out
+
+
+## The newer season wins, whichever save has more XP overall. Within one season nothing is lost or paid twice.
+static func _merge_season(a: Dictionary, b: Dictionary) -> Dictionary:
+	var ia := _season_number(a)
+	var ib := _season_number(b)
+	if ia != ib:
+		return (a if ia > ib else b).duplicate(true)
+	var out := a.duplicate(true)
+	if out.is_empty():
+		return out
+	out["xp"] = maxi(int(a.get("xp", 0)), int(b.get("xp", 0)))
+	var claimed: Dictionary = out.get("claimed", {})
+	claimed.merge(b.get("claimed", {}))
+	out["claimed"] = claimed
+	return out
+
+
+static func _season_number(season: Dictionary) -> int:
+	var text := String(season.get("id", "")).trim_prefix("s")
+	return int(text) if text.is_valid_int() else -1

@@ -206,7 +206,8 @@ func _draw_chain_preview() -> void:
 	var steps: Array = _preview_chain.get("steps", [])
 	var font := ThemeDB.fallback_font
 	var fs := int(cs * 0.3)
-	for level in range(1, steps.size()):
+	# with the move preview off nothing else marks the first step
+	for level in range(1 if show_moves else 0, steps.size()):
 		for cell in steps[level]:
 			var c := origin + _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
 			overlay_layer.draw_arc(c, cs * 0.33, 0.0, TAU, 32, Color(1, 0.55, 0.2, 0.95), 4.0, true)

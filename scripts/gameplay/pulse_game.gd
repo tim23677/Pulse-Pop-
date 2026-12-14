@@ -336,6 +336,11 @@ func from_dict(d: Dictionary) -> bool:
 	return true
 
 
+## True if a pulse of this session can be taken back, whether or not a charge is left.
+func has_history() -> bool:
+	return not _history.is_empty() and not game_over
+
+
 func can_undo() -> bool:
 	return undo_charges > 0 and not _history.is_empty() and not game_over
 

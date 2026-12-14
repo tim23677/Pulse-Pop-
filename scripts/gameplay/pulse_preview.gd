@@ -40,4 +40,7 @@ static func chain(game: PulseGame, row: int, col: int) -> Dictionary:
 			continue
 		for cell in e["cells"]:
 			steps[int(e["chain"]) - 1].append(PulseGame.cell_index(cell.x, cell.y))
-	return {"chain": depth, "points": probe.score - game.score, "steps": steps}
+	var points := probe.score - game.score
+	if probe.stone_count() == 0:
+		points += PulseGame.PERFECT_BONUS
+	return {"chain": depth, "points": points, "steps": steps}

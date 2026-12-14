@@ -123,8 +123,16 @@ func _feature_checks(main_scene: Control) -> void:
 	check(gs.ad_btn != null, "rewarded button appears with a provider")
 	var undos: int = gs.game.undo_charges
 	gs._rewarded_undo()
+	check(gs.game.undo_charges == undos, "no ad before there is a pulse to take back")
+	var first: Vector2i = gs.game.suggest()
+	gs._on_tap(first.x, first.y)
+	while gs.processing or gs.board.busy:
+		await frames(1)
+	undos = gs.game.undo_charges
+	gs._rewarded_undo()
 	gs._rewarded_undo()
 	check(gs.game.undo_charges == undos + 1, "one rewarded undo per round")
+	check(int(gs._resume_opts().get("ad_used", 0)) == 1, "a resumed round remembers the used ad")
 	main_scene.start_game("classic", {"new": true})
 	await frames(3)
 	check((main_scene.current as GameScreen).ad_btn == null, "ranked modes never offer the rewarded undo")

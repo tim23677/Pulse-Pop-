@@ -23,12 +23,14 @@ const MESSAGES := {
 	"invalid_name": "Use 2 to 20 letters, digits, spaces, dots, underscores or hyphens.",
 	"invalid_email": "Enter a valid e-mail address.",
 	"invalid_code": "That code is wrong or has expired.",
+	"email_taken": "This e-mail belongs to another account. Sign out and restore that account instead.",
 }
 ## Shown before the first request that identifies the player. Keep in step with docs/PRIVACY_POLICY.md.
 const CONSENT := (
 	"A guest account needs no name or e-mail. Syncing sends your progress to the server. "
 	+ "A submitted score and its moves are stored there, and the score is shown publicly. "
-	+ "The server sees your IP address, also when you open a leaderboard."
+	+ "The server sees your IP address, also when you open a leaderboard. "
+	+ "An e-mail address is stored only if you add one to recover the account."
 )
 const FALLBACK_MESSAGE := "The server refused the request."
 ## Kept while the account box is rebuilt, so the address survives the step from "send code" to "confirm".
@@ -95,6 +97,15 @@ static func _clear(box: Control) -> void:
 
 
 static func _fill_account(svc: OnlineService, box: VBoxContainer, status: Label) -> void:
+	# A request only greys the buttons out. Rebuilding would wipe what the player has typed.
+	if box.get_child_count() > 0 and box.get_meta("signed_in", null) == svc.signed_in():
+		for child in box.get_children():
+			if child is Button:
+				child.disabled = svc.busy or (child.has_meta("writes_save") and Save.read_only)
+		return
+	if box.get_meta("signed_in", false) and not svc.signed_in():
+		_typed_email = ""
+	box.set_meta("signed_in", svc.signed_in())
 	_clear(box)
 	var accent := UIKit.accent()
 	if not svc.signed_in():
@@ -140,6 +151,7 @@ static func _fill_account(svc: OnlineService, box: VBoxContainer, status: Label)
 	var sync_button := UIKit.btn(
 		"SYNC PROGRESS", accent, 120, 42, func() -> void: _sync(svc, status)
 	)
+	sync_button.set_meta("writes_save", true)
 	sync_button.disabled = svc.busy or Save.read_only
 	box.add_child(sync_button)
 	var leave := _confirm_button(
@@ -194,7 +206,7 @@ static func _email_form(
 			_report(
 				status,
 				func() -> Dictionary: return await send.call(address),
-				"Check your e-mail for the code."
+				"If this address can receive one, the code is on its way."
 			)
 	)
 	var confirm_button := UIKit.btn(confirm_text, UIKit.accent(), 100, 32)

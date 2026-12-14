@@ -29,6 +29,8 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
 - No ad SDK and no store billing plugin. Adapters and test providers only; with the defaults nothing can be watched or bought.
   The server records purchases only after a store verifier confirms them; no verifier for Google or Apple exists yet.
 - The season pass track is IMPLEMENTED and TESTED but the pass cannot be bought. "Remove ads" has no effect to remove.
+- A store restore after a guest reinstall would be refused: the purchase stays bound to the old account. Moving it needs a
+  store-verified restore rule. Very large Apple receipts may exceed the 16 KiB body limit (suspected, not tested).
 - Coins are earned in play and cannot be bought. Cosmetics are bought under "Looks".
 - The analytics buffer is TESTED; there is no endpoint and no consent screen, so nothing is recorded or sent.
 
