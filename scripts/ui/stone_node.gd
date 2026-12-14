@@ -13,7 +13,7 @@ var _t := 0.0
 
 func setup(index: int, tint: Color, r: float, low: bool, special_kind: int = 0) -> void:
 	kind = special_kind
-	set_process(kind == PulseGame.CHAMELEON and not low)
+	set_process((kind == PulseGame.CHAMELEON or kind == PulseGame.PRISM) and not low)
 	color_index = index
 	color = tint
 	radius = r
@@ -24,26 +24,43 @@ func setup(index: int, tint: Color, r: float, low: bool, special_kind: int = 0) 
 static func shape_points(kind: int, r: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	match kind:
-		0: # circle
+		0:  # circle
 			for i in 28:
 				var a := TAU * i / 28.0
 				pts.append(Vector2(cos(a), sin(a)) * r)
-		1: # diamond
-			pts = PackedVector2Array([Vector2(0, -r * 1.12), Vector2(r * 1.05, 0), Vector2(0, r * 1.12), Vector2(-r * 1.05, 0)])
-		2: # rounded square (octagon-ish)
+		1:  # diamond
+			pts = PackedVector2Array(
+				[
+					Vector2(0, -r * 1.12),
+					Vector2(r * 1.05, 0),
+					Vector2(0, r * 1.12),
+					Vector2(-r * 1.05, 0)
+				]
+			)
+		2:  # rounded square (octagon-ish)
 			var s := r * 0.88
 			var k := s * 0.35
-			pts = PackedVector2Array([Vector2(-s + k, -s), Vector2(s - k, -s), Vector2(s, -s + k), Vector2(s, s - k),
-				Vector2(s - k, s), Vector2(-s + k, s), Vector2(-s, s - k), Vector2(-s, -s + k)])
-		3: # triangle
+			pts = PackedVector2Array(
+				[
+					Vector2(-s + k, -s),
+					Vector2(s - k, -s),
+					Vector2(s, -s + k),
+					Vector2(s, s - k),
+					Vector2(s - k, s),
+					Vector2(-s + k, s),
+					Vector2(-s, s - k),
+					Vector2(-s, -s + k)
+				]
+			)
+		3:  # triangle
 			for i in 3:
 				var a := -PI / 2.0 + TAU * i / 3.0
 				pts.append(Vector2(cos(a), sin(a)) * r * 1.15 + Vector2(0, r * 0.12))
-		4: # hexagon
+		4:  # hexagon
 			for i in 6:
 				var a := TAU * i / 6.0
 				pts.append(Vector2(cos(a), sin(a)) * r * 1.05)
-		_: # star
+		_:  # star
 			for i in 10:
 				var a := -PI / 2.0 + TAU * i / 10.0
 				var rr := r * 1.18 if i % 2 == 0 else r * 0.58
@@ -105,18 +122,71 @@ func _draw_special() -> void:
 				var a := _t * 2.4 + TAU * i / 4.0
 				draw_circle(Vector2(cos(a), sin(a)) * r * 0.5, r * 0.11, light)
 			draw_circle(Vector2.ZERO, r * 0.16, dark)
+		PulseGame.PRISM:
+			var tri := PackedVector2Array(
+				[Vector2(0, -r * 0.5), Vector2(r * 0.46, r * 0.34), Vector2(-r * 0.46, r * 0.34)]
+			)
+			draw_colored_polygon(tri, dark)
+			for i in 3:
+				var hue := fmod(_t * 0.4 + i / 3.0, 1.0)
+				draw_line(tri[i], tri[(i + 1) % 3], Color.from_hsv(hue, 0.7, 1.0), 4.0, true)
+		PulseGame.NOVA:
+			for i in 8:
+				var a := TAU * i / 8.0 + PI / 8.0
+				var long := r * 0.58 if i % 2 == 0 else r * 0.36
+				draw_line(
+					Vector2(cos(a), sin(a)) * r * 0.12,
+					Vector2(cos(a), sin(a)) * long,
+					dark,
+					5.0,
+					true
+				)
+			draw_circle(Vector2.ZERO, r * 0.14, light)
+		PulseGame.TIME:
+			draw_arc(Vector2.ZERO, r * 0.46, 0.0, TAU, 28, dark, 6.0, true)
+			draw_line(Vector2.ZERO, Vector2(0, -r * 0.34), light, 4.0, true)
+			draw_line(Vector2.ZERO, Vector2(r * 0.24, r * 0.1), light, 4.0, true)
+		PulseGame.FREEZE:
+			for i in 3:
+				var a := PI * i / 3.0
+				var d := Vector2(cos(a), sin(a)) * r * 0.5
+				draw_line(-d, d, dark, 6.0, true)
+				draw_line(-d, d, Color(0.7, 0.95, 1), 2.5, true)
+		PulseGame.GRAVITY:
+			for sx in [-0.26, 0.26]:
+				draw_line(Vector2(r * sx, -r * 0.36), Vector2(r * sx, r * 0.2), dark, 6.0, true)
+				draw_colored_polygon(
+					PackedVector2Array(
+						[
+							Vector2(r * sx - r * 0.18, r * 0.16),
+							Vector2(r * sx + r * 0.18, r * 0.16),
+							Vector2(r * sx, r * 0.44)
+						]
+					),
+					dark
+				)
 		PulseGame.MAGNET:
 			var pts := PackedVector2Array()
 			for i in 15:
 				var a := PI * i / 14.0
 				pts.append(Vector2(cos(a), sin(a)) * r * 0.42 + Vector2(0, -r * 0.05))
 			draw_polyline(pts, dark, 8.0, true)
-			draw_line(Vector2(-r * 0.42, -r * 0.05), Vector2(-r * 0.42, -r * 0.45), Color(1, 0.35, 0.35), 8.0)
-			draw_line(Vector2(r * 0.42, -r * 0.05), Vector2(r * 0.42, -r * 0.45), Color(0.4, 0.6, 1), 8.0)
+			draw_line(
+				Vector2(-r * 0.42, -r * 0.05),
+				Vector2(-r * 0.42, -r * 0.45),
+				Color(1, 0.35, 0.35),
+				8.0
+			)
+			draw_line(
+				Vector2(r * 0.42, -r * 0.05), Vector2(r * 0.42, -r * 0.45), Color(0.4, 0.6, 1), 8.0
+			)
 
 
 func _arrow(dir: Vector2, r: float, col: Color) -> void:
 	var tip := dir * r * 0.62
 	var side := Vector2(-dir.y, dir.x)
-	draw_colored_polygon(PackedVector2Array([tip, dir * r * 0.18 + side * r * 0.3, dir * r * 0.18 - side * r * 0.3]), col)
+	draw_colored_polygon(
+		PackedVector2Array([tip, dir * r * 0.18 + side * r * 0.3, dir * r * 0.18 - side * r * 0.3]),
+		col
+	)
 	draw_line(dir * r * 0.18, dir * r * 0.05, col, 5.0)

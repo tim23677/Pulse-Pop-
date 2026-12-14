@@ -10,7 +10,10 @@ func run(t: Object) -> void:
 	var boards := 0
 	for i in steps.size():
 		var st: Dictionary = steps[i]
-		t.check(st.has("title") and st.has("text") and String(st["text"]).length() > 20, "step %d has title and text" % (i + 1))
+		t.check(
+			st.has("title") and st.has("text") and String(st["text"]).length() > 20,
+			"step %d has title and text" % (i + 1)
+		)
 		if not st.has("grid"):
 			continue
 		boards += 1
@@ -19,7 +22,10 @@ func run(t: Object) -> void:
 		var tap: Vector2i = st["tap"]
 		t.check(g.would_move(tap.x, tap.y), "step %d: the scripted tap is a valid pulse" % (i + 1))
 		var res := g.apply_pulse(tap.x, tap.y)
-		t.check(bool(res["valid"]) and Tutorial.satisfied(st, res["events"]), "step %d: scripted tap satisfies '%s'" % [i + 1, st["expect"]])
+		t.check(
+			bool(res["valid"]) and Tutorial.satisfied(st, res["events"]),
+			"step %d: scripted tap satisfies '%s'" % [i + 1, st["expect"]]
+		)
 		# informational: how many other taps would also complete the step
 		var others := 0
 		for m in Tutorial.make_game(st).valid_pulses():

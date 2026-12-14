@@ -5,7 +5,7 @@ extends RefCounted
 ## never for players who removed ads, and switchable through a remote config dictionary.
 
 const DEFAULT_CONFIG := {
-	"enabled": false,           # off until a real provider and consent flow exist
+	"enabled": false,  # off until a real provider and consent flow exist
 	"min_rounds_before_first": 4,
 	"min_interval_s": 240,
 	"max_per_session": 3,
@@ -13,7 +13,9 @@ const DEFAULT_CONFIG := {
 
 
 ## state: {rounds_total, shown_this_session, last_shown_unix (0 if never)}
-static func can_show_interstitial(state: Dictionary, entitlements: Dictionary, now_unix: int, config: Dictionary = {}) -> bool:
+static func can_show_interstitial(
+	state: Dictionary, entitlements: Dictionary, now_unix: int, config: Dictionary = {}
+) -> bool:
 	var cfg := DEFAULT_CONFIG.duplicate()
 	cfg.merge(config, true)
 	if not bool(cfg["enabled"]) or bool(entitlements.get("remove_ads", false)):

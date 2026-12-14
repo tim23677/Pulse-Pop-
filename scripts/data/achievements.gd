@@ -31,14 +31,30 @@ const LIST: Array = [
 	["challenge_25", "Challenge Hunter", "Win 25 challenges.", "challenges_won", 25],
 	["challenge_50", "Perfect Challenge", "Win all 50 challenges.", "challenges_won", 50],
 	["clean_slate", "Clean Slate", "Clear the whole board.", "perfect_total", 1],
-	["endless_50", "Endless Survivor", "Fire 50 pulses in one Endless run.", "endless_best_pulses", 50],
+	[
+		"endless_50",
+		"Endless Survivor",
+		"Fire 50 pulses in one Endless run.",
+		"endless_best_pulses",
+		50
+	],
 	["time_2k", "Speed Demon", "Score 2,000 points in Time Attack.", "time_best", 2000],
 	["level_5", "Rising Star", "Reach player level 5.", "level", 5],
 	["level_10", "Veteran", "Reach player level 10.", "level", 10],
 ]
 
-
-const BIG := ["score_25k", "score_50k", "chain_7", "streak_30", "challenge_50", "rounds_200", "pulses_1000", "cleared_1000", "level_10", "challenge_25"]
+const BIG := [
+	"score_25k",
+	"score_50k",
+	"chain_7",
+	"streak_30",
+	"challenge_50",
+	"rounds_200",
+	"pulses_1000",
+	"cleared_1000",
+	"level_10",
+	"challenge_25"
+]
 
 
 ## Coin reward for unlocking an achievement.

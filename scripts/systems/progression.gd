@@ -3,7 +3,7 @@ extends RefCounted
 ## Quests, daily login rewards and seasons. Pure functions over the save dictionary; the caller
 ## passes the current UTC day number, so everything is deterministic and testable.
 
-const EPOCH_DAY := 20454            # 2026-01-01 (days since 1970-01-01); season 0 starts here
+const EPOCH_DAY := 20454  # 2026-01-01 (days since 1970-01-01); season 0 starts here
 const SEASON_DAYS := 56
 const SEASON_TIERS := 30
 const SEASON_XP_PER_TIER := 150
@@ -43,6 +43,7 @@ static func week_number(day: int) -> int:
 
 # ---- quests ----------------------------------------------------------------------------------
 
+
 static func _pick(pool: Array, tier: int, rng: PulseRng) -> Array:
 	var options: Array = []
 	for q in pool:
@@ -59,11 +60,27 @@ static func refresh_quests(data: Dictionary, day: int) -> void:
 	var quests: Dictionary = data["quests"]
 	if int(quests["daily"]["day"]) != day:
 		var rng := PulseRng.new(day * 31 + 7)
-		quests["daily"] = {"day": day, "items": [_item(_pick(DAILY_POOL, 1, rng)), _item(_pick(DAILY_POOL, 2, rng)), _item(_pick(DAILY_POOL, 3, rng))]}
+		quests["daily"] = {
+			"day": day,
+			"items":
+			[
+				_item(_pick(DAILY_POOL, 1, rng)),
+				_item(_pick(DAILY_POOL, 2, rng)),
+				_item(_pick(DAILY_POOL, 3, rng))
+			]
+		}
 	var week := week_number(day)
 	if int(quests["weekly"]["week"]) != week:
 		var rng2 := PulseRng.new(week * 131 + 11)
-		quests["weekly"] = {"week": week, "items": [_item(_pick(WEEKLY_POOL, 1, rng2)), _item(_pick(WEEKLY_POOL, 2, rng2)), _item(_pick(WEEKLY_POOL, 3, rng2))]}
+		quests["weekly"] = {
+			"week": week,
+			"items":
+			[
+				_item(_pick(WEEKLY_POOL, 1, rng2)),
+				_item(_pick(WEEKLY_POOL, 2, rng2)),
+				_item(_pick(WEEKLY_POOL, 3, rng2))
+			]
+		}
 
 
 static func quest_def(id: String) -> Array:
@@ -108,6 +125,7 @@ static func claim_quest(data: Dictionary, scope: String, index: int) -> Dictiona
 
 # ---- daily login reward ---------------------------------------------------------------------------
 
+
 ## The effective day never goes backwards: winding the device clock back gives no new reward.
 static func effective_day(data: Dictionary, device_day: int) -> int:
 	return maxi(device_day, int(data["rewards"]["max_day_seen"]))
@@ -143,7 +161,13 @@ static func claim_daily(data: Dictionary, device_day: int) -> Dictionary:
 	rw["last_claim_day"] = day
 	var coins: int = DAILY_REWARD_COINS[(int(rw["streak"]) - 1) % DAILY_REWARD_COINS.size()]
 	Inventory.add_coins(data, coins)
-	return {"ok": true, "coins": coins, "streak": rw["streak"], "used_freeze": used_freeze, "earned_freeze": earned_freeze}
+	return {
+		"ok": true,
+		"coins": coins,
+		"streak": rw["streak"],
+		"used_freeze": used_freeze,
+		"earned_freeze": earned_freeze
+	}
 
 
 # ---- seasons ------------------------------------------------------------------------------------------
@@ -158,8 +182,14 @@ static func season_index(day: int) -> int:
 static func season_info(day: int) -> Dictionary:
 	var idx := season_index(day)
 	var start := EPOCH_DAY + idx * SEASON_DAYS
-	return {"index": idx, "id": "s%d" % idx, "name": SEASON_NAMES[idx % SEASON_NAMES.size()], "start": start,
-		"end": start + SEASON_DAYS, "days_left": start + SEASON_DAYS - day}
+	return {
+		"index": idx,
+		"id": "s%d" % idx,
+		"name": SEASON_NAMES[idx % SEASON_NAMES.size()],
+		"start": start,
+		"end": start + SEASON_DAYS,
+		"days_left": start + SEASON_DAYS - day
+	}
 
 
 static func season_tier(season_xp: int) -> int:
@@ -172,9 +202,12 @@ static func season_reward(season_idx: int, tier: int) -> Dictionary:
 	var coins := 20 + tier * 2
 	var item := ""
 	match tier:
-		10: item = items[0]
-		20: item = items[1]
-		30: item = items[2]
+		10:
+			item = items[0]
+		20:
+			item = items[1]
+		30:
+			item = items[2]
 	return {"coins": coins, "item": item}
 
 
@@ -192,7 +225,12 @@ static func add_season_xp(data: Dictionary, day: int, xp: int) -> void:
 static func claim_season_tier(data: Dictionary, day: int, tier: int) -> Dictionary:
 	ensure_season(data, day)
 	var s: Dictionary = data["season"]
-	if tier < 1 or tier > SEASON_TIERS or tier > season_tier(int(s["xp"])) or s["claimed"].has(str(tier)):
+	if (
+		tier < 1
+		or tier > SEASON_TIERS
+		or tier > season_tier(int(s["xp"]))
+		or s["claimed"].has(str(tier))
+	):
 		return {"ok": false}
 	var rw := season_reward(season_index(day), tier)
 	s["claimed"][str(tier)] = true

@@ -25,6 +25,8 @@ var day := 0
 var processing := false
 var undo_btn: Button
 var hint_btn: Button
+var great_pulses := 0
+var replaying := false
 
 
 func setup(m: Control, game_mode: String, options: Dictionary = {}) -> void:
@@ -37,11 +39,19 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_start_game()
 	_build()
+	if replaying:
+		_run_replay()
 	get_tree().set_auto_accept_quit(true)
 
 
 func _start_game() -> void:
 	game = PulseGame.new()
+	if opts.has("replay"):
+		var rp: Dictionary = opts["replay"]
+		replaying = true
+		level_def = Bosses.get_level(int(rp.get("level", 1))) if mode == "boss" else {}
+		game.setup(int(rp["seed"]), GameModes.config(mode, int(rp.get("level", 0))))
+		return
 	if opts.has("resume"):
 		var r: Dictionary = opts["resume"]
 		if game.from_dict(r["game"]):
@@ -49,26 +59,25 @@ func _start_game() -> void:
 			time_left = float(r.get("time_left", 60.0))
 			started = true
 			if mode == "daily":
-				day = SaveStore.day_number()
+				day = int(opts.get("day", SaveStore.day_number()))
 			if mode == "challenge":
 				level_def = Challenges.get_level(int(opts["level"]))
+			if mode == "boss":
+				level_def = Bosses.get_level(int(opts["level"]))
 			return
 		game = PulseGame.new()
-	var seed_value := int(Time.get_ticks_usec() % 2147483647)
-	var cfg := {}
+	var level := int(opts.get("level", 0))
+	var cfg := GameModes.config(mode, level)
 	match mode:
 		"daily":
 			day = SaveStore.day_number()
-			seed_value = SaveStore.daily_seed(day)
 		"time_attack":
-			cfg = {"pulses": 9999, "bonus": false}
 			time_left = 60.0
-		"endless":
-			cfg = {"colors": 4, "ramp": true, "pulses": 12}
 		"challenge":
-			level_def = Challenges.get_level(int(opts["level"]))
-			seed_value = int(level_def["seed"])
-			cfg = level_def["cfg"]
+			level_def = Challenges.get_level(level)
+		"boss":
+			level_def = Bosses.get_level(level)
+	var seed_value := GameModes.seed_for(mode, day, level, int(Time.get_ticks_usec() % 2147483647))
 	game.setup(seed_value, cfg)
 
 
@@ -83,8 +92,12 @@ func _build() -> void:
 	var pause_btn := UIKit.btn("II", accent, 100, 44, _pause)
 	pause_btn.custom_minimum_size = Vector2(120, 100)
 	top.add_child(pause_btn)
-	var titles := {"classic": "CLASSIC", "daily": "DAILY PULSE", "time_attack": "TIME ATTACK", "endless": "ENDLESS", "challenge": "CHALLENGE %s" % opts.get("level", "")}
-	var title := UIKit.lbl(titles[mode], 40, Color(1, 1, 1, 0.8))
+	var title_text := Loc.t(GameModes.title(mode)).to_upper()
+	if mode == "challenge":
+		title_text = Loc.t("CHALLENGE %s") % opts.get("level", "")
+	elif mode == "boss":
+		title_text = Loc.t(String(level_def["name"])).to_upper()
+	var title := UIKit.lbl(title_text, 40, Color(1, 1, 1, 0.8))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(title)
@@ -96,7 +109,11 @@ func _build() -> void:
 	score_label = UIKit.lbl("0", 120, Color.WHITE)
 	root.add_child(score_label)
 	var hs := _highscore()
-	best_label = UIKit.lbl("BEST %d" % hs if mode != "challenge" else "", 32, Color(1, 1, 1, 0.55))
+	best_label = UIKit.lbl(
+		Loc.t("BEST %d") % hs if mode != "challenge" and mode != "boss" and not replaying else "",
+		32,
+		Color(1, 1, 1, 0.55)
+	)
 	root.add_child(best_label)
 
 	var stats := UIKit.hbox(12)
@@ -135,20 +152,43 @@ func _build() -> void:
 
 	if mode == "challenge":
 		goal_label.text = Challenges.describe(level_def)
+	elif mode == "boss":
+		goal_label.text = Bosses.describe(level_def)
 	elif mode == "time_attack":
-		goal_label.text = "Score as much as you can in 60 seconds"
+		goal_label.text = Loc.t("Score as much as you can in 60 seconds")
 	elif mode == "daily":
-		goal_label.text = "Same board for everyone today"
+		goal_label.text = Loc.t("Same board for everyone today")
 	else:
-		goal_label.text = "Tap a cell. Stones within reach slide towards it."
+		goal_label.text = Loc.t("Tap a cell. Stones within reach slide towards it.")
 	_update_hud(false)
+
+
+func _run_replay() -> void:
+	goal_label.text = Loc.t("REPLAY")
+	for t in opts["replay"]["taps"]:
+		await get_tree().create_timer(0.8).timeout
+		if not is_inside_tree():
+			return
+		var cell := int(t)
+		if cell < 0:
+			if game.undo():
+				board.sync_all()
+				_update_hud(false)
+			continue
+		var res := game.apply_pulse(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
+		if bool(res["valid"]):
+			await board.play(res["events"])
+			if not is_inside_tree():
+				return
+			_update_hud()
+	goal_label.text = Loc.t("Replay finished")
 
 
 func _highscore() -> int:
 	match mode:
 		"daily":
 			return int(Save.data["daily_scores"].get(str(day), 0))
-		"classic", "time_attack", "endless":
+		"classic", "time_attack", "endless", "zen", "survival":
 			return int(Save.data["highscores"][mode])
 	return 0
 
@@ -165,7 +205,9 @@ func _process(delta: float) -> void:
 			if time_left <= 0.0 and not board.busy:
 				_finish("TIME UP")
 	if absf(shown_score - game.score) > 0.5:
-		shown_score = move_toward(shown_score, game.score, maxf(8.0, absf(game.score - shown_score) * 8.0 * delta))
+		shown_score = move_toward(
+			shown_score, game.score, maxf(8.0, absf(game.score - shown_score) * 8.0 * delta)
+		)
 		score_label.text = _fmt(int(shown_score))
 
 
@@ -183,30 +225,32 @@ func _update_hud(animate: bool = true) -> void:
 	if not animate:
 		shown_score = game.score
 		score_label.text = _fmt(game.score)
-	if mode == "time_attack":
-		pulses_label.text = "PULSES %d" % game.pulses_used
-		time_label.text = "%d" % ceili(time_left)
+	if mode == "time_attack" or mode == "zen":
+		pulses_label.text = Loc.t("PULSES %d") % game.pulses_used
+		time_label.text = "%d" % ceili(time_left) if mode == "time_attack" else ""
 	else:
-		pulses_label.text = "PULSES %d" % game.pulses_left
+		pulses_label.text = Loc.t("PULSES %d") % game.pulses_left
 		time_label.text = ""
-	chain_label.text = "BEST CHAIN x%d" % game.best_chain if game.best_chain > 0 else ""
+	chain_label.text = Loc.t("BEST CHAIN x%d") % game.best_chain if game.best_chain > 0 else ""
+	if game.freeze_charges > 0:
+		chain_label.text += "   " + Loc.t("FREEZE") + " %d" % game.freeze_charges
 	if undo_btn != null:
-		undo_btn.text = "UNDO (%d)" % game.undo_charges
+		undo_btn.text = Loc.t("UNDO (%d)") % game.undo_charges
 		undo_btn.disabled = not game.can_undo()
 
 
 func _undo() -> void:
-	if finished or paused or processing or board.busy or overlay != null:
+	if replaying or finished or paused or processing or board.busy or overlay != null:
 		return
 	if game.undo():
 		board.sync_all()
 		Sfx.play("charge")
 		_update_hud(false)
-		goal_label.text = "Undone"
+		goal_label.text = Loc.t("Undone")
 
 
 func _hint() -> void:
-	if finished or paused or processing or board.busy or overlay != null:
+	if replaying or finished or paused or processing or board.busy or overlay != null:
 		return
 	var cell := game.suggest()
 	if cell.x >= 0:
@@ -215,20 +259,34 @@ func _hint() -> void:
 
 
 func _on_tap(row: int, col: int) -> void:
-	if finished or paused or overlay != null or processing or board.busy:
+	if replaying or finished or paused or overlay != null or processing or board.busy:
 		return
 	var res := game.apply_pulse(row, col)
 	if not res["valid"]:
 		Sfx.play("tap", 0.8)
+		goal_label.text = Loc.t("That pulse moves nothing. It costs no pulse.")
 		return
 	processing = true
+	var sm := PulseGame.summarize(res["events"])
+	if int(sm["chain"]) >= 3:
+		great_pulses += 1
 	started = true
 	if mode == "time_attack":
-		var sm := TimeBonus.summarize(res["events"])
-		var gain := TimeBonus.seconds_for(int(sm["chain"]), bool(sm["perfect"]))
+		var gain := (
+			TimeBonus.seconds_for(int(sm["chain"]), bool(sm["perfect"])) + float(sm["seconds"])
+		)
 		if gain > 0.0:
-			time_left = TimeBonus.add(time_left, int(sm["chain"]), bool(sm["perfect"]))
+			time_left = (
+				TimeBonus.add(time_left, int(sm["chain"]), bool(sm["perfect"]))
+				+ float(sm["seconds"])
+			)
 			board.float_note("+%d s" % int(gain), Color(0.5, 1, 0.8))
+	if int(sm["chain"]) >= 2:
+		board.float_note(
+			Loc.t("CHAIN x%d") % int(sm["chain"]) + "  +%d" % int(sm["points"]), Color(1, 0.9, 0.4)
+		)
+	if bool(sm["perfect"]):
+		board.float_note(Loc.t("PERFECT CLEAR!"), Color(1, 0.9, 0.3))
 	var pulse_tw := create_tween()
 	score_label.pivot_offset = score_label.size / 2.0
 	pulse_tw.tween_property(score_label, "scale", Vector2(1.06, 1.06), 0.08)
@@ -240,6 +298,8 @@ func _on_tap(row: int, col: int) -> void:
 	_update_hud()
 	if mode == "challenge" and Challenges.goal_met(level_def, game):
 		_finish("CHALLENGE COMPLETE", true)
+	elif mode == "boss" and Bosses.goal_met(level_def, game):
+		_finish("BOSS DEFEATED", true)
 	elif game.game_over:
 		_finish("NO MOVES LEFT" if game.over_reason == "stuck" else "GAME OVER")
 	elif mode == "time_attack" and time_left <= 0.0:
@@ -251,13 +311,27 @@ func _finish(title: String, won: bool = false) -> void:
 		return
 	finished = true
 	var stars := Challenges.stars_for(level_def, game) if won else 0
+	var level_no: int = int(opts.get("level", 0))
 	var run := {
-		"mode": mode, "score": game.score, "pulses": game.pulses_used, "cleared": game.total_cleared,
-		"chain": game.best_chain, "duration": elapsed, "perfect": game.perfect_clears, "specials": game.specials_triggered,
-		"day": day, "challenge": opts.get("level", 0), "won": won, "stars": stars,
+		"mode": mode,
+		"score": game.score,
+		"pulses": game.pulses_used,
+		"cleared": game.total_cleared,
+		"chain": game.best_chain,
+		"duration": elapsed,
+		"perfect": game.perfect_clears,
+		"specials": game.specials_triggered,
+		"day": day,
+		"challenge": level_no,
+		"won": won,
+		"stars": stars,
+		"best_pulse": game.best_pulse,
+		"great_pulses": great_pulses,
+		"taps": game.tap_log.duplicate(),
+		"seed": game.initial_seed,
 	}
 	var summary: Dictionary = Save.record_run(run)
-	if mode == "challenge" and not won:
+	if (mode == "challenge" or mode == "boss") and not won:
 		title = "NOT QUITE"
 	Sfx.play("highscore" if summary["new_best"] or won else "gameover")
 	await get_tree().create_timer(0.5).timeout
@@ -286,10 +360,23 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 		tw.tween_property(nb, "scale", Vector2.ONE, 0.5)
 	if won:
 		box.add_child(UIKit.lbl("*".repeat(stars) + "-".repeat(3 - stars), 80, Color(1, 0.85, 0.2)))
-	box.add_child(UIKit.lbl("+%d XP   LEVEL %d" % [summary["xp"], summary["level"]], 38, Color(1, 1, 1, 0.8)))
-	box.add_child(UIKit.lbl("Pulses %d   Popped %d   Best chain x%d" % [game.pulses_used, game.total_cleared, game.best_chain], 32, Color(1, 1, 1, 0.6)))
+	box.add_child(
+		UIKit.lbl(
+			Loc.t("+%d XP   LEVEL %d") % [summary["xp"], summary["level"]], 38, Color(1, 1, 1, 0.8)
+		)
+	)
+	box.add_child(
+		UIKit.lbl(
+			(
+				Loc.t("Pulses %d   Popped %d   Best chain x%d")
+				% [game.pulses_used, game.total_cleared, game.best_chain]
+			),
+			32,
+			Color(1, 1, 1, 0.6)
+		)
+	)
 	for a in summary["unlocked"]:
-		box.add_child(UIKit.lbl("Achievement: %s" % a[1], 36, Color(0.6, 1, 0.7)))
+		box.add_child(UIKit.lbl(Loc.t("Achievement: %s") % Loc.t(a[1]), 36, Color(0.6, 1, 0.7)))
 	if not summary["unlocked"].is_empty():
 		Sfx.play("unlock")
 	var buttons := UIKit.vbox(16)
@@ -298,33 +385,63 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 	wrap.add_child(buttons)
 	box.add_child(wrap)
 	if mode == "challenge" and won and int(opts["level"]) < Challenges.COUNT:
-		buttons.add_child(UIKit.btn("NEXT CHALLENGE", accent, 120, 44, func() -> void: main.start_game("challenge", {"level": int(opts["level"]) + 1})))
-	var again := "TRY AGAIN" if mode == "challenge" and not won else "PLAY AGAIN"
+		buttons.add_child(
+			UIKit.btn(
+				"NEXT CHALLENGE",
+				accent,
+				120,
+				44,
+				func() -> void: main.start_game("challenge", {"level": int(opts["level"]) + 1})
+			)
+		)
+	if mode == "boss" and won and int(opts["level"]) < Bosses.COUNT:
+		buttons.add_child(
+			UIKit.btn(
+				"NEXT BOSS",
+				accent,
+				120,
+				44,
+				func() -> void: main.start_game("boss", {"level": int(opts["level"]) + 1})
+			)
+		)
+	var again := (
+		"TRY AGAIN" if (mode == "challenge" or mode == "boss") and not won else "PLAY AGAIN"
+	)
 	if mode != "daily":
-		buttons.add_child(UIKit.btn(again, accent, 120, 44, func() -> void: main.start_game(mode, opts)))
+		buttons.add_child(
+			UIKit.btn(again, accent, 120, 44, func() -> void: main.start_game(mode, opts))
+		)
 	else:
 		buttons.add_child(UIKit.btn("SHARE RESULT", accent, 120, 44, _share))
-	buttons.add_child(UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, func() -> void: main.show_menu()))
+	buttons.add_child(
+		UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, func() -> void: main.show_menu())
+	)
 
 
 func _share() -> void:
-	var text := "Pulse Pop Daily #%d: %d points, best chain x%d" % [day, game.score, game.best_chain]
+	var text := (
+		Loc.t("Pulse Pop Daily #%d: %d points, best chain x%d") % [day, game.score, game.best_chain]
+	)
 	DisplayServer.clipboard_set(text)
 	Sfx.play("unlock")
-	goal_label.text = "Result copied to clipboard"
+	goal_label.text = Loc.t("Result copied to clipboard")
 
 
 # ---- pause ---------------------------------------------------------------------------------
 
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if not finished and not paused and is_inside_tree():
+		if not finished and not paused and not replaying and is_inside_tree():
 			if not processing and started and not game.game_over:
 				Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
 			_pause()
 
 
 func _pause() -> void:
+	if replaying:
+		main.show_menu()
+		return
 	if finished or paused:
 		return
 	paused = true
@@ -345,7 +462,9 @@ func _pause() -> void:
 	box.add_child(wrap)
 	buttons.add_child(UIKit.btn("RESUME", accent, 120, 46, _resume))
 	if mode != "daily":
-		buttons.add_child(UIKit.btn("RESTART", accent, 110, 42, func() -> void: main.start_game(mode, opts)))
+		buttons.add_child(
+			UIKit.btn("RESTART", accent, 110, 42, func() -> void: main.start_game(mode, opts))
+		)
 	buttons.add_child(UIKit.btn("SAVE AND LEAVE", Color(1, 1, 1, 0.8), 110, 42, _save_and_leave))
 
 
@@ -359,6 +478,8 @@ func _resume_opts() -> Dictionary:
 	var o := {}
 	if opts.has("level"):
 		o["level"] = int(opts["level"])
+	if mode == "daily":
+		o["day"] = day
 	return o
 
 

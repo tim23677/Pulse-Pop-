@@ -29,8 +29,19 @@ class TestProvider:
 
 	func purchase(product_id: String) -> Dictionary:
 		counter += 1
-		owned.append({"product_id": product_id, "receipt": "r-%d" % counter, "transaction_id": "t-%s" % product_id})
-		return {"ok": true, "receipt": "r-%d" % counter, "transaction_id": "t-%s" % product_id, "reason": ""}
+		owned.append(
+			{
+				"product_id": product_id,
+				"receipt": "r-%d" % counter,
+				"transaction_id": "t-%s" % product_id
+			}
+		)
+		return {
+			"ok": true,
+			"receipt": "r-%d" % counter,
+			"transaction_id": "t-%s" % product_id,
+			"reason": ""
+		}
 
 	func restore() -> Array:
 		return owned.duplicate(true)
@@ -39,7 +50,8 @@ class TestProvider:
 var provider: Provider = Provider.new()
 ## Callable(product_id, receipt, transaction_id) -> {"valid": bool, "product_id": String, "transaction_id": String}.
 ## Must call a server. The default rejects everything.
-var verifier: Callable = func(_p: String, _r: String, _t: String) -> Dictionary: return {"valid": false}
+var verifier: Callable = func(_p: String, _r: String, _t: String) -> Dictionary:
+	return {"valid": false}
 
 
 func buy(data: Dictionary, product_id: String) -> Dictionary:
@@ -54,17 +66,29 @@ func buy(data: Dictionary, product_id: String) -> Dictionary:
 func restore(data: Dictionary) -> Dictionary:
 	var restored := 0
 	for item in provider.restore():
-		var r := _grant(data, String(item["product_id"]), String(item["receipt"]), String(item["transaction_id"]), true)
+		var r := _grant(
+			data,
+			String(item["product_id"]),
+			String(item["receipt"]),
+			String(item["transaction_id"]),
+			true
+		)
 		if bool(r["ok"]) and bool(r["new"]):
 			restored += 1
 	return {"restored": restored}
 
 
-func _grant(data: Dictionary, product_id: String, receipt: String, tx: String, allow_known: bool = false) -> Dictionary:
+func _grant(
+	data: Dictionary, product_id: String, receipt: String, tx: String, allow_known: bool = false
+) -> Dictionary:
 	if not PRODUCTS.has(product_id):
 		return {"ok": false, "reason": "unknown_product"}
 	var v: Dictionary = verifier.call(product_id, receipt, tx)
-	if not bool(v.get("valid", false)) or String(v.get("product_id", "")) != product_id or String(v.get("transaction_id", "")) != tx:
+	if (
+		not bool(v.get("valid", false))
+		or String(v.get("product_id", "")) != product_id
+		or String(v.get("transaction_id", "")) != tx
+	):
 		return {"ok": false, "reason": "verification_failed"}
 	var seen: Dictionary = data["entitlements"]["transactions"]
 	if seen.has(tx) and not allow_known:

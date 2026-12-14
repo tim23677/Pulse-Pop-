@@ -4,7 +4,9 @@ extends RefCounted
 
 
 ## Plays a full game with uniformly random valid pulses. Returns the finished game.
-static func play_random(seed_value: int, config: Dictionary = {}, max_pulses: int = 500) -> PulseGame:
+static func play_random(
+	seed_value: int, config: Dictionary = {}, max_pulses: int = 500
+) -> PulseGame:
 	var game := PulseGame.new()
 	game.setup(seed_value, config)
 	var pick := PulseRng.new(seed_value + 99991)
@@ -21,7 +23,9 @@ static func play_random(seed_value: int, config: Dictionary = {}, max_pulses: in
 
 ## Greedy player: picks the pulse with the highest immediate score, ties broken by first cell.
 ## `stop` is an optional Callable(game) -> bool that ends the game early (e.g. challenge goal met).
-static func play_greedy(seed_value: int, config: Dictionary = {}, stop: Callable = Callable(), max_pulses: int = 500) -> PulseGame:
+static func play_greedy(
+	seed_value: int, config: Dictionary = {}, stop: Callable = Callable(), max_pulses: int = 500
+) -> PulseGame:
 	var game := PulseGame.new()
 	game.setup(seed_value, config)
 	var guard := 0
@@ -50,7 +54,9 @@ static func play_greedy(seed_value: int, config: Dictionary = {}, stop: Callable
 ## `progress` is a Callable(game) -> float used to rank states (higher is better). Returns the tap log
 ## (cell indices, row * 7 + col) or an empty array if none was found. The game is deterministic for a
 ## given seed and config, so a returned log is a verifiable solution (see PulseGame.replay).
-static func search(seed_value: int, config: Dictionary, goal: Callable, progress: Callable, width: int = 40) -> Array:
+static func search(
+	seed_value: int, config: Dictionary, goal: Callable, progress: Callable, width: int = 40
+) -> Array:
 	var root := PulseGame.new()
 	root.setup(seed_value, config)
 	if goal.call(root):
@@ -65,7 +71,9 @@ static func search(seed_value: int, config: Dictionary, goal: Callable, progress
 				if goal.call(child):
 					return child.tap_log.duplicate()
 				if not child.game_over:
-					next.append([float(progress.call(child)) + float(child.pulses_left) * 25.0, child])
+					next.append(
+						[float(progress.call(child)) + float(child.pulses_left) * 25.0, child]
+					)
 		if next.is_empty():
 			return []
 		next.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])

@@ -32,7 +32,10 @@ func _prism(t: Object) -> void:
 	g.set_cell(0, 6, 1)
 	var ev := []
 	g._resolve(ev)
-	t.check(g.get_cell(3, 0) == -1 and g.get_cell(3, 2) == -1, "prism takes the colour that makes a group and pops with it")
+	t.check(
+		g.get_cell(3, 0) == -1 and g.get_cell(3, 2) == -1,
+		"prism takes the colour that makes a group and pops with it"
+	)
 	t.check(g.score == 30, "prism group scores like a normal group of 3 (got %d)" % g.score)
 	t.check(g.cleared_by_color[2] == 3, "prism counts for the colour it adopted")
 	var recolored := false
@@ -58,7 +61,15 @@ func _prism(t: Object) -> void:
 	t.check(best.get_cell(2, 1) == -1, "prism is consumed when a group forms")
 	t.check(best.cleared_by_color[3] >= 5, "prism picks the colour with the larger group")
 	var spawn := PulseGame.new()
-	spawn.setup(3, {"special_rate": 100, "special_after": 0, "special_weights": [0, 0, 0, 0, 0], "special_weights2": [1, 0, 0, 0, 0]})
+	spawn.setup(
+		3,
+		{
+			"special_rate": 100,
+			"special_after": 0,
+			"special_weights": [0, 0, 0, 0, 0],
+			"special_weights2": [1, 0, 0, 0, 0]
+		}
+	)
 	var ok := true
 	for i in 20:
 		var mv := spawn.valid_pulses()
@@ -76,12 +87,14 @@ func _nova(t: Object) -> void:
 	for c in 3:
 		g.set_cell(3, c + 1, 0)
 	g.set_cell(3, 2, 0, PulseGame.NOVA)
-	g.set_cell(3, 4, 1)   # distance 2 from nova: inside the diamond
-	g.set_cell(1, 2, 2)   # distance 2: inside
-	g.set_cell(1, 3, 3)   # manhattan distance 3: outside
+	g.set_cell(3, 4, 1)  # distance 2 from nova: inside the diamond
+	g.set_cell(1, 2, 2)  # distance 2: inside
+	g.set_cell(1, 3, 3)  # manhattan distance 3: outside
 	g.set_cell(0, 6, 4)
 	g._resolve([])
-	t.check(g.get_cell(3, 4) == -1 or g.cleared_by_color[1] == 1, "nova clears stones two cells away")
+	t.check(
+		g.get_cell(3, 4) == -1 or g.cleared_by_color[1] == 1, "nova clears stones two cells away"
+	)
 	t.check(g.cleared_by_color[2] == 1, "nova clears the stone two cells above")
 	t.check(g.cleared_by_color[3] == 0, "nova diamond does not reach manhattan distance 3")
 	t.check(g.specials_triggered == 1, "nova counted once")
@@ -106,7 +119,10 @@ func _time_stone(t: Object) -> void:
 	var ev := []
 	g._resolve(ev)
 	t.check(g.pulses_left == before + 1, "time stone refunds one pulse")
-	t.check(is_equal_approx(g.time_earned, PulseGame.TIME_SECONDS), "time stone records seconds for Time Attack")
+	t.check(
+		is_equal_approx(g.time_earned, PulseGame.TIME_SECONDS),
+		"time stone records seconds for Time Attack"
+	)
 	var live := PulseGame.new()
 	live.setup(1, {"fill": 0, "spawn": 0, "special_rate": 0, "pulses": 5})
 	for c in 3:
@@ -120,7 +136,9 @@ func _time_stone(t: Object) -> void:
 		if e["type"] == "time":
 			found = float(e["seconds"]) > 0.0
 	t.check(res["valid"] and found, "apply_pulse reports a time event")
-	t.check(float(res["summary"]["seconds"]) == PulseGame.TIME_SECONDS, "summary carries the seconds")
+	t.check(
+		float(res["summary"]["seconds"]) == PulseGame.TIME_SECONDS, "summary carries the seconds"
+	)
 
 
 func _freeze(t: Object) -> void:
@@ -138,20 +156,32 @@ func _freeze(t: Object) -> void:
 	t.check(res["valid"], "freeze test pulse is valid")
 	t.check(g.freeze_charges == 0, "freeze charge is spent by the spawn it skips")
 	t.check(res["summary"]["frozen"], "summary marks the frozen spawn")
-	t.check(g.stone_count() == stones_before - 3, "no stones spawned after a freeze pop (%d -> %d)" % [stones_before, g.stone_count()])
+	t.check(
+		g.stone_count() == stones_before - 3,
+		"no stones spawned after a freeze pop (%d -> %d)" % [stones_before, g.stone_count()]
+	)
 	var empty := PulseGame.new()
 	empty.setup(9, {"fill": 0, "spawn": 3, "special_rate": 0})
 	for c in 3:
 		empty.set_cell(3, c + 2, 0)
 	empty.set_cell(3, 3, 0, PulseGame.FREEZE)
 	var r2 := empty.apply_pulse(3, 1)
-	t.check(r2["valid"] and empty.stone_count() > 0, "freeze never leaves an empty board (stones: %d)" % empty.stone_count())
+	t.check(
+		r2["valid"] and empty.stone_count() > 0,
+		"freeze never leaves an empty board (stones: %d)" % empty.stone_count()
+	)
 	t.check(empty.freeze_charges == 1, "an unused freeze charge is kept")
 	var capped := blank()
 	capped.freeze_charges = 5
 	var d := capped.to_dict()
 	var back := PulseGame.new()
-	t.check(back.from_dict(JSON.parse_string(JSON.stringify(d))) and back.freeze_charges == PulseGame.MAX_FREEZE_CHARGES, "freeze charges are clamped when loading")
+	t.check(
+		(
+			back.from_dict(JSON.parse_string(JSON.stringify(d)))
+			and back.freeze_charges == PulseGame.MAX_FREEZE_CHARGES
+		),
+		"freeze charges are clamped when loading"
+	)
 
 
 func _gravity(t: Object) -> void:
@@ -160,11 +190,14 @@ func _gravity(t: Object) -> void:
 	for c in 3:
 		g.set_cell(3, c, 0)
 	g.set_cell(3, 1, 0, PulseGame.GRAVITY)
-	g.set_cell(3, 3, 2)       # two cells from the gravity stone
+	g.set_cell(3, 3, 2)  # two cells from the gravity stone
 	g.set_cell(0, 6, 1)
 	g.set_cell(6, 6, 4)
 	g._resolve([])
-	t.check(g.get_cell(3, 3) == -1 and g.get_cell(3, 1) == 2, "gravity pulls a stone two cells away onto its cell (%d at col 1)" % g.get_cell(3, 1))
+	t.check(
+		g.get_cell(3, 3) == -1 and g.get_cell(3, 1) == 2,
+		"gravity pulls a stone two cells away onto its cell (%d at col 1)" % g.get_cell(3, 1)
+	)
 	var far := blank()
 	for c in 3:
 		far.set_cell(3, c, 0)
@@ -189,7 +222,15 @@ func _new_specials_spawn(t: Object) -> void:
 		for k in g.special:
 			if k != 0:
 				seen[k] = true
-	for k in [PulseGame.PRISM, PulseGame.NOVA, PulseGame.TIME, PulseGame.FREEZE, PulseGame.GRAVITY, PulseGame.BOMB, PulseGame.MAGNET]:
+	for k in [
+		PulseGame.PRISM,
+		PulseGame.NOVA,
+		PulseGame.TIME,
+		PulseGame.FREEZE,
+		PulseGame.GRAVITY,
+		PulseGame.BOMB,
+		PulseGame.MAGNET
+	]:
 		t.check(seen.has(k), "special kind %d appears in play with the classic mode weights" % k)
 	var legacy := PulseGame.new()
 	legacy.setup(4, {"special_rate": 100, "special_after": 0})
@@ -202,20 +243,55 @@ func _new_specials_spawn(t: Object) -> void:
 		for k in legacy.special:
 			if k >= PulseGame.PRISM:
 				any_new = true
-	t.check(not any_new, "a config without special_weights2 never spawns the new stones (challenges keep their rules)")
+	(
+		t
+		. check(
+			not any_new,
+			"a config without special_weights2 never spawns the new stones (challenges keep their rules)"
+		)
+	)
 
 
 func _sanitize_config(t: Object) -> void:
 	print("[config sanitising]")
-	var bad := {"range": "far", "pulses": -5, "spawn": 9999, "colors": 99, "fill": 1e12, "ramp": "yes", "special_weights": "x",
-		"special_weights2": [1, 2], "bomb_radius": [], "undo": null, "unknown": 1, "special_rate": NAN}
+	var bad := {
+		"range": "far",
+		"pulses": -5,
+		"spawn": 9999,
+		"colors": 99,
+		"fill": 1e12,
+		"ramp": "yes",
+		"special_weights": "x",
+		"special_weights2": [1, 2],
+		"bomb_radius": [],
+		"undo": null,
+		"unknown": 1,
+		"special_rate": NAN
+	}
 	var c := PulseGame.sanitize_config(bad)
-	t.check(int(c["range"]) == 4 and int(c["pulses"]) == 1 and int(c["spawn"]) == 8 and int(c["colors"]) == 6, "bad config values are clamped or defaulted")
+	t.check(
+		(
+			int(c["range"]) == 4
+			and int(c["pulses"]) == 1
+			and int(c["spawn"]) == 8
+			and int(c["colors"]) == 6
+		),
+		"bad config values are clamped or defaulted"
+	)
 	t.check(int(c["fill"]) == 40 and c["ramp"] == false, "fill clamped, non-bool flag ignored")
-	t.check(c["special_weights"] == PulseGame.default_config()["special_weights"], "malformed weights fall back to default")
+	t.check(
+		c["special_weights"] == PulseGame.default_config()["special_weights"],
+		"malformed weights fall back to default"
+	)
 	t.check(not c.has("unknown"), "unknown keys are dropped")
-	t.check(int(c["special_rate"]) == PulseGame.default_config()["special_rate"], "NaN falls back to default")
-	t.check(PulseGame.sanitize_config("garbage") == PulseGame.default_config(), "non-dictionary config gives defaults")
+	t.check(
+		int(c["special_rate"]) == PulseGame.default_config()["special_rate"],
+		"NaN falls back to default"
+	)
+	t.check(
+		PulseGame.sanitize_config("garbage") == PulseGame.default_config(),
+		"non-dictionary config gives defaults"
+	)
 	var g := PulseGame.new()
 	g.setup(1, bad)
 	t.check(g.stone_count() > 0 and g.stone_count() <= 49, "setup works with a hostile config")
@@ -252,12 +328,26 @@ func _state_validation(t: Object) -> void:
 		var g := PulseGame.new()
 		var snapshot := g.to_dict()
 		var accepted := g.from_dict(d)
-		if label in ["score is an array", "score is a string", "game_over is a string", "over_reason is an array"]:
+		if (
+			label
+			in [
+				"score is an array",
+				"score is a string",
+				"game_over is a string",
+				"over_reason is an array"
+			]
+		):
 			t.check(not accepted or g.score >= 0, "tolerated field: %s" % label)
-			t.check(g.over_reason in ["", "out_of_pulses", "stuck"], "over_reason is always a known value (%s)" % label)
+			t.check(
+				g.over_reason in ["", "out_of_pulses", "stuck"],
+				"over_reason is always a known value (%s)" % label
+			)
 		else:
 			t.check(not accepted, "rejected: %s" % label)
-			t.check(g.to_dict()["grid"] == snapshot["grid"], "a rejected state leaves the game untouched (%s)" % label)
+			t.check(
+				g.to_dict()["grid"] == snapshot["grid"],
+				"a rejected state leaves the game untouched (%s)" % label
+			)
 	var hostile: Dictionary = good.duplicate(true)
 	hostile["cfg"] = {"range": 1e18, "spawn": -4, "colors": "a", "fill": [], "pulses": 1e300}
 	var g2 := PulseGame.new()
@@ -312,7 +402,10 @@ func _state_fuzz(t: Object) -> void:
 			survived = survived and g2.score >= 0 and g2.stone_count() <= 49
 		else:
 			rejected += 1
-	t.check(survived and accepted + rejected == 300, "300 damaged states: %d accepted, %d rejected, all handled" % [accepted, rejected])
+	t.check(
+		survived and accepted + rejected == 300,
+		"300 damaged states: %d accepted, %d rejected, all handled" % [accepted, rejected]
+	)
 
 
 func _summary_and_stats(t: Object) -> void:
@@ -324,9 +417,18 @@ func _summary_and_stats(t: Object) -> void:
 	g.set_cell(3, 0, 0)
 	g.set_cell(6, 6, 1)
 	var res := g.apply_pulse(3, 1)
-	t.check(res["valid"] and int(res["summary"]["groups"]) == 1 and int(res["summary"]["stones"]) == 3, "summary counts groups and stones")
-	t.check(int(res["summary"]["points"]) == int(res["gained"]), "summary points equal gained points (%d vs %d)" % [res["summary"]["points"], res["gained"]])
-	t.check(g.best_pulse == int(res["gained"]) and g.chain_hist[1] == 1, "best pulse and chain histogram updated")
+	t.check(
+		res["valid"] and int(res["summary"]["groups"]) == 1 and int(res["summary"]["stones"]) == 3,
+		"summary counts groups and stones"
+	)
+	t.check(
+		int(res["summary"]["points"]) == int(res["gained"]),
+		"summary points equal gained points (%d vs %d)" % [res["summary"]["points"], res["gained"]]
+	)
+	t.check(
+		g.best_pulse == int(res["gained"]) and g.chain_hist[1] == 1,
+		"best pulse and chain histogram updated"
+	)
 	var u := PulseGame.new()
 	u.setup(5, {})
 	var m := u.valid_pulses()[0]
@@ -334,7 +436,10 @@ func _summary_and_stats(t: Object) -> void:
 	var snap := u.to_dict()
 	var restored := PulseGame.new()
 	var loaded := restored.from_dict(JSON.parse_string(JSON.stringify(snap)))
-	t.check(loaded and restored.chain_hist == u.chain_hist and restored.best_pulse == u.best_pulse, "stats survive serialisation")
+	t.check(
+		loaded and restored.chain_hist == u.chain_hist and restored.best_pulse == u.best_pulse,
+		"stats survive serialisation"
+	)
 	u.undo()
 	t.check(u.tap_log.size() == 2 and u.tap_log[1] == -1, "undo is logged")
 
@@ -344,11 +449,16 @@ func _modes(t: Object) -> void:
 	for mode in ["classic", "daily", "time_attack", "endless", "zen", "survival"]:
 		var cfg := GameModes.config(mode)
 		var clean := PulseGame.sanitize_config(cfg)
-		t.check(clean["special_weights2"] == PulseGame.NEW_SPECIAL_WEIGHTS, "%s uses the new special stones" % mode)
+		t.check(
+			clean["special_weights2"] == PulseGame.NEW_SPECIAL_WEIGHTS,
+			"%s uses the new special stones" % mode
+		)
 		var g := PulseBots.play_random(77, cfg, 400)
 		t.check(g.game_over or g.pulses_used >= 400, "%s plays through" % mode)
 		var replay := PulseGame.replay(77, cfg, g.tap_log)
-		t.check(replay.score == g.score and replay.grid == g.grid, "%s replay reproduces the run" % mode)
+		t.check(
+			replay.score == g.score and replay.grid == g.grid, "%s replay reproduces the run" % mode
+		)
 	var zen := PulseBots.play_random(5, GameModes.config("zen"), 150)
 	t.check(zen.undo_charges >= 1 and not zen.cfg["bonus"], "zen: generous undo, no pulse bonus")
 	var surv := PulseGame.new()
@@ -357,9 +467,18 @@ func _modes(t: Object) -> void:
 	endless.setup(5, GameModes.config("endless"))
 	surv.pulses_used = 12
 	endless.pulses_used = 12
-	t.check(surv._color_count() > endless._color_count(), "survival ramps faster than endless (%d vs %d colours)" % [surv._color_count(), endless._color_count()])
+	t.check(
+		surv._color_count() > endless._color_count(),
+		(
+			"survival ramps faster than endless (%d vs %d colours)"
+			% [surv._color_count(), endless._color_count()]
+		)
+	)
 	t.check(surv.undo_charges == 0 and surv.pulses_left == 8, "survival: no undo, 8 pulses")
-	t.check(GameModes.seed_for("daily", 100) == SaveStore.daily_seed(100), "daily seed comes from the shared helper")
+	t.check(
+		GameModes.seed_for("daily", 100) == SaveStore.daily_seed(100),
+		"daily seed comes from the shared helper"
+	)
 
 
 func _bosses(t: Object) -> void:
@@ -368,19 +487,31 @@ func _bosses(t: Object) -> void:
 		var lv := Bosses.get_level(n)
 		var g := PulseGame.new()
 		g.setup(int(lv["seed"]), lv["cfg"])
-		t.check(g.stone_count() > 0 and g.find_groups().is_empty(), "boss %d starts with a valid board" % n)
+		t.check(
+			g.stone_count() > 0 and g.find_groups().is_empty(),
+			"boss %d starts with a valid board" % n
+		)
 		var sol: Array = BossSolutions.SOLUTIONS.get(n, [])
 		t.check(not sol.is_empty(), "boss %d has a stored reference solution" % n)
 		if not sol.is_empty():
 			var replay := PulseGame.replay(int(lv["seed"]), lv["cfg"], sol)
 			t.check(Bosses.goal_met(lv, replay), "boss %d reference solution reaches the goal" % n)
-			t.check(sol.size() <= int(lv["cfg"].get("pulses", 14)), "boss %d solution fits the pulse budget" % n)
+			t.check(
+				sol.size() <= int(lv["cfg"].get("pulses", 14)),
+				"boss %d solution fits the pulse budget" % n
+			)
 	t.check(int(Bosses.get_level(1)["cfg"]["range"]) == 2, "boss 1 shortens the pulse range")
 
 
 ## Many random games across the modes that use the new stones. Checks invariants and exact replay.
 func _mode_simulation(t: Object) -> void:
-	var total := int(OS.get_environment("PULSE_SIM2_GAMES") if OS.get_environment("PULSE_SIM2_GAMES") != "" else "1200")
+	var total := int(
+		(
+			OS.get_environment("PULSE_SIM2_GAMES")
+			if OS.get_environment("PULSE_SIM2_GAMES") != ""
+			else "1200"
+		)
+	)
 	print("[mode simulation: %d games over 6 modes]" % total)
 	var modes := ["classic", "time_attack", "endless", "zen", "survival", "daily"]
 	var bad := 0
@@ -405,10 +536,18 @@ func _mode_simulation(t: Object) -> void:
 		if not g.game_over and g.pulses_used < 300:
 			unended += 1
 		var replay := PulseGame.replay(seed_value, cfg, g.tap_log)
-		if replay.score != g.score or replay.grid != g.grid or replay.special != g.special or replay.pulses_left != g.pulses_left:
+		if (
+			replay.score != g.score
+			or replay.grid != g.grid
+			or replay.special != g.special
+			or replay.pulses_left != g.pulses_left
+		):
 			diverged += 1
 		var back := PulseGame.new()
-		if not back.from_dict(JSON.parse_string(JSON.stringify(g.to_dict()))) or back.grid != g.grid:
+		if (
+			not back.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+			or back.grid != g.grid
+		):
 			bad += 1
 		if g.valid_pulses().is_empty() != (g.over_reason == "stuck") and g.over_reason == "stuck":
 			invalid_moves += 1

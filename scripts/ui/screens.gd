@@ -5,45 +5,33 @@ extends RefCounted
 
 static func build(main: Control, screen_name: String, _arg: Variant = null) -> Control:
 	match screen_name:
-		"challenges": return challenges(main)
-		"profile": return profile(main)
-		"achievements": return achievements(main)
-		"cosmetics": return cosmetics(main)
-		"settings": return settings(main)
-		"leaderboards": return leaderboards(main)
-		"shop": return shop(main)
-		"help": return help(main)
-		"rewards": return rewards(main)
-		"about": return text_page(main, "About", ABOUT)
-		"privacy": return text_page(main, "Privacy", PRIVACY)
-		"support": return text_page(main, "Support", SUPPORT)
+		"challenges":
+			return challenges(main)
+		"bosses":
+			return bosses(main)
+		"profile":
+			return profile(main)
+		"achievements":
+			return achievements(main)
+		"cosmetics":
+			return cosmetics(main)
+		"settings":
+			return settings(main)
+		"leaderboards":
+			return leaderboards(main)
+		"shop":
+			return shop(main)
+		"help":
+			return help(main)
+		"rewards":
+			return rewards(main)
+		"about":
+			return text_page(main, "About", HelpTexts.ABOUT)
+		"privacy":
+			return text_page(main, "Privacy", HelpTexts.PRIVACY)
+		"support":
+			return text_page(main, "Support", HelpTexts.SUPPORT)
 	return menu(main)
-
-
-const ABOUT := (
-	"Pulse Pop\n\n" +
-	"One tap. One pulse. A chain reaction.\n\n" +
-	"Tap a cell to send out a pulse. " +
-	"Every stone within reach slides towards the cell until it hits another stone. " +
-	"Three or more connected stones of the same colour pop. " +
-	"Popped cells pull their neighbours in, which can start the next chain. " +
-	"Chains multiply your points and refund pulses.\n\n" +
-	"Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
-)
-const PRIVACY := (
-	"Pulse Pop works completely offline.\n\n" +
-	"This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access.\n\n" +
-	"Your progress (scores, statistics, settings) is stored in one file on this device. " +
-	"You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.\n\n" +
-	"If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, "
-	+ "and the game will stay fully playable without them."
-)
-const SUPPORT := (
-	"Having a problem or an idea?\n\n" +
-	"The support contact for the store release is added by the publisher before the game goes live. " +
-	"Until then, please report problems through the project's issue tracker on GitHub.\n\n" +
-	"When reporting, mention your device, OS version and what you did right before the problem happened."
-)
 
 
 static func page(main: Control, title: String) -> Array:
@@ -53,7 +41,7 @@ static func page(main: Control, title: String) -> Array:
 	var back := UIKit.btn("<", UIKit.accent(), 100, 52, main.show_menu)
 	back.custom_minimum_size = Vector2(120, 100)
 	head.add_child(back)
-	var t := UIKit.lbl(title.to_upper(), 56, Color.WHITE)
+	var t := UIKit.lbl(Loc.t(title).to_upper(), 56, Color.WHITE)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(t)
@@ -74,12 +62,15 @@ static func page(main: Control, title: String) -> Array:
 static func text_page(main: Control, title: String, body: String) -> Control:
 	var p := page(main, title)
 	var c := UIKit.card()
-	c.add_child(UIKit.pad(UIKit.lbl(body, 36, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)))
+	c.add_child(
+		UIKit.pad(UIKit.lbl(Loc.paras(body), 36, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT))
+	)
 	p[1].add_child(c)
 	return p[0]
 
 
 # ---- menu -------------------------------------------------------------------------------------
+
 
 static func menu(main: Control) -> Control:
 	var accent := UIKit.accent()
@@ -88,7 +79,7 @@ static func menu(main: Control) -> Control:
 
 	var lv: int = Save.level()
 	var top := UIKit.hbox(16)
-	var lv_label := UIKit.lbl("LEVEL %d" % lv, 34, Color(1, 1, 1, 0.8))
+	var lv_label := UIKit.lbl(Loc.t("LEVEL %d") % lv, 34, Color(1, 1, 1, 0.8))
 	lv_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	lv_label.custom_minimum_size = Vector2(230, 0)
 	top.add_child(lv_label)
@@ -109,27 +100,63 @@ static func menu(main: Control) -> Control:
 	root.add_child(spacer)
 
 	if Save.has_resume():
-		root.add_child(UIKit.btn("RESUME ROUND", Color("3dff8a"), 130, 46, func() -> void: _resume_round(main)))
+		root.add_child(
+			UIKit.btn("RESUME ROUND", Color("3dff8a"), 130, 46, func() -> void: _resume_round(main))
+		)
 	var best := int(Save.data["highscores"]["classic"])
-	root.add_child(UIKit.btn("PLAY" + ("   best %d" % best if best > 0 else ""), accent, 170, 64, func() -> void: main.start_game("classic")))
+	root.add_child(
+		UIKit.btn(
+			Loc.t("PLAY") + (Loc.t("   best %d") % best if best > 0 else ""),
+			accent,
+			170,
+			64,
+			func() -> void: main.start_game("classic")
+		)
+	)
 	var day := SaveStore.day_number()
 	var played_today := int(Save.data["daily_scores"].get(str(day), 0))
-	var streak := int(Save.data["stats"]["daily_streak"]) if int(Save.data["stats"]["last_daily"]) >= day - 1 else 0
+	var streak := (
+		int(Save.data["stats"]["daily_streak"])
+		if int(Save.data["stats"]["last_daily"]) >= day - 1
+		else 0
+	)
 	var daily_text := "DAILY PULSE"
 	if streak > 0:
-		daily_text += "   streak %d" % streak
+		daily_text += Loc.t("   streak %d") % streak
 	elif played_today > 0:
 		daily_text += "   %d" % played_today
-	root.add_child(UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: main.start_game("daily")))
-	root.add_child(UIKit.btn("CHALLENGES", Color("b266ff"), 130, 46, func() -> void: main.show_screen("challenges")))
+	root.add_child(
+		UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: main.start_game("daily"))
+	)
+	root.add_child(
+		UIKit.btn(
+			"CHALLENGES", Color("b266ff"), 130, 46, func() -> void: main.show_screen("challenges")
+		)
+	)
 	var row1 := UIKit.hbox(16)
-	var ta := UIKit.btn("TIME ATTACK", Color("ff3ea5"), 120, 36, func() -> void: main.start_game("time_attack"))
+	var ta := UIKit.btn(
+		"TIME ATTACK", Color("ff3ea5"), 120, 36, func() -> void: main.start_game("time_attack")
+	)
 	ta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var en := UIKit.btn("ENDLESS", Color("3dff8a"), 120, 36, func() -> void: main.start_game("endless"))
+	var en := UIKit.btn(
+		"ENDLESS", Color("3dff8a"), 120, 36, func() -> void: main.start_game("endless")
+	)
 	en.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row1.add_child(ta)
 	row1.add_child(en)
 	root.add_child(row1)
+	var row_more := UIKit.hbox(16)
+	var zen := UIKit.btn("ZEN", Color("4aa8ff"), 110, 34, func() -> void: main.start_game("zen"))
+	var surv := UIKit.btn(
+		"SURVIVAL", Color("ff5252"), 110, 34, func() -> void: main.start_game("survival")
+	)
+	var boss := UIKit.btn(
+		"BOSSES", Color("ffb938"), 110, 34, func() -> void: main.show_screen("bosses")
+	)
+	for b in [zen, surv, boss]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_more.add_child(b)
+	root.add_child(row_more)
 	var row2 := UIKit.hbox(16)
 	for entry in [["SCORES", "leaderboards"], ["PROFILE", "profile"], ["TROPHIES", "achievements"]]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.85), 100, 30, main.show_screen.bind(entry[1]))
@@ -137,7 +164,13 @@ static func menu(main: Control) -> Control:
 		row2.add_child(b)
 	root.add_child(row2)
 	var row3 := UIKit.hbox(16)
-	for entry in [["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"], ["SETTINGS", "settings"], ["INFO", "about"]]:
+	for entry in [
+		["REWARDS", "rewards"],
+		["LOOKS", "cosmetics"],
+		["HOW TO PLAY", "help"],
+		["SETTINGS", "settings"],
+		["INFO", "about"]
+	]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row3.add_child(b)
@@ -147,10 +180,13 @@ static func menu(main: Control) -> Control:
 
 # ---- challenges ----------------------------------------------------------------------------------
 
+
 static func challenges(main: Control) -> Control:
 	var p := page(main, "Challenges")
 	var won := int(Save.data["stats"]["challenges_won"])
-	p[1].add_child(UIKit.lbl("%d / %d completed" % [won, Challenges.COUNT], 34, Color(1, 1, 1, 0.7)))
+	p[1].add_child(
+		UIKit.lbl(Loc.t("%d / %d completed") % [won, Challenges.COUNT], 34, Color(1, 1, 1, 0.7))
+	)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 14)
@@ -160,13 +196,56 @@ static func challenges(main: Control) -> Control:
 	for n in range(1, Challenges.COUNT + 1):
 		var stars := int(Save.data["challenges"].get(str(n), 0))
 		var col := Color("b266ff") if stars == 0 else Color("ffd34d")
-		var b := UIKit.btn("%d\n%s" % [n, "*".repeat(stars) if stars > 0 else " "], col, 150, 34, main.start_game.bind("challenge", {"level": n}))
+		var b := UIKit.btn(
+			"%d\n%s" % [n, "*".repeat(stars) if stars > 0 else " "],
+			col,
+			150,
+			34,
+			main.start_game.bind("challenge", {"level": n})
+		)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
 	return p[0]
 
 
+# ---- bosses --------------------------------------------------------------------------------------
+
+
+static func bosses(main: Control) -> Control:
+	var p := page(main, "Bosses")
+	p[1].add_child(
+		UIKit.lbl(
+			Loc.t("%d / %d defeated") % [int(Save.data["stats"]["bosses_won"]), Bosses.COUNT],
+			34,
+			Color(1, 1, 1, 0.7)
+		)
+	)
+	for n in range(1, Bosses.COUNT + 1):
+		var def := Bosses.get_level(n)
+		var stars := int(Save.data["bosses"].get(str(n), 0))
+		var c := UIKit.card()
+		var v := UIKit.vbox(6)
+		var head := Loc.t(String(def["name"])) + ("   " + "*".repeat(stars) if stars > 0 else "")
+		v.add_child(UIKit.lbl(head, 40, Color("ffb938"), HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(
+			UIKit.lbl(Bosses.describe(def), 28, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_LEFT)
+		)
+		v.add_child(
+			UIKit.btn(
+				"FIGHT" if stars == 0 else "AGAIN",
+				Color("ffb938"),
+				90,
+				34,
+				main.start_game.bind("boss", {"level": n})
+			)
+		)
+		c.add_child(UIKit.pad(v, 16))
+		p[1].add_child(c)
+	return p[0]
+
+
 # ---- profile + statistics ----------------------------------------------------------------------
+
 
 static func profile(main: Control) -> Control:
 	var p := page(main, "Profile")
@@ -174,22 +253,27 @@ static func profile(main: Control) -> Control:
 	var s: Dictionary = Save.data["stats"]
 	var c := UIKit.card()
 	var inner := UIKit.vbox(14)
-	inner.add_child(UIKit.lbl("LEVEL %d" % Save.level(), 72, accent))
+	inner.add_child(UIKit.lbl(Loc.t("LEVEL %d") % Save.level(), 72, accent))
 	inner.add_child(UIKit.bar(Save.level_progress(), accent, 28))
 	var next_xp := SaveStore.xp_for_level(Save.level() + 1)
-	inner.add_child(UIKit.lbl("%d / %d XP" % [int(Save.data["xp"]), next_xp], 30, Color(1, 1, 1, 0.6)))
+	inner.add_child(
+		UIKit.lbl(Loc.t("%d / %d XP") % [int(Save.data["xp"]), next_xp], 30, Color(1, 1, 1, 0.6))
+	)
 	c.add_child(UIKit.pad(inner))
 	p[1].add_child(c)
 	var rounds := maxi(1, int(s["rounds"]))
 	var rows := [
 		["Rounds played", str(int(s["rounds"]))],
 		["Highest score", str(int(s["best_score"]))],
-		["Average score", str(int(int(s["total_score"]) / rounds)) if int(s["rounds"]) > 0 else "-"],
+		[
+			"Average score",
+			str(int(int(s["total_score"]) / rounds)) if int(s["rounds"]) > 0 else "-"
+		],
 		["Best chain", "x%d" % int(s["best_chain"])],
 		["Pulses fired", str(int(s["pulses"]))],
 		["Stones popped", str(int(s["cleared"]))],
-		["Longest run", "%d s" % int(float(s["longest_run"]))],
-		["Total play time", "%d min" % int(float(s["total_time"]) / 60.0)],
+		["Longest run", Loc.t("%d s") % int(float(s["longest_run"]))],
+		["Total play time", Loc.t("%d min") % int(float(s["total_time"]) / 60.0)],
 		["Challenges won", "%d / %d" % [int(s["challenges_won"]), Challenges.COUNT]],
 		["Daily streak", str(int(s["daily_streak"]))],
 		["Best daily streak", str(int(s["best_streak"]))],
@@ -215,14 +299,42 @@ static func profile(main: Control) -> Control:
 static func leaderboards(main: Control) -> Control:
 	var p := page(main, "Scores")
 	p[1].add_child(UIKit.lbl("Your personal bests on this device", 32, Color(1, 1, 1, 0.7)))
-	for entry in [["Classic", "classic"], ["Time Attack", "time_attack"], ["Endless", "endless"]]:
+	for entry in [
+		["Classic", "classic"],
+		["Time Attack", "time_attack"],
+		["Endless", "endless"],
+		["Zen", "zen"],
+		["Survival", "survival"]
+	]:
 		var c := UIKit.card()
 		var h := UIKit.hbox(10)
 		var a := UIKit.lbl(entry[0], 42, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(UIKit.lbl(str(int(Save.data["highscores"][entry[1]])), 48, UIKit.accent(), HORIZONTAL_ALIGNMENT_RIGHT))
-		c.add_child(UIKit.pad(h))
+		h.add_child(
+			UIKit.lbl(
+				str(int(Save.data["highscores"][entry[1]])),
+				48,
+				UIKit.accent(),
+				HORIZONTAL_ALIGNMENT_RIGHT
+			)
+		)
+		var vbox := UIKit.vbox(8)
+		vbox.add_child(h)
+		var rp: Variant = Save.data["replays"].get(entry[1])
+		if rp is Dictionary:
+			var mode_id: String = entry[1]
+			var replay_data: Dictionary = rp
+			vbox.add_child(
+				UIKit.btn(
+					"WATCH BEST RUN",
+					Color(1, 1, 1, 0.7),
+					80,
+					28,
+					func() -> void: main.start_game(mode_id, {"replay": replay_data})
+				)
+			)
+		c.add_child(UIKit.pad(vbox))
 		p[1].add_child(c)
 	p[1].add_child(UIKit.lbl("Daily Pulse, last 7 days", 36, Color(1, 1, 1, 0.8)))
 	var today := SaveStore.day_number()
@@ -232,26 +344,48 @@ static func leaderboards(main: Control) -> Control:
 		var d := today - i
 		var sc := int(Save.data["daily_scores"].get(str(d), 0))
 		var h := UIKit.hbox(10)
-		var a := UIKit.lbl("Today" if i == 0 else "%d days ago" % i, 32, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
+		var a := UIKit.lbl(
+			Loc.t("Today") if i == 0 else Loc.t("%d days ago") % i,
+			32,
+			Color(1, 1, 1, 0.7),
+			HORIZONTAL_ALIGNMENT_LEFT
+		)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(UIKit.lbl(str(sc) if sc > 0 else "-", 34, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
+		h.add_child(
+			UIKit.lbl(str(sc) if sc > 0 else "-", 34, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+		)
 		dl.add_child(h)
 	dc.add_child(UIKit.pad(dl))
 	p[1].add_child(dc)
-	p[1].add_child(UIKit.lbl("Global leaderboards are not part of this version.", 28, Color(1, 1, 1, 0.45)))
+	p[1].add_child(
+		UIKit.lbl("Global leaderboards are not part of this version.", 28, Color(1, 1, 1, 0.45))
+	)
 	return p[0]
 
 
 static func achievements(main: Control) -> Control:
 	var p := page(main, "Trophies")
 	var have: Dictionary = Save.data["achievements"]
-	p[1].add_child(UIKit.lbl("%d / %d unlocked" % [have.size(), Achievements.LIST.size()], 34, Color(1, 1, 1, 0.7)))
+	p[1].add_child(
+		UIKit.lbl(
+			Loc.t("%d / %d unlocked") % [have.size(), Achievements.LIST.size()],
+			34,
+			Color(1, 1, 1, 0.7)
+		)
+	)
 	for a in Achievements.LIST:
 		var ok := have.has(a[0])
 		var c := UIKit.card(Color(UIKit.accent(), 0.12) if ok else Color(1, 1, 1, 0.04))
 		var v := UIKit.vbox(4)
-		v.add_child(UIKit.lbl(("[x] " if ok else "[ ] ") + a[1], 40, Color.WHITE if ok else Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(
+			UIKit.lbl(
+				("[x] " if ok else "[ ] ") + a[1],
+				40,
+				Color.WHITE if ok else Color(1, 1, 1, 0.5),
+				HORIZONTAL_ALIGNMENT_LEFT
+			)
+		)
 		v.add_child(UIKit.lbl(a[2], 28, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT))
 		c.add_child(UIKit.pad(v, 16))
 		p[1].add_child(c)
@@ -267,34 +401,17 @@ static func _resume_round(main: Control) -> void:
 	main.start_game(String(r["mode"]), o)
 
 
-const RULES := (
-	"Tap a cell. A pulse runs from it in four directions, 4 cells far. Every stone it reaches slides towards the cell " +
-	"until it meets another stone.\n\n" +
-	"Three or more connected stones of the same colour pop. Score is 10 x n x (n - 2) x chain level for n stones.\n\n" +
-	"Each popped cell pulls its direct neighbours in. New groups pop as the next chain level. " +
-	"A chain of 2 or 3 gives 1 pulse back, a chain of 4 or more gives 2.\n\n" +
-	"Clear the whole board for 500 bonus points. A pulse that moves nothing costs nothing. " +
-	"After each pulse new stones appear. The game ends when you have no pulses left or no pulse can move a stone."
-)
-const SPECIALS := [
-	["Bomb", "Pops the 3 x 3 area around it when it is part of a popped group."],
-	["Arrow left and right", "Clears its whole row when popped."],
-	["Arrow up and down", "Clears its whole column when popped."],
-	["Cross", "Adds 1 to the chain multiplier of that pop."],
-	["Ring", "Changes colour after every pulse."],
-	["Magnet", "Never slides. Pulls a stone of its colour from 2 cells away next to it."],
-]
-
-
 static func help(main: Control) -> Control:
 	var p := page(main, "How to play")
 	p[1].add_child(UIKit.btn("REPLAY TUTORIAL", UIKit.accent(), 110, 42, main.start_tutorial))
-	var l := UIKit.lbl(RULES, 32, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
+	var l := UIKit.lbl(
+		Loc.paras(HelpTexts.RULES), 32, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT
+	)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p[1].add_child(l)
 	p[1].add_child(UIKit.lbl("Special stones", 40, Color.WHITE))
-	for sp in SPECIALS:
+	for sp in HelpTexts.SPECIALS:
 		var c := UIKit.card()
 		var v := UIKit.vbox(4)
 		v.add_child(UIKit.lbl(sp[0], 34, UIKit.accent(), HORIZONTAL_ALIGNMENT_LEFT))
@@ -312,25 +429,44 @@ static func rewards(main: Control) -> Control:
 	var accent := UIKit.accent()
 	Save.refresh_day()
 	var day := Progression.effective_day(Save.data, SaveStore.day_number())
-	p[1].add_child(UIKit.lbl("Coins: %d" % Inventory.coins(Save.data), 36, Color(1, 0.85, 0.3)))
+	p[1].add_child(
+		UIKit.lbl(Loc.t("Coins: %d") % Inventory.coins(Save.data), 36, Color(1, 0.85, 0.3))
+	)
 	# daily reward
 	var rw: Dictionary = Save.data["rewards"]
 	var can := Progression.can_claim_daily(Save.data, SaveStore.day_number())
 	var next_streak := int(rw["streak"]) + 1 if int(rw["last_claim_day"]) == day - 1 else 1
-	var daily_text := "Daily reward: %d coins" % int(Progression.DAILY_REWARD_COINS[(next_streak - 1) % 7]) if can else "Daily reward claimed. Streak %d" % int(rw["streak"])
+	var daily_text := (
+		Loc.t("Daily reward: %d coins") % int(Progression.DAILY_REWARD_COINS[(next_streak - 1) % 7])
+		if can
+		else Loc.t("Daily reward claimed. Streak %d") % int(rw["streak"])
+	)
 	var db := UIKit.btn(daily_text, accent if can else Color(1, 1, 1, 0.3), 110, 34)
 	db.disabled = not can
-	db.pressed.connect(func() -> void:
-		var r := Progression.claim_daily(Save.data, SaveStore.day_number())
-		if r["ok"]:
-			Save.save()
-			Sfx.play("coin")
-		main.show_screen("rewards"))
+	db.pressed.connect(
+		func() -> void:
+			var r := Progression.claim_daily(Save.data, SaveStore.day_number())
+			if r["ok"]:
+				Save.save()
+				Sfx.play("coin")
+			main.show_screen("rewards")
+	)
 	p[1].add_child(db)
-	p[1].add_child(UIKit.lbl("Streak freezes: %d (one is earned every 7 days, it covers one missed day)" % int(rw["freezes"]), 26, Color(1, 1, 1, 0.55)))
+	p[1].add_child(
+		UIKit.lbl(
+			(
+				Loc.t("Streak freezes: %d (one is earned every 7 days, it covers one missed day)")
+				% int(rw["freezes"])
+			),
+			26,
+			Color(1, 1, 1, 0.55)
+		)
+	)
 	# quests
 	for scope in ["daily", "weekly"]:
-		p[1].add_child(UIKit.lbl("Daily quests" if scope == "daily" else "Weekly quests", 40, Color.WHITE))
+		p[1].add_child(
+			UIKit.lbl("Daily quests" if scope == "daily" else "Weekly quests", 40, Color.WHITE)
+		)
 		var items: Array = Save.data["quests"][scope]["items"]
 		for i in items.size():
 			p[1].add_child(_quest_row(main, scope, i, items[i]))
@@ -338,23 +474,56 @@ static func rewards(main: Control) -> Control:
 	var info := Progression.season_info(day)
 	var sx := int(Save.data["season"]["xp"])
 	var tier := Progression.season_tier(sx)
-	p[1].add_child(UIKit.lbl("Season: %s (%d days left)" % [info["name"], info["days_left"]], 40, Color.WHITE))
-	p[1].add_child(UIKit.lbl("Tier %d of %d. Rewards are cosmetic and coins only." % [tier, Progression.SEASON_TIERS], 28, Color(1, 1, 1, 0.6)))
-	var into := float(sx % Progression.SEASON_XP_PER_TIER) / Progression.SEASON_XP_PER_TIER if tier < Progression.SEASON_TIERS else 1.0
+	p[1].add_child(
+		UIKit.lbl(
+			Loc.t("Season: %s (%d days left)") % [Loc.t(String(info["name"])), info["days_left"]],
+			40,
+			Color.WHITE
+		)
+	)
+	p[1].add_child(
+		UIKit.lbl(
+			(
+				Loc.t("Tier %d of %d. Rewards are cosmetic and coins only.")
+				% [tier, Progression.SEASON_TIERS]
+			),
+			28,
+			Color(1, 1, 1, 0.6)
+		)
+	)
+	var into := (
+		float(sx % Progression.SEASON_XP_PER_TIER) / Progression.SEASON_XP_PER_TIER
+		if tier < Progression.SEASON_TIERS
+		else 1.0
+	)
 	p[1].add_child(UIKit.bar(into, accent, 20))
 	var claimable := 0
 	for t in range(1, tier + 1):
 		if not Save.data["season"]["claimed"].has(str(t)):
 			claimable += 1
-	var cb := UIKit.btn("Claim %d season reward%s" % [claimable, "" if claimable == 1 else "s"] if claimable > 0 else "No season rewards waiting",
-		accent if claimable > 0 else Color(1, 1, 1, 0.3), 100, 32)
+	var cb := UIKit.btn(
+		(
+			Loc.t("Claim %d season rewards") % claimable
+			if claimable > 1
+			else (
+				Loc.t("Claim 1 season reward")
+				if claimable == 1
+				else Loc.t("No season rewards waiting")
+			)
+		),
+		accent if claimable > 0 else Color(1, 1, 1, 0.3),
+		100,
+		32
+	)
 	cb.disabled = claimable == 0
-	cb.pressed.connect(func() -> void:
-		for t in range(1, tier + 1):
-			Progression.claim_season_tier(Save.data, SaveStore.day_number(), t)
-		Save.save()
-		Sfx.play("coin")
-		main.show_screen("rewards"))
+	cb.pressed.connect(
+		func() -> void:
+			for t in range(1, tier + 1):
+				Progression.claim_season_tier(Save.data, SaveStore.day_number(), t)
+			Save.save()
+			Sfx.play("coin")
+			main.show_screen("rewards")
+	)
 	p[1].add_child(cb)
 	return p[0]
 
@@ -362,22 +531,35 @@ static func rewards(main: Control) -> Control:
 static func _quest_row(main: Control, scope: String, index: int, it: Dictionary) -> Control:
 	var q := Progression.quest_def(it["id"])
 	var done := Progression.quest_done(it)
-	var label := "%s   %d / %d   (+%d coins)" % [q[1], int(it["progress"]), int(q[4]), int(q[5])]
+	var label := (
+		Loc.t("%s   %d / %d   (+%d coins)")
+		% [Loc.t(String(q[1])), int(it["progress"]), int(q[4]), int(q[5])]
+	)
 	if it["claimed"]:
-		label = "%s   claimed" % q[1]
-	var b := UIKit.btn(label, UIKit.accent() if done and not it["claimed"] else Color(1, 1, 1, 0.4), 90, 28)
+		label = Loc.t("%s   claimed") % Loc.t(String(q[1]))
+	var b := UIKit.btn(
+		label, UIKit.accent() if done and not it["claimed"] else Color(1, 1, 1, 0.4), 90, 28
+	)
 	b.disabled = not done or it["claimed"]
-	b.pressed.connect(func() -> void:
-		if Progression.claim_quest(Save.data, scope, index)["ok"]:
-			Save.save()
-			Sfx.play("coin")
-		main.show_screen("rewards"))
+	b.pressed.connect(
+		func() -> void:
+			if Progression.claim_quest(Save.data, scope, index)["ok"]:
+				Save.save()
+				Sfx.play("coin")
+			main.show_screen("rewards")
+	)
 	return b
 
 
 static func cosmetics(main: Control) -> Control:
 	var p := page(main, "Looks")
-	p[1].add_child(UIKit.lbl("Cosmetics never change rules or score. Coins: %d" % Inventory.coins(Save.data), 30, Color(1, 1, 1, 0.7)))
+	p[1].add_child(
+		UIKit.lbl(
+			Loc.t("Cosmetics never change rules or score. Coins: %d") % Inventory.coins(Save.data),
+			30,
+			Color(1, 1, 1, 0.7)
+		)
+	)
 	for cat in Cosmetics.CATEGORIES:
 		p[1].add_child(UIKit.lbl(Cosmetics.CATEGORY_NAMES[cat], 40, Color.WHITE))
 		for id in Cosmetics.items_in(cat):
@@ -389,33 +571,37 @@ static func _cosmetic_row(main: Control, id: String) -> Control:
 	var it := Cosmetics.item(id)
 	var st := Inventory.status(Save.data, id)
 	var sel: bool = Save.equipped(String(it["cat"])) == id
-	var label := String(it["name"])
+	var label := Loc.t(String(it["name"]))
 	var col: Color = Cosmetics.RARITY_COLORS[it["rarity"]]
 	match st:
 		"owned":
-			label += "  (equipped)" if sel else ""
+			label += Loc.t("  (equipped)") if sel else ""
 		"buyable":
-			label += "  (%d coins)" % int(it["price"])
+			label += Loc.t("  (%d coins)") % int(it["price"])
 		"locked_level":
-			label += "  (level %d)" % int(it["level"])
+			label += Loc.t("  (level %d)") % int(it["level"])
 		_:
-			label += "  (season reward)"
-	var b := UIKit.btn(label, col if st == "owned" or st == "buyable" else Color(1, 1, 1, 0.3), 90, 32)
+			label += Loc.t("  (season reward)")
+	var b := UIKit.btn(
+		label, col if st == "owned" or st == "buyable" else Color(1, 1, 1, 0.3), 90, 32
+	)
 	b.disabled = st == "locked_level" or st == "season"
 	var armed := [false]
-	b.pressed.connect(func() -> void:
-		if st == "owned":
-			Save.equip(id)
-			main.show_screen("cosmetics")
-		elif st == "buyable":
-			if not armed[0]:
-				armed[0] = true
-				b.text = "Tap again to buy for %d coins" % int(it["price"])
-				return
-			var r := Inventory.buy(Save.data, id)
-			if r["ok"]:
+	b.pressed.connect(
+		func() -> void:
+			if st == "owned":
 				Save.equip(id)
-			main.show_screen("cosmetics"))
+				main.show_screen("cosmetics")
+			elif st == "buyable":
+				if not armed[0]:
+					armed[0] = true
+					b.text = Loc.t("Tap again to buy for %d coins") % int(it["price"])
+					return
+				var r := Inventory.buy(Save.data, id)
+				if r["ok"]:
+					Save.equip(id)
+				main.show_screen("cosmetics")
+	)
 	return b
 
 
@@ -438,22 +624,55 @@ static func settings(main: Control) -> Control:
 		v.add_child(s)
 		c.add_child(UIKit.pad(v))
 		p[1].add_child(c)
-	for entry in [["Mute all sound", "mute"], ["Vibration", "vibration"], ["Reduced effects (saves battery)", "low_fx"]]:
+	for entry in [
+		["Mute all sound", "mute"],
+		["Vibration", "vibration"],
+		["Reduced effects (saves battery)", "low_fx"]
+	]:
 		var key: String = entry[1]
 		var b := UIKit.btn("", accent, 110, 34)
-		var refresh := func() -> void: b.text = "%s:  %s" % [entry[0], "ON" if bool(Save.setting(key)) else "OFF"]
+		var refresh := func() -> void:
+			b.text = (
+				"%s:  %s"
+				% [
+					Loc.t(String(entry[0])),
+					Loc.t("ON") if bool(Save.setting(key)) else Loc.t("OFF")
+				]
+			)
 		refresh.call()
-		b.pressed.connect(func() -> void:
-			Save.set_setting(key, not bool(Save.setting(key)))
-			refresh.call())
+		b.pressed.connect(
+			func() -> void:
+				Save.set_setting(key, not bool(Save.setting(key)))
+				refresh.call()
+		)
 		p[1].add_child(b)
-	var reset := UIKit.btn("Reset all progress", Color("ff5252"), 110, 34)
-	reset.pressed.connect(func() -> void:
-		if reset.text.begins_with("Really"):
-			Save.reset_all()
+	var lang := UIKit.btn("", accent, 110, 34)
+	var lang_refresh := func() -> void:
+		lang.text = (
+			"%s:  %s"
+			% [Loc.t("Language"), Loc.t(String(Loc.NAMES[String(Save.setting("language"))]))]
+		)
+	lang_refresh.call()
+	lang.pressed.connect(
+		func() -> void:
+			var i := Loc.LANGUAGES.find(String(Save.setting("language")))
+			var nxt: String = Loc.LANGUAGES[(i + 1) % Loc.LANGUAGES.size()]
+			Save.set_setting("language", nxt)
+			Loc.apply(nxt)
 			main.show_screen("settings")
-		else:
-			reset.text = "Really delete everything? Tap again")
+	)
+	p[1].add_child(lang)
+	var reset := UIKit.btn("Reset all progress", Color("ff5252"), 110, 34)
+	var armed_reset := [false]
+	reset.pressed.connect(
+		func() -> void:
+			if armed_reset[0]:
+				Save.reset_all()
+				main.show_screen("settings")
+			else:
+				armed_reset[0] = true
+				reset.text = Loc.t("Really delete everything? Tap again")
+	)
 	p[1].add_child(reset)
 	var links := UIKit.hbox(14)
 	for entry in [["Privacy", "privacy"], ["Support", "support"], ["About", "about"]]:
@@ -466,5 +685,11 @@ static func settings(main: Control) -> Control:
 
 static func shop(main: Control) -> Control:
 	var p := page(main, "Shop")
-	p[1].add_child(UIKit.lbl("Pulse Pop is free to play. This version contains no purchases and no ads.", 34, Color(1, 1, 1, 0.8)))
+	p[1].add_child(
+		UIKit.lbl(
+			"Pulse Pop is free to play. This version contains no purchases and no ads.",
+			34,
+			Color(1, 1, 1, 0.8)
+		)
+	)
 	return p[0]

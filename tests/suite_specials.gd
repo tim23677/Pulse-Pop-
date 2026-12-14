@@ -51,8 +51,20 @@ func _bolts(t: Object) -> void:
 	g.set_cell(3, 5, 2)
 	g.set_cell(2, 5, 3)
 	g._resolve([])
-	t.check(g.stone_count() == 1, "horizontal bolt cleared the row stone, the other stone survived (echo moved it, %d left)" % g.stone_count())
-	t.check(g.get_cell(3, 5) == 3 or g.get_cell(2, 5) == 3, "the surviving stone is the one outside the row")
+	(
+		t
+		. check(
+			g.stone_count() == 1,
+			(
+				"horizontal bolt cleared the row stone, the other stone survived (echo moved it, %d left)"
+				% g.stone_count()
+			)
+		)
+	)
+	t.check(
+		g.get_cell(3, 5) == 3 or g.get_cell(2, 5) == 3,
+		"the surviving stone is the one outside the row"
+	)
 	t.check(g.score == 40, "horizontal bolt score 30 + 10 (got %d)" % g.score)
 	var v := blank()
 	for r in 3:
@@ -61,7 +73,10 @@ func _bolts(t: Object) -> void:
 	v.set_cell(6, 4, 2)
 	v.set_cell(6, 3, 3)
 	v._resolve([])
-	t.check(v.stone_count() == 1 and (v.get_cell(6, 3) == 3 or v.get_cell(6, 4) == 3), "vertical bolt clears its column only")
+	t.check(
+		v.stone_count() == 1 and (v.get_cell(6, 3) == 3 or v.get_cell(6, 4) == 3),
+		"vertical bolt clears its column only"
+	)
 
 
 func _multiplier(t: Object) -> void:
@@ -81,7 +96,10 @@ func _chameleon(t: Object) -> void:
 	g.set_cell(3, 5, 1)
 	var res := g.apply_pulse(3, 3)
 	t.check(res["valid"], "pulse valid")
-	t.check(g.get_cell(0, 0) == 1 and g.get_special(0, 0) == PulseGame.CHAMELEON, "chameleon steps to the next colour after the pulse")
+	t.check(
+		g.get_cell(0, 0) == 1 and g.get_special(0, 0) == PulseGame.CHAMELEON,
+		"chameleon steps to the next colour after the pulse"
+	)
 	var found := false
 	for e in res["events"]:
 		if e["type"] == "recolor":
@@ -105,8 +123,13 @@ func _magnet(t: Object) -> void:
 	g.set_cell(0, 0, 1)
 	var res := g.apply_pulse(0, 3)
 	t.check(res["valid"], "pulse valid")
-	t.check(g.get_cell(3, 3) == 2 and g.get_special(3, 3) == PulseGame.MAGNET, "magnet did not move")
-	t.check(g.get_cell(3, 4) == 2 and g.get_cell(3, 5) == -1, "magnet pulled the same-colour stone two cells away next to it")
+	t.check(
+		g.get_cell(3, 3) == 2 and g.get_special(3, 3) == PulseGame.MAGNET, "magnet did not move"
+	)
+	t.check(
+		g.get_cell(3, 4) == 2 and g.get_cell(3, 5) == -1,
+		"magnet pulled the same-colour stone two cells away next to it"
+	)
 	var other := blank()
 	other.set_cell(3, 3, 2, PulseGame.MAGNET)
 	other.set_cell(3, 5, 4)
@@ -118,7 +141,9 @@ func _magnet(t: Object) -> void:
 	s.set_cell(3, 3, 2, PulseGame.MAGNET)
 	s.set_cell(3, 6, 0)
 	s.apply_pulse(3, 2)
-	t.check(s.get_cell(3, 4) == 0 or s.get_cell(3, 5) == 0, "magnet blocks sliding stones like a wall")
+	t.check(
+		s.get_cell(3, 4) == 0 or s.get_cell(3, 5) == 0, "magnet blocks sliding stones like a wall"
+	)
 
 
 func _special_chain(t: Object) -> void:
@@ -132,8 +157,14 @@ func _special_chain(t: Object) -> void:
 	g.set_cell(2, 1, 5, PulseGame.BOMB)  # adjacent: removed by blast, fires its own blast
 	g.set_cell(3, 2, 1)
 	g._resolve([])
-	t.check(g.get_cell(3, 1) == -1 and g.get_cell(3, 2) == -1, "second bomb was triggered by the first blast")
-	t.check(g.specials_triggered == 3, "three specials fired exactly once (got %d)" % g.specials_triggered)
+	t.check(
+		g.get_cell(3, 1) == -1 and g.get_cell(3, 2) == -1,
+		"second bomb was triggered by the first blast"
+	)
+	t.check(
+		g.specials_triggered == 3,
+		"three specials fired exactly once (got %d)" % g.specials_triggered
+	)
 	t.check(g.score >= 30, "score counted")
 
 
@@ -180,8 +211,14 @@ func _undo(t: Object) -> void:
 	t.check(g.can_undo(), "undo available after a pulse")
 	t.check(g.undo(), "undo succeeds")
 	var after := g.to_dict()
-	t.check(after["grid"] == before["grid"] and after["special"] == before["special"], "undo restores the board")
-	t.check(after["score"] == before["score"] and after["pulses_left"] == before["pulses_left"], "undo restores score and pulses")
+	t.check(
+		after["grid"] == before["grid"] and after["special"] == before["special"],
+		"undo restores the board"
+	)
+	t.check(
+		after["score"] == before["score"] and after["pulses_left"] == before["pulses_left"],
+		"undo restores score and pulses"
+	)
 	t.check(after["rng"] == before["rng"], "undo restores the random generator (same future)")
 	t.check(g.undo_charges == 0, "undo spends a charge")
 	t.check(not g.undo(), "no undo without charges or history")
@@ -191,7 +228,10 @@ func _undo(t: Object) -> void:
 	var h := PulseGame.new()
 	h.setup(11)
 	h.apply_pulse(m.x, m.y)
-	t.check(h.to_dict()["grid"] == again["grid"], "pulse after undo gives the same result as without undo")
+	t.check(
+		h.to_dict()["grid"] == again["grid"],
+		"pulse after undo gives the same result as without undo"
+	)
 	g.add_undo_charges(2)
 	t.check(g.undo_charges == 2, "bonus undo charges")
 
@@ -207,7 +247,15 @@ func _serialization(t: Object) -> void:
 	var parsed: Variant = JSON.parse_string(text)
 	var b := PulseGame.new()
 	t.check(parsed is Dictionary and b.from_dict(parsed), "state survives a JSON round trip")
-	t.check(a.grid == b.grid and a.special == b.special and a.score == b.score and a.rng.state == b.rng.state, "restored state identical (incl. rng)")
+	t.check(
+		(
+			a.grid == b.grid
+			and a.special == b.special
+			and a.score == b.score
+			and a.rng.state == b.rng.state
+		),
+		"restored state identical (incl. rng)"
+	)
 	for i in 5:
 		var moves := a.valid_pulses()
 		if moves.is_empty():
@@ -276,6 +324,12 @@ func _clone_keeps_log(t: Object) -> void:
 	var c := g.clone()
 	var m2 := c.valid_pulses()[0]
 	c.apply_pulse(m2.x, m2.y)
-	t.check(c.tap_log.size() == 2 and g.tap_log.size() == 1, "clone keeps the tap log and does not share it")
+	t.check(
+		c.tap_log.size() == 2 and g.tap_log.size() == 1,
+		"clone keeps the tap log and does not share it"
+	)
 	var r := PulseGame.replay(5, {}, c.tap_log)
-	t.check(r.score == c.score and r.grid == c.grid, "tap log of a cloned game replays to the same state")
+	t.check(
+		r.score == c.score and r.grid == c.grid,
+		"tap log of a cloned game replays to the same state"
+	)

@@ -64,13 +64,16 @@ static func describe(level: Dictionary) -> String:
 	var pulses: int = level["cfg"]["pulses"]
 	match goal["type"]:
 		"score":
-			return "Reach %d points in %d pulses" % [goal["value"], pulses]
+			return Loc.t("Reach %d points in %d pulses") % [goal["value"], pulses]
 		"chain":
-			return "Trigger a chain of %d within %d pulses" % [goal["value"], pulses]
+			return Loc.t("Trigger a chain of %d within %d pulses") % [goal["value"], pulses]
 		"color":
-			return "Pop %d %s stones within %d pulses" % [goal["value"], COLOR_NAMES[int(goal["color"])], pulses]
+			return (
+				Loc.t("Pop %d %s stones within %d pulses")
+				% [goal["value"], Loc.t(String(COLOR_NAMES[int(goal["color"])])), pulses]
+			)
 		"cleared":
-			return "Pop %d stones within %d pulses" % [goal["value"], pulses]
+			return Loc.t("Pop %d stones within %d pulses") % [goal["value"], pulses]
 	return ""
 
 

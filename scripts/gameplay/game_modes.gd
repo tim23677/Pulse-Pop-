@@ -12,8 +12,14 @@ const RANKED := ["classic", "daily", "time_attack", "endless", "survival"]
 const BOSS_COUNT := 5
 
 const TITLES := {
-	"classic": "Classic", "daily": "Daily Pulse", "time_attack": "Time Attack", "endless": "Endless", "zen": "Zen",
-	"survival": "Survival", "challenge": "Challenge", "boss": "Boss",
+	"classic": "Classic",
+	"daily": "Daily Pulse",
+	"time_attack": "Time Attack",
+	"endless": "Endless",
+	"zen": "Zen",
+	"survival": "Survival",
+	"challenge": "Challenge",
+	"boss": "Boss",
 }
 const INFO := {
 	"classic": "14 pulses. Chains refund pulses.",
@@ -36,10 +42,24 @@ static func config(mode: String, level: int = 0) -> Dictionary:
 		"endless":
 			return {"colors": 4, "ramp": true, "pulses": 12, "special_weights2": new_specials}
 		"zen":
-			return {"pulses": 9999, "bonus": false, "spawn": 2, "colors": 4, "undo": 9, "special_rate": 10,
-				"special_weights2": new_specials}
+			return {
+				"pulses": 9999,
+				"bonus": false,
+				"spawn": 2,
+				"colors": 4,
+				"undo": 9,
+				"special_rate": 10,
+				"special_weights2": new_specials
+			}
 		"survival":
-			return {"colors": 4, "ramp": true, "ramp_speed": 2, "pulses": 8, "undo": 0, "special_weights2": new_specials}
+			return {
+				"colors": 4,
+				"ramp": true,
+				"ramp_speed": 2,
+				"pulses": 8,
+				"undo": 0,
+				"special_weights2": new_specials
+			}
 		"challenge":
 			return Challenges.get_level(level)["cfg"]
 		"boss":

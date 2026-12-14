@@ -18,16 +18,16 @@ const DIRS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 0), 
 # Special stone kinds (stored in `special`, parallel to `grid`).
 const NONE := 0
 const BOMB := 1
-const BOLT_H := 2   # clears its row when popped
-const BOLT_V := 3   # clears its column when popped
-const MULT := 4     # +1 to the multiplier of the popping round
+const BOLT_H := 2  # clears its row when popped
+const BOLT_V := 3  # clears its column when popped
+const MULT := 4  # +1 to the multiplier of the popping round
 const CHAMELEON := 5  # changes colour at the end of every pulse
-const MAGNET := 6   # never slides; pulls same-colour stones two cells away next to it
-const PRISM := 7    # joins the neighbouring colour that gives it the biggest group
-const NOVA := 8     # when popped clears every stone within `nova_radius` (diamond shape)
-const TIME := 9     # when popped refunds one pulse and adds seconds in Time Attack
+const MAGNET := 6  # never slides; pulls same-colour stones two cells away next to it
+const PRISM := 7  # joins the neighbouring colour that gives it the biggest group
+const NOVA := 8  # when popped clears every stone within `nova_radius` (diamond shape)
+const TIME := 9  # when popped refunds one pulse and adds seconds in Time Attack
 const FREEZE := 10  # when popped the next spawn is skipped (the board is never left empty)
-const GRAVITY := 11 # when popped pulls stones within GRAVITY_RANGE cells towards its cell
+const GRAVITY := 11  # when popped pulls stones within GRAVITY_RANGE cells towards its cell
 const MAX_SPECIAL := 11
 const GRAVITY_RANGE := 2
 const TIME_SECONDS := 3.0
@@ -41,6 +41,7 @@ const MAX_SCORE := 1000000000
 
 var grid := PackedInt32Array()
 var special := PackedInt32Array()
+var initial_seed := 0
 var rng: PulseRng
 var cfg: Dictionary = {}
 var score := 0
@@ -69,21 +70,21 @@ var _history: Array[Dictionary] = []
 
 static func default_config() -> Dictionary:
 	return {
-		"range": 4,            # how far a pulse travels along each of the four rays
-		"pulses": 14,          # pulses available at the start
-		"spawn": 3,            # new stones after every pulse
-		"colors": 5,           # number of colours in play (3..6)
-		"fill": 26,            # stones on the starting board
-		"ramp": false,         # Endless: more colours and spawns as the run goes on
-		"bonus": true,         # chains of 2+ refund pulses
-		"undo": 1,             # undo charges at the start
-		"special_rate": 8,     # percent of spawned stones that are special
-		"special_after": 2,    # no specials during the first N pulses
+		"range": 4,  # how far a pulse travels along each of the four rays
+		"pulses": 14,  # pulses available at the start
+		"spawn": 3,  # new stones after every pulse
+		"colors": 5,  # number of colours in play (3..6)
+		"fill": 26,  # stones on the starting board
+		"ramp": false,  # Endless: more colours and spawns as the run goes on
+		"bonus": true,  # chains of 2+ refund pulses
+		"undo": 1,  # undo charges at the start
+		"special_rate": 8,  # percent of spawned stones that are special
+		"special_after": 2,  # no specials during the first N pulses
 		"special_weights": [3, 2, 2, 2, 2],  # bomb, bolt, multiplier, chameleon, magnet
 		"special_weights2": [0, 0, 0, 0, 0],  # prism, nova, time, freeze, gravity (rules version 2)
 		"bomb_radius": 1,
 		"nova_radius": 2,
-		"ramp_speed": 1,       # how fast `ramp` adds colours and spawns (Survival uses 2)
+		"ramp_speed": 1,  # how fast `ramp` adds colours and spawns (Survival uses 2)
 	}
 
 
@@ -93,8 +94,19 @@ static func sanitize_config(src: Variant) -> Dictionary:
 	var out := default_config()
 	if not (src is Dictionary):
 		return out
-	var limits := {"range": [1, 6], "pulses": [1, 9999], "spawn": [0, 8], "colors": [3, 6], "fill": [0, 40], "undo": [0, 20],
-		"special_rate": [0, 100], "special_after": [0, 10000], "bomb_radius": [1, 3], "nova_radius": [1, 4], "ramp_speed": [1, 4]}
+	var limits := {
+		"range": [1, 6],
+		"pulses": [1, 9999],
+		"spawn": [0, 8],
+		"colors": [3, 6],
+		"fill": [0, 40],
+		"undo": [0, 20],
+		"special_rate": [0, 100],
+		"special_after": [0, 10000],
+		"bomb_radius": [1, 3],
+		"nova_radius": [1, 4],
+		"ramp_speed": [1, 4]
+	}
 	for k in limits:
 		if src.has(k) and typeof(src[k]) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(src[k])):
 			out[k] = clampi(int(src[k]), int(limits[k][0]), int(limits[k][1]))
@@ -125,6 +137,7 @@ static func in_bounds(row: int, col: int) -> bool:
 
 
 func setup(seed_value: int, config: Dictionary = {}) -> void:
+	initial_seed = seed_value
 	cfg = sanitize_config(config)
 	rng = PulseRng.new(seed_value)
 	grid.resize(CELLS)
@@ -200,16 +213,34 @@ func clone() -> PulseGame:
 
 # ---- state save / restore / undo ---------------------------------------------------------
 
+
 ## JSON-safe snapshot of the complete game state (the rng state is a string because JSON
 ## numbers lose precision above 2^53).
 func to_dict() -> Dictionary:
 	return {
-		"grid": Array(grid), "special": Array(special), "rng": str(rng.state if rng != null else 1), "cfg": cfg,
-		"score": score, "pulses_left": pulses_left, "pulses_used": pulses_used, "best_chain": best_chain,
-		"total_cleared": total_cleared, "groups_cleared": groups_cleared, "cleared_by_color": cleared_by_color,
-		"specials_triggered": specials_triggered, "perfect_clears": perfect_clears, "undo_charges": undo_charges,
-		"freeze_charges": freeze_charges, "time_earned": time_earned, "best_pulse": best_pulse, "chain_hist": chain_hist,
-		"game_over": game_over, "over_reason": over_reason, "tap_log": tap_log, "rules": RULES_VERSION,
+		"grid": Array(grid),
+		"special": Array(special),
+		"rng": str(rng.state if rng != null else 1),
+		"cfg": cfg,
+		"score": score,
+		"pulses_left": pulses_left,
+		"pulses_used": pulses_used,
+		"best_chain": best_chain,
+		"total_cleared": total_cleared,
+		"groups_cleared": groups_cleared,
+		"cleared_by_color": cleared_by_color,
+		"specials_triggered": specials_triggered,
+		"perfect_clears": perfect_clears,
+		"undo_charges": undo_charges,
+		"freeze_charges": freeze_charges,
+		"time_earned": time_earned,
+		"best_pulse": best_pulse,
+		"chain_hist": chain_hist,
+		"game_over": game_over,
+		"over_reason": over_reason,
+		"tap_log": tap_log,
+		"rules": RULES_VERSION,
+		"seed": initial_seed,
 	}
 
 
@@ -238,7 +269,13 @@ func from_dict(d: Dictionary) -> bool:
 			return false
 		var v := int(gv)
 		var sp := int(sv)
-		if v < EMPTY or v >= MAX_COLORS or sp < NONE or sp > MAX_SPECIAL or (v == EMPTY and sp != NONE):
+		if (
+			v < EMPTY
+			or v >= MAX_COLORS
+			or sp < NONE
+			or sp > MAX_SPECIAL
+			or (v == EMPTY and sp != NONE)
+		):
 			return false
 		g.append(v)
 		s.append(sp)
@@ -283,13 +320,18 @@ func from_dict(d: Dictionary) -> bool:
 	undo_charges = _num(d, "undo_charges", 0, 99)
 	freeze_charges = _num(d, "freeze_charges", 0, MAX_FREEZE_CHARGES)
 	var te: Variant = d.get("time_earned", 0.0)
-	time_earned = clampf(float(te), 0.0, 100000.0) if typeof(te) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(te)) else 0.0
+	time_earned = (
+		clampf(float(te), 0.0, 100000.0)
+		if typeof(te) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(te))
+		else 0.0
+	)
 	best_pulse = _num(d, "best_pulse", 0, MAX_SCORE)
 	chain_hist = new_hist
 	game_over = typeof(d.get("game_over")) == TYPE_BOOL and d["game_over"]
 	var reason: Variant = d.get("over_reason", "")
 	over_reason = reason if reason is String and reason in ["", "out_of_pulses", "stuck"] else ""
 	tap_log = new_log
+	initial_seed = _num(d, "seed", 0, 2147483647)
 	_history = []
 	return true
 
@@ -320,6 +362,7 @@ func add_undo_charges(n: int) -> void:
 
 
 # ---- queries -------------------------------------------------------------------------------------
+
 
 func get_cell(row: int, col: int) -> int:
 	return grid[row * SIZE + col]
@@ -403,6 +446,7 @@ func suggest() -> Vector2i:
 
 # ---- the pulse ---------------------------------------------------------------------------------------
 
+
 ## Fires a pulse. Returns {valid, events, gained, game_over, chain}.
 ## An invalid pulse (nothing would move) costs nothing and changes nothing.
 func apply_pulse(row: int, col: int) -> Dictionary:
@@ -441,14 +485,31 @@ func apply_pulse(row: int, col: int) -> Dictionary:
 		over_reason = "stuck"
 	if game_over:
 		events.append({"type": "game_over", "reason": over_reason})
-	return {"valid": true, "events": events, "gained": score - before, "game_over": game_over, "chain": chain,
-		"summary": summarize(events)}
+	return {
+		"valid": true,
+		"events": events,
+		"gained": score - before,
+		"game_over": game_over,
+		"chain": chain,
+		"summary": summarize(events)
+	}
 
 
 ## Condenses the events of one pulse into numbers for the combo breakdown shown after a pulse.
 static func summarize(events: Array) -> Dictionary:
-	var out := {"groups": 0, "stones": 0, "chain": 0, "best_group": 0, "mult": 1, "specials": 0, "bonus_pulses": 0,
-		"perfect": false, "seconds": 0.0, "points": 0, "frozen": false}
+	var out := {
+		"groups": 0,
+		"stones": 0,
+		"chain": 0,
+		"best_group": 0,
+		"mult": 1,
+		"specials": 0,
+		"bonus_pulses": 0,
+		"perfect": false,
+		"seconds": 0.0,
+		"points": 0,
+		"frozen": false
+	}
 	for e in events:
 		match String(e["type"]):
 			"clear":
@@ -495,14 +556,24 @@ func _slide(row: int, col: int, range_len: int, events: Array, echo: bool = fals
 			if not _movable(from):
 				continue
 			var dest := k
-			while dest > 0 and grid[(row + d.x * (dest - 1)) * SIZE + col + d.y * (dest - 1)] == EMPTY:
+			while (
+				dest > 0 and grid[(row + d.x * (dest - 1)) * SIZE + col + d.y * (dest - 1)] == EMPTY
+			):
 				dest -= 1
 			if dest < k:
 				var tr := row + d.x * dest
 				var tc := col + d.y * dest
 				_move_stone(from, tr * SIZE + tc)
-				events.append({"type": "move", "from": Vector2i(r, c), "to": Vector2i(tr, tc), "color": grid[tr * SIZE + tc],
-					"special": special[tr * SIZE + tc], "echo": echo})
+				events.append(
+					{
+						"type": "move",
+						"from": Vector2i(r, c),
+						"to": Vector2i(tr, tc),
+						"color": grid[tr * SIZE + tc],
+						"special": special[tr * SIZE + tc],
+						"echo": echo
+					}
+				)
 				moved += 1
 	return moved
 
@@ -531,8 +602,17 @@ func _magnet_pull(events: Array) -> void:
 			var far := r2 * SIZE + c2
 			if grid[far] == grid[cell] and special[far] != MAGNET:
 				_move_stone(far, r1 * SIZE + c1)
-				events.append({"type": "move", "from": Vector2i(r2, c2), "to": Vector2i(r1, c1), "color": grid[r1 * SIZE + c1],
-					"special": special[r1 * SIZE + c1], "echo": true, "magnet": Vector2i(r, c)})
+				events.append(
+					{
+						"type": "move",
+						"from": Vector2i(r2, c2),
+						"to": Vector2i(r1, c1),
+						"color": grid[r1 * SIZE + c1],
+						"special": special[r1 * SIZE + c1],
+						"echo": true,
+						"magnet": Vector2i(r, c)
+					}
+				)
 
 
 ## Finds all connected same-colour groups of at least MIN_GROUP stones (row-major scan order).
@@ -677,16 +757,37 @@ func _resolve(events: Array, adopt_prism: bool = true) -> int:
 			for cell in g:
 				cells.append(Vector2i(cell / SIZE, cell % SIZE))
 				if special[cell] != NONE:
-					spec_cells.append({"cell": Vector2i(cell / SIZE, cell % SIZE), "kind": special[cell]})
+					spec_cells.append(
+						{"cell": Vector2i(cell / SIZE, cell % SIZE), "kind": special[cell]}
+					)
 				removed.append(cell)
 			group_cells.append(g)
-			events.append({"type": "clear", "cells": cells, "color": color, "points": points, "chain": chain, "mult": mult,
-				"specials": spec_cells})
+			events.append(
+				{
+					"type": "clear",
+					"cells": cells,
+					"color": color,
+					"points": points,
+					"chain": chain,
+					"mult": mult,
+					"specials": spec_cells
+				}
+			)
 		for b in blasts:
 			if b["kind"] == MULT:
 				var oc: int = b["origin"]
-				events.append({"type": "blast", "kind": MULT, "cell": Vector2i(oc / SIZE, oc % SIZE), "cells": [], "colors": [],
-					"points": 0, "chain": chain, "mult": mult})
+				events.append(
+					{
+						"type": "blast",
+						"kind": MULT,
+						"cell": Vector2i(oc / SIZE, oc % SIZE),
+						"cells": [],
+						"colors": [],
+						"points": 0,
+						"chain": chain,
+						"mult": mult
+					}
+				)
 				continue
 			var cells: Array[Vector2i] = []
 			var colors: Array[int] = []
@@ -700,8 +801,18 @@ func _resolve(events: Array, adopt_prism: bool = true) -> int:
 				removed.append(t)
 			score += pts
 			var oc: int = b["origin"]
-			events.append({"type": "blast", "kind": b["kind"], "cell": Vector2i(oc / SIZE, oc % SIZE), "cells": cells,
-				"colors": colors, "points": pts, "chain": chain, "mult": mult})
+			events.append(
+				{
+					"type": "blast",
+					"kind": b["kind"],
+					"cell": Vector2i(oc / SIZE, oc % SIZE),
+					"cells": cells,
+					"colors": colors,
+					"points": pts,
+					"chain": chain,
+					"mult": mult
+				}
+			)
 		for cell in removed:
 			grid[cell] = EMPTY
 			special[cell] = NONE
@@ -749,7 +860,9 @@ func _prism_adopt(events: Array) -> void:
 				best_color = col
 		grid[cell] = best_color
 		if best_color != own:
-			events.append({"type": "recolor", "cell": Vector2i(r, c), "color": best_color, "prism": true})
+			events.append(
+				{"type": "recolor", "cell": Vector2i(r, c), "color": best_color, "prism": true}
+			)
 
 
 ## Chameleon stones step to the next colour at the end of every pulse (after spawning, so the
@@ -761,7 +874,9 @@ func _cycle_chameleons(events: Array) -> bool:
 		if special[cell] == CHAMELEON and grid[cell] != EMPTY:
 			grid[cell] = (grid[cell] + 1) % n
 			changed = true
-			events.append({"type": "recolor", "cell": Vector2i(cell / SIZE, cell % SIZE), "color": grid[cell]})
+			events.append(
+				{"type": "recolor", "cell": Vector2i(cell / SIZE, cell % SIZE), "color": grid[cell]}
+			)
 	return changed
 
 
@@ -798,7 +913,14 @@ func _spawn(events: Array) -> void:
 			grid[cell] = EMPTY
 			special[cell] = NONE
 			break
-		events.append({"type": "spawn", "cell": Vector2i(cell / SIZE, cell % SIZE), "color": color, "special": kind})
+		events.append(
+			{
+				"type": "spawn",
+				"cell": Vector2i(cell / SIZE, cell % SIZE),
+				"color": color,
+				"special": kind
+			}
+		)
 
 
 ## Draws a special stone kind (or NONE). Consumes random numbers only when specials are possible.

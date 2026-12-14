@@ -39,7 +39,9 @@ func _settings() -> Dictionary:
 func _apply_volumes() -> void:
 	var s := _settings()
 	var mute: bool = s["mute"]
-	_music.volume_db = -80.0 if mute or float(s["music"]) <= 0.001 else linear_to_db(float(s["music"]) * 0.35)
+	_music.volume_db = (
+		-80.0 if mute or float(s["music"]) <= 0.001 else linear_to_db(float(s["music"]) * 0.35)
+	)
 
 
 func play(name: String, pitch: float = 1.0, volume: float = 1.0) -> void:
@@ -70,11 +72,16 @@ func start_music() -> void:
 
 func vibrate(ms: int) -> void:
 	var save := get_tree().root.get_node_or_null("Save")
-	if save != null and bool(save.data["settings"]["vibration"]) and not bool(save.data["settings"]["mute"] and false):
+	if (
+		save != null
+		and bool(save.data["settings"]["vibration"])
+		and not bool(save.data["settings"]["mute"] and false)
+	):
 		Input.vibrate_handheld(ms)
 
 
 # ---- synthesis -----------------------------------------------------------------------
+
 
 func _build_bank() -> void:
 	_bank["click"] = _tone([[900.0, 700.0]], 0.07, 0.5, 30.0)
@@ -163,7 +170,12 @@ func _arp(notes: Array, step: float, vol: float) -> AudioStreamWAV:
 ## 8 second ambient loop at 11 kHz: slow chord pad (Am F C G) with a soft pluck on top.
 func _make_music() -> AudioStreamWAV:
 	var rate := 11025
-	var chords := [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 261.63, 329.63], [196.0, 246.94, 293.66]]
+	var chords := [
+		[220.0, 261.63, 329.63],
+		[174.61, 220.0, 261.63],
+		[196.0, 261.63, 329.63],
+		[196.0, 246.94, 293.66]
+	]
 	var seg := rate * 2
 	var out := PackedFloat32Array()
 	out.resize(seg * 4)

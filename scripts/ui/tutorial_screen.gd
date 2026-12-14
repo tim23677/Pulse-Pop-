@@ -51,8 +51,10 @@ func _ready() -> void:
 
 func _show_step() -> void:
 	var st: Dictionary = steps[index]
-	title_label.text = "%d/%d  %s" % [index + 1, steps.size(), String(st["title"]).to_upper()]
-	text_label.text = st["text"]
+	title_label.text = (
+		"%d/%d  %s" % [index + 1, steps.size(), Loc.t(String(st["title"])).to_upper()]
+	)
+	text_label.text = Loc.t(String(st["text"]))
 	step_done = false
 	if st.has("grid"):
 		game = Tutorial.make_game(st)

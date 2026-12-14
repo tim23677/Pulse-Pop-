@@ -7,7 +7,9 @@ static func accent() -> Color:
 	return Cosmetics.theme(String(Save.equipped("theme")))["accent"]
 
 
-static func style(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 28, border_w: int = 0) -> StyleBoxFlat:
+static func style(
+	bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 28, border_w: int = 0
+) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = border
@@ -20,7 +22,12 @@ static func style(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 28
 	return s
 
 
-static func lbl(text: String, size: int = 36, color: Color = Color.WHITE, align: int = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
+static func lbl(
+	text: String,
+	size: int = 36,
+	color: Color = Color.WHITE,
+	align: int = HORIZONTAL_ALIGNMENT_CENTER
+) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
@@ -31,7 +38,9 @@ static func lbl(text: String, size: int = 36, color: Color = Color.WHITE, align:
 	return l
 
 
-static func btn(text: String, color: Color, height: int = 120, font: int = 44, on_press: Callable = Callable()) -> Button:
+static func btn(
+	text: String, color: Color, height: int = 120, font: int = 44, on_press: Callable = Callable()
+) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, height)
@@ -44,10 +53,14 @@ static func btn(text: String, color: Color, height: int = 120, font: int = 44, o
 	b.add_theme_stylebox_override("normal", style(Color(color, 0.22), Color(color, 0.9), 34, 3))
 	b.add_theme_stylebox_override("hover", style(Color(color, 0.32), color, 34, 3))
 	b.add_theme_stylebox_override("pressed", style(Color(color, 0.55), Color.WHITE, 34, 3))
-	b.add_theme_stylebox_override("disabled", style(Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.2), 34, 2))
-	b.pressed.connect(func() -> void:
-		Sfx.play("click")
-		Sfx.vibrate(15))
+	b.add_theme_stylebox_override(
+		"disabled", style(Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.2), 34, 2)
+	)
+	b.pressed.connect(
+		func() -> void:
+			Sfx.play("click")
+			Sfx.vibrate(15)
+	)
 	if on_press.is_valid():
 		b.pressed.connect(on_press)
 	return b

@@ -9,7 +9,10 @@ func run(t: Object) -> void:
 	for n in range(1, Challenges.COUNT + 1):
 		var level := Challenges.get_level(n)
 		if level["goal"]["type"] == "color":
-			t.check(int(level["goal"]["color"]) < int(level["cfg"]["colors"]), "challenge %d: target colour is in play" % n)
+			t.check(
+				int(level["goal"]["color"]) < int(level["cfg"]["colors"]),
+				"challenge %d: target colour is in play" % n
+			)
 		if not ChallengeSolutions.SOLUTIONS.has(n):
 			t.check(false, "challenge %d has a stored solution" % n)
 			continue
@@ -26,10 +29,18 @@ func run(t: Object) -> void:
 			if Challenges.goal_met(level, g):
 				ok = true
 				break
-		t.check(legal and ok, "challenge %d: stored solution reaches the goal with legal pulses" % n)
+		t.check(
+			legal and ok, "challenge %d: stored solution reaches the goal with legal pulses" % n
+		)
 		if legal and ok:
 			solved += 1
 		# Chains refund pulses, so a solution may use more taps than the starting budget. The real constraint is that
 		# every tap was legal while the game was still running, which the loop above already enforces.
-		t.check(g.pulses_left >= 0 and not log.is_empty(), "challenge %d: solution ends with a valid pulse count" % n)
-	t.check(solved == Challenges.COUNT, "all %d challenges are solvable (%d)" % [Challenges.COUNT, solved])
+		t.check(
+			g.pulses_left >= 0 and not log.is_empty(),
+			"challenge %d: solution ends with a valid pulse count" % n
+		)
+	t.check(
+		solved == Challenges.COUNT,
+		"all %d challenges are solvable (%d)" % [Challenges.COUNT, solved]
+	)

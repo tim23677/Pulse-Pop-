@@ -27,6 +27,8 @@ func _draw() -> void:
 	var acc: Color = th["accent"]
 	for i in 4:
 		var phase := t * 0.15 + i * 1.7
-		var c := Vector2(size.x * (0.5 + 0.4 * sin(phase * 1.3 + i)), size.y * (0.5 + 0.4 * cos(phase + i * 2.0)))
+		var c := Vector2(
+			size.x * (0.5 + 0.4 * sin(phase * 1.3 + i)), size.y * (0.5 + 0.4 * cos(phase + i * 2.0))
+		)
 		draw_circle(c, size.x * 0.35, Color(acc, 0.035))
 		draw_circle(c, size.x * 0.2, Color(acc, 0.04))

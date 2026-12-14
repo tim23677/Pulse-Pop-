@@ -47,7 +47,11 @@ func sign_in_anonymously() -> Dictionary:
 	var r := transport.request("POST", base_url + "/auth/v1/signup", _headers(), {})
 	if int(r["status"]) == 0:
 		return {"ok": false, "reason": "offline"}
-	if int(r["status"]) != 200 or not (r["body"] is Dictionary) or not r["body"].has("access_token"):
+	if (
+		int(r["status"]) != 200
+		or not (r["body"] is Dictionary)
+		or not r["body"].has("access_token")
+	):
 		return {"ok": false, "reason": "rejected"}
 	access_token = String(r["body"]["access_token"])
 	return {"ok": true}
@@ -56,20 +60,26 @@ func sign_in_anonymously() -> Dictionary:
 func download_save() -> Dictionary:
 	if not configured() or access_token == "":
 		return {"ok": false, "reason": "not_signed_in"}
-	var r := transport.request("GET", base_url + "/rest/v1/saves?select=revision,payload", _headers(), null)
+	var r := transport.request(
+		"GET", base_url + "/rest/v1/saves?select=revision,payload", _headers(), null
+	)
 	if int(r["status"]) == 0:
 		return {"ok": false, "reason": "offline"}
 	if int(r["status"]) != 200 or not (r["body"] is Array):
 		return {"ok": false, "reason": "rejected"}
 	if r["body"].is_empty():
 		return {"ok": true, "revision": 0, "payload": {}}
-	return {"ok": true, "revision": int(r["body"][0]["revision"]), "payload": r["body"][0]["payload"]}
+	return {
+		"ok": true, "revision": int(r["body"][0]["revision"]), "payload": r["body"][0]["payload"]
+	}
 
 
 func upload_save(data: Dictionary, expected_revision: int) -> Dictionary:
 	if not configured() or access_token == "":
 		return {"ok": false, "reason": "not_signed_in"}
-	var body := {"expected_revision": expected_revision, "version": int(data["version"]), "data": data}
+	var body := {
+		"expected_revision": expected_revision, "version": int(data["version"]), "data": data
+	}
 	var r := transport.request("POST", base_url + "/rest/v1/rpc/save_cloud", _headers(), body)
 	if int(r["status"]) == 0:
 		return {"ok": false, "reason": "offline"}
@@ -85,10 +95,19 @@ func upload_save(data: Dictionary, expected_revision: int) -> Dictionary:
 func sync(local: Dictionary, known_revision: int) -> Dictionary:
 	var remote := download_save()
 	if not bool(remote["ok"]):
-		return {"ok": false, "reason": remote["reason"], "data": local, "revision": known_revision, "merged": false}
+		return {
+			"ok": false,
+			"reason": remote["reason"],
+			"data": local,
+			"revision": known_revision,
+			"merged": false
+		}
 	var merged := false
 	var data := local
-	if int(remote["revision"]) != known_revision and not (remote["payload"] as Dictionary).is_empty():
+	if (
+		int(remote["revision"]) != known_revision
+		and not (remote["payload"] as Dictionary).is_empty()
+	):
 		var candidate: Dictionary = remote["payload"]
 		var probe := SaveStore.default_data()
 		SaveStore._merge_into(probe, candidate)
@@ -98,15 +117,23 @@ func sync(local: Dictionary, known_revision: int) -> Dictionary:
 		merged = true
 	var up := upload_save(data, int(remote["revision"]))
 	if not bool(up["ok"]):
-		return {"ok": false, "reason": up["reason"], "data": local, "revision": known_revision, "merged": false}
+		return {
+			"ok": false,
+			"reason": up["reason"],
+			"data": local,
+			"revision": known_revision,
+			"merged": false
+		}
 	return {"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged}
 
 
 func fetch_leaderboard(board: String, period_key: String, limit: int = 50) -> Dictionary:
 	if not configured():
 		return {"ok": false, "reason": "not_configured", "rows": []}
-	var url := "%s/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&order=score.desc&limit=%d" % [
-		base_url, board.uri_encode(), period_key.uri_encode(), clampi(limit, 1, 100)]
+	var url := (
+		"%s/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&order=score.desc&limit=%d"
+		% [base_url, board.uri_encode(), period_key.uri_encode(), clampi(limit, 1, 100)]
+	)
 	var r := transport.request("GET", url, _headers(), null)
 	if int(r["status"]) == 0:
 		return {"ok": false, "reason": "offline", "rows": []}

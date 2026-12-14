@@ -50,7 +50,10 @@ func _roundtrip(t: Object) -> void:
 	var s2 := _store()
 	s2.load_data()
 	t.check(s2.last_load_result == "ok", "reload reports ok")
-	t.check(int(s2.data["xp"]) == 1234 and int(s2.data["inventory"]["coins"]) == 77, "values survive roundtrip")
+	t.check(
+		int(s2.data["xp"]) == 1234 and int(s2.data["inventory"]["coins"]) == 77,
+		"values survive roundtrip"
+	)
 	t.check(not FileAccess.file_exists(TMP + ".tmp"), "no temp file left behind")
 	s.free()
 	s2.free()
@@ -107,21 +110,46 @@ func _corruption(t: Object) -> void:
 func _migration(t: Object) -> void:
 	print("[save migration]")
 	_clean()
-	var v1 := {"version": 1, "settings": {"music": 0.3, "sfx": 0.6, "mute": true, "vibration": false, "low_fx": true,
-		"theme": "ocean", "pulse_fx": "classic"}, "stats": {"rounds": 12, "best_score": 4000, "best_chain": 5},
-		"highscores": {"classic": 4000}, "xp": 2500, "achievements": {"first_pop": true}, "challenges": {"1": 3}, "daily_scores": {"20500": 700}}
+	var v1 := {
+		"version": 1,
+		"settings":
+		{
+			"music": 0.3,
+			"sfx": 0.6,
+			"mute": true,
+			"vibration": false,
+			"low_fx": true,
+			"theme": "ocean",
+			"pulse_fx": "classic"
+		},
+		"stats": {"rounds": 12, "best_score": 4000, "best_chain": 5},
+		"highscores": {"classic": 4000},
+		"xp": 2500,
+		"achievements": {"first_pop": true},
+		"challenges": {"1": 3},
+		"daily_scores": {"20500": 700}
+	}
 	_write("user://test_legacy.json", JSON.stringify(v1))
 	var s := _store()
 	s.load_data()
 	t.check(s.last_load_result == "migrated", "v1 file reported as migrated")
 	t.check(int(s.data["xp"]) == 2500 and int(s.data["stats"]["rounds"]) == 12, "v1 progress kept")
-	t.check(int(s.data["highscores"]["classic"]) == 4000 and int(s.data["challenges"]["1"]) == 3, "v1 scores and stars kept")
+	t.check(
+		int(s.data["highscores"]["classic"]) == 4000 and int(s.data["challenges"]["1"]) == 3,
+		"v1 scores and stars kept"
+	)
 	t.check(s.data["inventory"]["equipped"]["theme"] == "ocean", "v1 theme moved to inventory")
 	t.check(s.data["inventory"]["equipped"]["pulse_fx"] == "classic_fx", "v1 pulse_fx id renamed")
 	t.check(not s.data["settings"].has("theme"), "legacy theme key removed")
-	t.check(float(s.data["settings"]["music"]) == 0.3 and bool(s.data["settings"]["mute"]), "v1 settings kept")
+	t.check(
+		float(s.data["settings"]["music"]) == 0.3 and bool(s.data["settings"]["mute"]),
+		"v1 settings kept"
+	)
 	t.check(int(s.data["version"]) == SaveStore.FORMAT_VERSION, "version bumped")
-	t.check(FileAccess.file_exists("user://test_legacy.json.v1.bak"), "v1 file backed up before migration")
+	t.check(
+		FileAccess.file_exists("user://test_legacy.json.v1.bak"),
+		"v1 file backed up before migration"
+	)
 	t.check(s.save(), "migrated data can be saved")
 	var s2 := _store()
 	s2.load_data()
@@ -142,10 +170,17 @@ func _sanitize(t: Object) -> void:
 	d["challenges"]["3"] = 99
 	d["rewards"]["freezes"] = 50
 	SaveStore._sanitize(d)
-	t.check(int(d["xp"]) == 0 and int(d["inventory"]["coins"]) == 0, "negative xp and coins clamped")
-	t.check(float(d["settings"]["music"]) == 1.0 and d["settings"]["perf"] == "auto", "settings clamped")
+	t.check(
+		int(d["xp"]) == 0 and int(d["inventory"]["coins"]) == 0, "negative xp and coins clamped"
+	)
+	t.check(
+		float(d["settings"]["music"]) == 1.0 and d["settings"]["perf"] == "auto", "settings clamped"
+	)
 	t.check(not d["inventory"]["owned"].has("not_an_item"), "unknown owned item dropped")
-	t.check(d["inventory"]["equipped"]["theme"] == Cosmetics.DEFAULTS["theme"], "invalid equipped item reset")
+	t.check(
+		d["inventory"]["equipped"]["theme"] == Cosmetics.DEFAULTS["theme"],
+		"invalid equipped item reset"
+	)
 	t.check(int(d["challenges"]["3"]) == 3, "star count clamped")
 	t.check(int(d["rewards"]["freezes"]) == Progression.MAX_FREEZES, "freeze count clamped")
 
@@ -156,24 +191,125 @@ func _run_recording(t: Object) -> void:
 	var s := _store()
 	s.load_data()
 	var today := 20600
-	var r := s.record_run({"mode": "classic", "score": 1200, "pulses": 14, "cleared": 60, "chain": 4, "duration": 80.0, "today": today})
-	t.check(bool(r["new_best"]) and int(s.data["highscores"]["classic"]) == 1200, "classic highscore stored")
+	var r := s.record_run(
+		{
+			"mode": "classic",
+			"score": 1200,
+			"pulses": 14,
+			"cleared": 60,
+			"chain": 4,
+			"duration": 80.0,
+			"today": today
+		}
+	)
+	t.check(
+		bool(r["new_best"]) and int(s.data["highscores"]["classic"]) == 1200,
+		"classic highscore stored"
+	)
 	t.check(int(s.data["stats"]["rounds"]) == 1, "rounds counted")
 	t.check(int(s.data["inventory"]["coins"]) > 0, "coins earned")
 	t.check(int(s.data["season"]["xp"]) > 0, "season xp earned")
-	var r2 := s.record_run({"mode": "classic", "score": 100, "pulses": 5, "cleared": 5, "chain": 1, "duration": 20.0, "today": today})
-	t.check(not bool(r2["new_best"]) and int(s.data["highscores"]["classic"]) == 1200, "lower score keeps highscore")
-	s.record_run({"mode": "daily", "day": today, "score": 300, "pulses": 5, "cleared": 5, "chain": 1, "duration": 20.0, "today": today})
-	s.record_run({"mode": "daily", "day": today + 1, "score": 300, "pulses": 5, "cleared": 5, "chain": 1, "duration": 20.0, "today": today + 1})
+	var r2 := s.record_run(
+		{
+			"mode": "classic",
+			"score": 100,
+			"pulses": 5,
+			"cleared": 5,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today
+		}
+	)
+	t.check(
+		not bool(r2["new_best"]) and int(s.data["highscores"]["classic"]) == 1200,
+		"lower score keeps highscore"
+	)
+	s.record_run(
+		{
+			"mode": "daily",
+			"day": today,
+			"score": 300,
+			"pulses": 5,
+			"cleared": 5,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today
+		}
+	)
+	s.record_run(
+		{
+			"mode": "daily",
+			"day": today + 1,
+			"score": 300,
+			"pulses": 5,
+			"cleared": 5,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today + 1
+		}
+	)
 	t.check(int(s.data["stats"]["daily_streak"]) == 2, "daily streak counts consecutive days")
-	s.record_run({"mode": "daily", "day": today + 5, "score": 300, "pulses": 5, "cleared": 5, "chain": 1, "duration": 20.0, "today": today + 5})
-	t.check(int(s.data["stats"]["daily_streak"]) == 1 and int(s.data["stats"]["best_streak"]) == 2, "gap resets streak, best kept")
-	s.record_run({"mode": "challenge", "challenge": 4, "won": true, "stars": 2, "score": 500, "pulses": 5, "cleared": 10, "chain": 1, "duration": 20.0, "today": today + 5})
-	s.record_run({"mode": "challenge", "challenge": 4, "won": true, "stars": 1, "score": 500, "pulses": 5, "cleared": 10, "chain": 1, "duration": 20.0, "today": today + 5})
-	t.check(int(s.data["challenges"]["4"]) == 2 and int(s.data["stats"]["challenges_won"]) == 1, "challenge keeps best stars, counted once")
+	s.record_run(
+		{
+			"mode": "daily",
+			"day": today + 5,
+			"score": 300,
+			"pulses": 5,
+			"cleared": 5,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today + 5
+		}
+	)
+	t.check(
+		int(s.data["stats"]["daily_streak"]) == 1 and int(s.data["stats"]["best_streak"]) == 2,
+		"gap resets streak, best kept"
+	)
+	s.record_run(
+		{
+			"mode": "challenge",
+			"challenge": 4,
+			"won": true,
+			"stars": 2,
+			"score": 500,
+			"pulses": 5,
+			"cleared": 10,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today + 5
+		}
+	)
+	s.record_run(
+		{
+			"mode": "challenge",
+			"challenge": 4,
+			"won": true,
+			"stars": 1,
+			"score": 500,
+			"pulses": 5,
+			"cleared": 10,
+			"chain": 1,
+			"duration": 20.0,
+			"today": today + 5
+		}
+	)
+	t.check(
+		int(s.data["challenges"]["4"]) == 2 and int(s.data["stats"]["challenges_won"]) == 1,
+		"challenge keeps best stars, counted once"
+	)
 	s.store_resume("classic", {"seed": 5}, {"x": 1}, 3.0, 0.0)
 	t.check(s.has_resume(), "resume stored")
-	s.record_run({"mode": "classic", "score": 10, "pulses": 1, "cleared": 0, "chain": 0, "duration": 1.0, "today": today + 5})
+	s.record_run(
+		{
+			"mode": "classic",
+			"score": 10,
+			"pulses": 1,
+			"cleared": 0,
+			"chain": 0,
+			"duration": 1.0,
+			"today": today + 5
+		}
+	)
 	t.check(not s.has_resume(), "resume cleared when a run is recorded")
 	s.free()
 
@@ -193,10 +329,21 @@ func _inventory(t: Object) -> void:
 	var before := Inventory.coins(d)
 	var r := Inventory.buy(d, buyable)
 	t.check(bool(r["ok"]) and Inventory.owns(d, buyable), "purchase with enough coins works")
-	t.check(Inventory.coins(d) == before - int(Cosmetics.item(buyable)["price"]), "price deducted exactly once")
-	t.check(not Inventory.buy(d, buyable)["ok"] and Inventory.coins(d) == before - int(Cosmetics.item(buyable)["price"]), "second purchase refused, no charge")
+	t.check(
+		Inventory.coins(d) == before - int(Cosmetics.item(buyable)["price"]),
+		"price deducted exactly once"
+	)
+	t.check(
+		(
+			not Inventory.buy(d, buyable)["ok"]
+			and Inventory.coins(d) == before - int(Cosmetics.item(buyable)["price"])
+		),
+		"second purchase refused, no charge"
+	)
 	t.check(Inventory.equip(d, buyable), "owned item can be equipped")
-	t.check(not Inventory.equip(d, "season_a3"), "season item cannot be equipped before it is earned")
+	t.check(
+		not Inventory.equip(d, "season_a3"), "season item cannot be equipped before it is earned"
+	)
 	t.check(not Inventory.buy(d, "season_a3")["ok"], "season item cannot be bought")
 	t.check(not Inventory.equip(d, "nonsense"), "unknown id refused")
 	Inventory.add_coins(d, -999999)
@@ -208,11 +355,22 @@ func _progression(t: Object) -> void:
 	var d := SaveStore.default_data()
 	var day := 20600
 	Progression.refresh_quests(d, day)
-	t.check(d["quests"]["daily"]["items"].size() == 3 and d["quests"]["weekly"]["items"].size() == 3, "3 daily and 3 weekly quests")
-	var ids1 := str(d["quests"]["daily"]["items"].map(func(i: Dictionary) -> String: return i["id"]))
+	t.check(
+		d["quests"]["daily"]["items"].size() == 3 and d["quests"]["weekly"]["items"].size() == 3,
+		"3 daily and 3 weekly quests"
+	)
+	var ids1 := str(
+		d["quests"]["daily"]["items"].map(func(i: Dictionary) -> String: return i["id"])
+	)
 	var d2 := SaveStore.default_data()
 	Progression.refresh_quests(d2, day)
-	t.check(str(d2["quests"]["daily"]["items"].map(func(i: Dictionary) -> String: return i["id"])) == ids1, "quests are the same for the same day")
+	t.check(
+		(
+			str(d2["quests"]["daily"]["items"].map(func(i: Dictionary) -> String: return i["id"]))
+			== ids1
+		),
+		"quests are the same for the same day"
+	)
 	t.check(not Progression.claim_quest(d, "daily", 0)["ok"], "incomplete quest cannot be claimed")
 	var it: Dictionary = d["quests"]["daily"]["items"][0]
 	it["progress"] = 9999
@@ -228,7 +386,9 @@ func _progression(t: Object) -> void:
 	var a := Progression.claim_daily(e, day)
 	t.check(bool(a["ok"]) and int(a["streak"]) == 1, "first claim starts streak")
 	t.check(not Progression.claim_daily(e, day)["ok"], "no double claim on one day")
-	t.check(int(Progression.claim_daily(e, day + 1)["streak"]) == 2, "consecutive day extends streak")
+	t.check(
+		int(Progression.claim_daily(e, day + 1)["streak"]) == 2, "consecutive day extends streak"
+	)
 	t.check(int(Progression.claim_daily(e, day + 5)["streak"]) == 1, "gap resets streak")
 	# clock rollback
 	var coins_before := Inventory.coins(e)
@@ -240,7 +400,9 @@ func _progression(t: Object) -> void:
 		Progression.claim_daily(f, day + i)
 	t.check(int(f["rewards"]["freezes"]) == 1, "freeze earned at 7-day streak")
 	var fr := Progression.claim_daily(f, day + 8)
-	t.check(bool(fr["used_freeze"]) and int(fr["streak"]) == 8, "one missed day forgiven with freeze")
+	t.check(
+		bool(fr["used_freeze"]) and int(fr["streak"]) == 8, "one missed day forgiven with freeze"
+	)
 	# seasons
 	var g := SaveStore.default_data()
 	Progression.add_season_xp(g, day, Progression.SEASON_XP_PER_TIER * 3)
@@ -253,7 +415,15 @@ func _progression(t: Object) -> void:
 	var h := SaveStore.default_data()
 	Progression.add_season_xp(h, day, Progression.SEASON_XP_PER_TIER * 30)
 	var claimed := Progression.claim_season_tier(h, day, 10)
-	t.check(bool(claimed["ok"]) and Inventory.owns(h, Progression.season_reward(Progression.season_index(day), 10)["item"]), "tier 10 grants exclusive item")
+	t.check(
+		(
+			bool(claimed["ok"])
+			and Inventory.owns(
+				h, Progression.season_reward(Progression.season_index(day), 10)["item"]
+			)
+		),
+		"tier 10 grants exclusive item"
+	)
 
 
 func _resume(t: Object) -> void:
@@ -271,21 +441,40 @@ func _resume(t: Object) -> void:
 	t.check(s2.has_resume(), "resume survives save and load")
 	var g2 := PulseGame.new()
 	t.check(g2.from_dict(s2.data["resume"]["game"]), "resumed game state is accepted")
-	t.check(g2.score == g.score and g2.pulses_left == g.pulses_left and g2.grid == g.grid and g2.special == g.special,
-		"resumed state equals the saved one")
+	t.check(
+		(
+			g2.score == g.score
+			and g2.pulses_left == g.pulses_left
+			and g2.grid == g.grid
+			and g2.special == g.special
+		),
+		"resumed state equals the saved one"
+	)
 	var next := g.valid_pulses()[0]
 	var a := g.apply_pulse(next.x, next.y)
 	var b := g2.apply_pulse(next.x, next.y)
-	t.check(g.score == g2.score and g.grid == g2.grid and a["events"].size() == b["events"].size(), "resumed game continues identically")
+	t.check(
+		g.score == g2.score and g.grid == g2.grid and a["events"].size() == b["events"].size(),
+		"resumed game continues identically"
+	)
 	s.free()
 	s2.free()
 
 
 func _time_bonus(t: Object) -> void:
 	print("[time bonus]")
-	t.check(TimeBonus.seconds_for(0, false) == 0.0 and TimeBonus.seconds_for(1, false) == 0.0, "no bonus without a chain")
-	t.check(TimeBonus.seconds_for(2, false) == 1.0 and TimeBonus.seconds_for(3, false) == 2.0, "chain 2 and 3 bonus")
-	t.check(TimeBonus.seconds_for(4, false) == 3.0 and TimeBonus.seconds_for(9, false) == 5.0, "chain 4 and 5+ bonus")
+	t.check(
+		TimeBonus.seconds_for(0, false) == 0.0 and TimeBonus.seconds_for(1, false) == 0.0,
+		"no bonus without a chain"
+	)
+	t.check(
+		TimeBonus.seconds_for(2, false) == 1.0 and TimeBonus.seconds_for(3, false) == 2.0,
+		"chain 2 and 3 bonus"
+	)
+	t.check(
+		TimeBonus.seconds_for(4, false) == 3.0 and TimeBonus.seconds_for(9, false) == 5.0,
+		"chain 4 and 5+ bonus"
+	)
 	t.check(TimeBonus.seconds_for(1, true) == 5.0, "perfect clear bonus")
 	t.check(TimeBonus.add(88.0, 9, true) == TimeBonus.MAX_CLOCK, "clock is capped")
 	var ev := [{"type": "clear", "chain": 1}, {"type": "clear", "chain": 3}, {"type": "perfect"}]

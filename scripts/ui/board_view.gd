@@ -41,7 +41,9 @@ func _relayout() -> void:
 		for cell in stones:
 			stones[cell].position = _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
 			stones[cell].scale = Vector2.ONE
-			stones[cell].setup(stones[cell].color_index, stones[cell].color, cs * 0.34, low_fx, stones[cell].kind)
+			stones[cell].setup(
+				stones[cell].color_index, stones[cell].color, cs * 0.34, low_fx, stones[cell].kind
+			)
 	queue_redraw()
 
 
@@ -76,13 +78,24 @@ func sync_all() -> void:
 
 func _draw() -> void:
 	var accent: Color = Cosmetics.theme(theme_id)["accent"]
-	var board_rect := Rect2(origin - Vector2(cs, cs) * 0.12, Vector2(cs, cs) * PulseGame.SIZE + Vector2(cs, cs) * 0.24)
+	var board_rect := Rect2(
+		origin - Vector2(cs, cs) * 0.12, Vector2(cs, cs) * PulseGame.SIZE + Vector2(cs, cs) * 0.24
+	)
 	draw_style_box(UIKit.style(Color(0, 0, 0, 0.35), Color(accent, 0.35), 36, 3), board_rect)
 	for r in PulseGame.SIZE:
 		for c in PulseGame.SIZE:
 			draw_circle(origin + _center(r, c), cs * 0.40, Color(1, 1, 1, 0.045))
 	if hint_cell.x >= 0:
-		draw_arc(origin + _center(hint_cell.x, hint_cell.y), cs * 0.46, 0.0, TAU, 40, Color(1, 0.9, 0.3, 0.9), 6.0, true)
+		draw_arc(
+			origin + _center(hint_cell.x, hint_cell.y),
+			cs * 0.46,
+			0.0,
+			TAU,
+			40,
+			Color(1, 0.9, 0.3, 0.9),
+			6.0,
+			true
+		)
 	if preview.x >= 0 and game != null and game.would_move(preview.x, preview.y):
 		var rng: int = game.cfg["range"]
 		for d in PulseGame.DIRS:
@@ -94,7 +107,16 @@ func _draw() -> void:
 				draw_circle(origin + _center(r, c), cs * 0.40, Color(accent, 0.13))
 		draw_arc(origin + _center(preview.x, preview.y), cs * 0.44, 0.0, TAU, 40, accent, 5.0, true)
 	elif preview.x >= 0:
-		draw_arc(origin + _center(preview.x, preview.y), cs * 0.44, 0.0, TAU, 40, Color(1, 1, 1, 0.25), 3.0, true)
+		draw_arc(
+			origin + _center(preview.x, preview.y),
+			cs * 0.44,
+			0.0,
+			TAU,
+			40,
+			Color(1, 1, 1, 0.25),
+			3.0,
+			true
+		)
 
 
 func show_hint(cell: Vector2i) -> void:
@@ -142,6 +164,7 @@ func _gui_input(event: InputEvent) -> void:
 
 # ---- playback --------------------------------------------------------------------------
 
+
 func play(events: Array) -> void:
 	busy = true
 	var i := 0
@@ -169,9 +192,17 @@ func play(events: Array) -> void:
 			"recolor":
 				_recolors(run)
 			"bonus":
-				_float_text("+%d PULSE" % run[0]["pulses"], size / 2.0, Color.WHITE, 1.0)
+				_float_text(Loc.t("+%d PULSE") % run[0]["pulses"], size / 2.0, Color.WHITE, 1.0)
+			"time":
+				_float_text(Loc.t("TIME STONE"), size / 2.0, Color(0.5, 1, 0.8), 1.1)
+				Sfx.play("charge")
+			"freeze":
+				_float_text(Loc.t("FREEZE"), size / 2.0, Color(0.6, 0.9, 1), 1.1)
+				Sfx.play("recolor", 0.8, 0.5)
 			"perfect":
-				_float_text("PERFECT CLEAR!", size / 2.0 - Vector2(0, cs), Color(1, 0.9, 0.3), 1.4)
+				_float_text(
+					Loc.t("PERFECT CLEAR!"), size / 2.0 - Vector2(0, cs), Color(1, 0.9, 0.3), 1.4
+				)
 				_shake(14.0)
 				Sfx.play("highscore")
 	busy = false
@@ -192,7 +223,13 @@ func _wave(ev: Dictionary) -> void:
 		add_child(ring)
 		var reach := cs * (int(ev["range"]) + 0.6) * (1.0 - 0.18 * n)
 		var tw := create_tween().set_parallel(true)
-		tw.tween_property(ring, "radius", reach, STEP * 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(0.05 * n)
+		(
+			tw
+			. tween_property(ring, "radius", reach, STEP * 2.2)
+			. set_trans(Tween.TRANS_QUAD)
+			. set_ease(Tween.EASE_OUT)
+			. set_delay(0.05 * n)
+		)
 		tw.tween_property(ring, "modulate:a", 0.0, STEP * 2.2).set_delay(0.05 * n)
 		tw.chain().tween_callback(ring.queue_free)
 	Sfx.play("pulse")
@@ -217,7 +254,12 @@ func _moves(run: Array) -> void:
 		batch[node] = true
 		any = true
 		var tw := create_tween()
-		tw.tween_property(node, "position", _center(to.x, to.y), STEP).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		(
+			tw
+			. tween_property(node, "position", _center(to.x, to.y), STEP)
+			. set_trans(Tween.TRANS_CUBIC)
+			. set_ease(Tween.EASE_OUT)
+		)
 	if any:
 		var pulled := false
 		for ev in run:
@@ -243,7 +285,12 @@ func _clears(run: Array) -> void:
 			if node != null:
 				stones.erase(ci)
 				var tw := create_tween().set_parallel(true)
-				tw.tween_property(node, "scale", Vector2(1.5, 1.5), STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				(
+					tw
+					. tween_property(node, "scale", Vector2(1.5, 1.5), STEP * 1.2)
+					. set_trans(Tween.TRANS_BACK)
+					. set_ease(Tween.EASE_OUT)
+				)
 				tw.tween_property(node, "modulate:a", 0.0, STEP * 1.2)
 				tw.chain().tween_callback(node.queue_free)
 			if not low_fx:
@@ -251,7 +298,12 @@ func _clears(run: Array) -> void:
 		var mid := origin + sum / cells.size()
 		_float_text("+%d" % ev["points"], mid, tint.lightened(0.4), 1.0 + 0.1 * minf(chain, 6))
 		if chain >= 2:
-			_float_text("CHAIN x%d" % chain, mid + Vector2(0, -cs * 0.6), Color.WHITE, 1.1 + 0.1 * minf(chain, 6))
+			_float_text(
+				"CHAIN x%d" % chain,
+				mid + Vector2(0, -cs * 0.6),
+				Color.WHITE,
+				1.1 + 0.1 * minf(chain, 6)
+			)
 	pitch = 1.0 + 0.09 * (chain - 1)
 	Sfx.play("pop", pitch)
 	if chain >= 2:
@@ -269,10 +321,15 @@ func _blasts(run: Array) -> void:
 		var accent: Color = Cosmetics.theme(theme_id)["accent"]
 		match kind:
 			PulseGame.MULT:
-				_float_text("MULTIPLIER +1", origin + _center(center.x, center.y), Color(1, 0.9, 0.3), 1.1)
+				_float_text(
+					Loc.t("MULTIPLIER +1"),
+					origin + _center(center.x, center.y),
+					Color(1, 0.9, 0.3),
+					1.1
+				)
 				Sfx.play("mult")
 				continue
-			PulseGame.BOMB:
+			PulseGame.BOMB, PulseGame.NOVA:
 				Sfx.play("bomb")
 				Sfx.vibrate(60)
 				_shake(10.0)
@@ -290,13 +347,20 @@ func _blasts(run: Array) -> void:
 			if node != null:
 				stones.erase(ci)
 				var tw := create_tween().set_parallel(true)
-				tw.tween_property(node, "scale", Vector2(1.6, 1.6), STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				(
+					tw
+					. tween_property(node, "scale", Vector2(1.6, 1.6), STEP * 1.2)
+					. set_trans(Tween.TRANS_BACK)
+					. set_ease(Tween.EASE_OUT)
+				)
 				tw.tween_property(node, "modulate:a", 0.0, STEP * 1.2)
 				tw.chain().tween_callback(node.queue_free)
 			if not low_fx and k < ev["colors"].size():
 				_burst(origin + _center(cell.x, cell.y), _tint(int(ev["colors"][k])), 8)
 		if int(ev["points"]) > 0:
-			_float_text("+%d" % int(ev["points"]), origin + _center(center.x, center.y), Color.WHITE, 1.2)
+			_float_text(
+				"+%d" % int(ev["points"]), origin + _center(center.x, center.y), Color.WHITE, 1.2
+			)
 	await get_tree().create_timer(STEP * 1.6).timeout
 
 
@@ -323,7 +387,9 @@ func _flash(pos: Vector2, tint: Color) -> void:
 	ring.width = 10.0
 	add_child(ring)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(ring, "radius", cs * 1.8, STEP * 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "radius", cs * 1.8, STEP * 2.0).set_trans(Tween.TRANS_QUAD).set_ease(
+		Tween.EASE_OUT
+	)
 	tw.tween_property(ring, "modulate:a", 0.0, STEP * 2.0)
 	tw.chain().tween_callback(ring.queue_free)
 
@@ -346,7 +412,12 @@ func _spawns(run: Array) -> void:
 		var node := _make_stone(cell.x, cell.y, int(ev["color"]), int(ev.get("special", 0)))
 		node.scale = Vector2.ZERO
 		var tw := create_tween()
-		tw.tween_property(node, "scale", Vector2.ONE, STEP * 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		(
+			tw
+			. tween_property(node, "scale", Vector2.ONE, STEP * 1.2)
+			. set_trans(Tween.TRANS_BACK)
+			. set_ease(Tween.EASE_OUT)
+		)
 	await get_tree().create_timer(STEP).timeout
 
 
@@ -384,7 +455,9 @@ func _float_text(text: String, pos: Vector2, tint: Color, scale_f: float) -> voi
 	add_child(l)
 	l.scale = Vector2(0.4, 0.4)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(
+		Tween.EASE_OUT
+	)
 	tw.tween_property(l, "position:y", l.position.y - cs * 0.8, 0.9).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.55)
 	tw.chain().tween_callback(l.queue_free)
@@ -395,5 +468,10 @@ func _shake(strength: float) -> void:
 		return
 	var tw := create_tween()
 	for n in 5:
-		tw.tween_property(layer, "position", origin + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * (1.0 - n / 5.0), 0.035)
+		tw.tween_property(
+			layer,
+			"position",
+			origin + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * (1.0 - n / 5.0),
+			0.035
+		)
 	tw.tween_property(layer, "position", origin, 0.04)

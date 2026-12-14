@@ -12,14 +12,25 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 	for m in out["highscores"]:
 		out["highscores"][m] = maxi(int(out["highscores"][m]), int(other["highscores"].get(m, 0)))
 	for day in other["daily_scores"]:
-		out["daily_scores"][day] = maxi(int(out["daily_scores"].get(day, 0)), int(other["daily_scores"][day]))
+		out["daily_scores"][day] = maxi(
+			int(out["daily_scores"].get(day, 0)), int(other["daily_scores"][day])
+		)
 	for id in other["achievements"]:
 		out["achievements"][id] = true
 	for id in other["challenges"]:
-		out["challenges"][id] = maxi(int(out["challenges"].get(id, 0)), int(other["challenges"][id]))
+		out["challenges"][id] = maxi(
+			int(out["challenges"].get(id, 0)), int(other["challenges"][id])
+		)
 	for id in other["inventory"]["owned"]:
 		out["inventory"]["owned"][id] = true
-	for key in ["best_score", "best_chain", "best_streak", "endless_best_pulses", "time_best", "challenges_won"]:
+	for key in [
+		"best_score",
+		"best_chain",
+		"best_streak",
+		"endless_best_pulses",
+		"time_best",
+		"challenges_won"
+	]:
 		out["stats"][key] = maxi(int(out["stats"][key]), int(other["stats"][key]))
 	for id in other["entitlements"]["products"]:
 		out["entitlements"]["products"][id] = true
