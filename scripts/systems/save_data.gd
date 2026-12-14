@@ -24,6 +24,10 @@ const MODES := [
 ]
 ## Same limit as the leaderboard, so that every round that can be submitted can also be watched again.
 const MAX_REPLAY_TAPS := OnlineService.MAX_LOG_ENTRIES
+## Only today's entry matters to the rules; the rest is history, kept for a good year.
+const MAX_DAILY_SCORES := 400
+## Owned products are stored separately; transaction ids only guard against applying one twice.
+const MAX_TRANSACTIONS := 100
 
 var path := "user://pulse_pop_save.dat"
 var legacy_path := "user://pulse_pop_save.json"
@@ -392,6 +396,7 @@ static func _sanitize_collections(d: Dictionary) -> void:
 			if String(day).is_valid_int():
 				daily[String(day)] = _int_of(d["daily_scores"][day], 0, 0, PulseGame.MAX_SCORE)
 	d["daily_scores"] = daily
+	_trim(d)
 	var chains: Dictionary = {}
 	if d.get("chain_counts") is Dictionary:
 		for length in range(2, 7):
@@ -399,6 +404,17 @@ static func _sanitize_collections(d: Dictionary) -> void:
 				chains[str(length)] = _int_of(d["chain_counts"][str(length)], 0, 0, 2000000000)
 	d["chain_counts"] = chains
 	d["mastery_paid"] = _int_of(d.get("mastery_paid"), 0, 0, Mastery.RANKS.size())
+
+
+static func _trim(d: Dictionary) -> void:
+	var days: Array = d["daily_scores"].keys()
+	if days.size() > MAX_DAILY_SCORES:
+		days.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
+		for day in days.slice(0, days.size() - MAX_DAILY_SCORES):
+			d["daily_scores"].erase(day)
+	var seen: Dictionary = d["entitlements"]["transactions"]
+	for tx in seen.keys().slice(0, maxi(0, seen.size() - MAX_TRANSACTIONS)):
+		seen.erase(tx)
 
 
 static func _sanitize_quests(d: Dictionary) -> void:
@@ -658,6 +674,7 @@ func record_run(run: Dictionary) -> Dictionary:
 			if not practice:
 				var day: int = int(run["day"])
 				data["daily_scores"][str(day)] = score
+				_trim(data)
 				new_best = score > 0
 				stats["daily_played"] += 1
 				gained_xp += 50

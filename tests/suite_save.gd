@@ -26,6 +26,7 @@ func _write(p: String, text: String) -> void:
 
 
 func run(t: Object) -> void:
+	_growth(t)
 	_roundtrip(t)
 	_corruption(t)
 	_migration(t)
@@ -616,4 +617,37 @@ func _review_findings(t: Object) -> void:
 	t.check(
 		shown == int(Progression.claim_daily(rw, 20602)["coins"]), "offered reward is the paid one"
 	)
+	s.free()
+
+
+## Lists that grow with every day or purchase are capped, so the cloud save stays under its 200000 bytes.
+func _growth(t: Object) -> void:
+	print("[save growth]")
+	var d := SaveStore.default_data()
+	for day in 3000:
+		d["daily_scores"][str(20000 + day)] = 100000
+	for i in 500:
+		d["entitlements"]["transactions"]["GPA.0000-0000-0000-%05d" % i] = "remove_ads"
+	SaveStore._sanitize(d)
+	t.check(d["daily_scores"].size() == SaveStore.MAX_DAILY_SCORES, "daily scores are capped")
+	t.check(
+		d["daily_scores"].has("22999") and not d["daily_scores"].has("20000"), "the newest days are kept"
+	)
+	t.check(d["entitlements"]["transactions"].size() == SaveStore.MAX_TRANSACTIONS, "transactions are capped")
+	var bytes := JSON.stringify(OnlineService.cloud_payload(d)).to_utf8_buffer().size()
+	t.check(bytes < 100000, "cloud payload of a long-time player stays small (%d bytes)" % bytes)
+
+	var s := _store()
+	_clean()
+	s.load_data()
+	for day in SaveStore.MAX_DAILY_SCORES:
+		s.data["daily_scores"][str(20000 + day)] = 1
+	s.record_run(
+		{"mode": "daily", "score": 5, "pulses": 1, "cleared": 0, "chain": 0, "duration": 1.0, "day": 30000}
+	)
+	t.check(
+		s.data["daily_scores"].size() == SaveStore.MAX_DAILY_SCORES and s.data["daily_scores"].has("30000"),
+		"a new day pushes out the oldest"
+	)
+	_clean()
 	s.free()
