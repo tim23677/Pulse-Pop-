@@ -71,6 +71,44 @@ set role test_server;
 select test.ok((public.register_score_attempt(:A) ->> 'allowed')::boolean, 'old attempts expire');
 reset role;
 
+-- ---- ranked seeds -------------------------------------------------------------------------------------
+create function test.ranked(u uuid, nonce int, seed int) returns text language sql as $$
+  select public.record_ranked_score(u, ('00000000-0000-0000-0000-' || lpad(nonce::text, 12, '0'))::uuid,
+    lpad(nonce::text, 64, '0'), 'survival', test.today(), 10, 14, '[1,2,3]'::jsonb, 2, seed) ->> 'status'
+$$;
+create table test.seeds (n serial, seed int);
+grant all on test.seeds to public;
+grant usage on sequence test.seeds_n_seq to public;
+grant execute on function test.ranked(uuid, int, int) to public;
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into test.seeds (seed) select (public.issue_ranked_seed('survival') ->> 'seed')::int;
+insert into test.seeds (seed) select (public.issue_ranked_seed('survival') ->> 'seed')::int;
+insert into test.seeds (seed) select (public.issue_ranked_seed('survival') ->> 'seed')::int;
+select test.ok((select count(distinct seed) from test.seeds) = 3, 'every request gets a fresh seed');
+select test.ok(test.invalid($q$select public.issue_ranked_seed('zen')$q$), 'no seed for an unranked mode');
+select test.ok(test.denied('select * from public.ranked_seeds'), 'cannot read the seed table');
+select test.ok(test.denied($q$select test.ranked(auth.uid(), 70, 1)$q$), 'cannot call record_ranked_score');
+reset role;
+set role test_server;
+select test.ok(test.ranked(:A, 71, (select seed from test.seeds where n = 1)) = 'unknown_seed',
+  'only the two newest seeds of a mode stay open');
+select test.ok(test.ranked(:B, 72, (select seed from test.seeds where n = 3)) = 'unknown_seed',
+  'a seed belongs to one player');
+select test.ok(test.ranked(:A, 73, (select seed from test.seeds where n = 3)) = 'recorded', 'issued seed accepted');
+select test.ok(test.ranked(:A, 74, (select seed from test.seeds where n = 3)) = 'unknown_seed', 'a seed works once');
+select test.ok(test.ranked(:A, 73, (select seed from test.seeds where n = 3)) = 'duplicate_run',
+  'repeating a recorded run is still reported as such');
+reset role;
+update public.ranked_seeds set issued_at = now() - interval '25 hours' where used_at is null;
+set role test_server;
+select test.ok(test.ranked(:A, 75, (select seed from test.seeds where n = 2)) = 'unknown_seed', 'seeds expire');
+reset role;
+insert into public.ranked_seeds (user_id, mode, seed, used_at) select :A, 'classic', g, now() from generate_series(1, 30) g;
+set role authenticated;
+select test.ok(public.issue_ranked_seed('classic') ->> 'error' = 'rate_limited', 'seeds are rate limited');
+reset role;
+
 -- ---- anonymous visitor --------------------------------------------------------------------------------
 set role anon;
 select test.ok((select count(*) from public.leaderboard) > 0, 'anon reads the leaderboard view');
@@ -86,6 +124,10 @@ select test.ok(test.denied($q$select public.register_score_attempt('aaaaaaaa-000
   'anon cannot call register_score_attempt');
 select test.ok(test.denied($q$select test.record('aaaaaaaa-0000-0000-0000-000000000001', 50, 50, 'classic', 1, 1)$q$),
   'anon cannot call record_verified_score');
+reset role;
+
+set role anon;
+select test.ok(test.denied($q$select public.issue_ranked_seed('classic')$q$), 'anon gets no seed');
 reset role;
 
 -- ---- signed-in player A -------------------------------------------------------------------------------

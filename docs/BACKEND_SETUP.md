@@ -33,6 +33,8 @@ IMPLEMENTED and tested against mocks and a local stub server only.
    grant execute on function public.record_verified_score(uuid, uuid, text, text, integer, integer, integer, jsonb, integer)
      to service_role;
    grant execute on function public.record_purchase(uuid, text, text, text) to service_role;
+   grant execute on function public.record_ranked_score(uuid, uuid, text, text, integer, integer, integer, jsonb, integer, integer)
+     to service_role;
    ```
 
    These lines are here and not in the migration because tools/security_check.sh rejects that role name in any

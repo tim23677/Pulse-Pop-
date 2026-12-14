@@ -13,7 +13,7 @@ interface Call {
   args: Record<string, unknown>;
 }
 
-function server(opts: { allowed?: boolean; status?: string; fail?: boolean } = {}) {
+function server(opts: { allowed?: boolean; status?: string; fail?: boolean; today?: number } = {}) {
   const calls: Call[] = [];
   const fakeFetch = (async (input: string, init: RequestInit = {}) => {
     const headers = init.headers as Record<string, string>;
@@ -26,7 +26,7 @@ function server(opts: { allowed?: boolean; status?: string; fail?: boolean } = {
     }
     if (opts.fail) return new Response("secret database detail", { status: 500 });
     if (input.endsWith("register_score_attempt")) {
-      return Response.json({ allowed: opts.allowed ?? true, server_epoch: 20801 * 86400 + 60 });
+      return Response.json({ allowed: opts.allowed ?? true, server_epoch: (opts.today ?? 20801) * 86400 + 60 });
     }
     return Response.json({ status: opts.status ?? "recorded" });
   }) as typeof fetch;
@@ -43,7 +43,7 @@ function server(opts: { allowed?: boolean; status?: string; fail?: boolean } = {
     assert.ok(!text.includes(ENV.secretKey) && !text.includes("secret database detail"), "nothing internal leaks");
     return { status: res.status, body: JSON.parse(text) };
   };
-  return { send, calls, recorded: () => calls.filter((c) => c.url.endsWith("record_verified_score")) };
+  return { send, calls, recorded: () => calls.filter((c) => c.url.endsWith("record_ranked_score")) };
 }
 
 test("only POST, only with a valid user token", async () => {
@@ -67,6 +67,7 @@ test("a verified run is recorded with server-computed values for the token's use
   assert.equal(call.args.p_score, g.final.score);
   assert.equal(call.args.p_pulses, g.final.pulses_used);
   assert.match(call.args.p_run_hash as string, /^[0-9a-f]{64}$/);
+  assert.equal(call.args.p_seed, g.seed);
   assert.ok(s.calls.every((c) => c.url.startsWith(ENV.url)));
 });
 
@@ -91,6 +92,15 @@ test("rate limit is applied before the body is processed", async () => {
   const s = server({ allowed: false });
   assert.equal((await s.send("{not json")).status, 429);
   assert.equal(s.recorded().length, 0);
+});
+
+test("a Daily run has no seed of its own, and a seed the server never issued is refused", async () => {
+  const daily = finished("daily");
+  const s = server({ today: daily.day });
+  assert.equal((await s.send(body(daily))).status, 200);
+  assert.equal(s.recorded()[0].args.p_seed, null);
+  const refused = await server({ status: "unknown_seed" }).send(body(finished("classic")));
+  assert.deepEqual(refused, { status: 422, body: { error: "unknown_seed" } });
 });
 
 test("duplicates and database failures", async () => {

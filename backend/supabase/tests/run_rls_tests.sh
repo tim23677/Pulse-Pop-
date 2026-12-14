@@ -22,7 +22,7 @@ for variant in legacy explicit; do
   # Roles are cluster-wide: drop them between the two runs.
   sql -d postgres -c "drop database if exists t_legacy" -c "drop role if exists anon, authenticated, test_server" \
     -c "create database t_$variant"
-  sql -d "t_$variant" -f stub_auth.sql -f "defaults_$variant.sql" -f 0001_init.sql -f 0002_score_verification.sql -f 0003_names_and_purchases.sql
+  sql -d "t_$variant" -f stub_auth.sql -f "defaults_$variant.sql" -f 0001_init.sql -f 0002_score_verification.sql -f 0003_names_and_purchases.sql -f 0004_ranked_seeds.sql
   [ "$variant" = legacy ] || sql -d "t_$variant" -f server_grants.sql
   echo "== default privileges: $variant"
   sql -d "t_$variant" -o /dev/null -f rls_test.sql 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  //'

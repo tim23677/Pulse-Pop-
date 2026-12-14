@@ -21,6 +21,7 @@ const STATUS: Readonly<Record<string, number>> = {
   duplicate_run: 409,
   already_submitted: 409,
   wrong_day: 422,
+  unknown_seed: 422,
 };
 
 export function reply(status: number, body: Record<string, unknown>): Response {
@@ -102,7 +103,7 @@ async function submit(req: Request, deps: Deps): Promise<Response> {
   if (!result.ok) return reply(422, { error: result.error, at: result.at });
   const run = result.run;
 
-  const saved = await rpc(deps, "record_verified_score", {
+  const saved = await rpc(deps, "record_ranked_score", {
     p_user: uid,
     p_run_nonce: parsed.submission.runNonce,
     p_run_hash: await runHash(run),
@@ -112,6 +113,7 @@ async function submit(req: Request, deps: Deps): Promise<Response> {
     p_pulses: run.pulses,
     p_tap_log: parsed.submission.tapLog,
     p_rules_version: parsed.submission.rulesVersion,
+    p_seed: parsed.submission.seed,
   });
   const status = String(saved.status);
   const code = STATUS[status];
