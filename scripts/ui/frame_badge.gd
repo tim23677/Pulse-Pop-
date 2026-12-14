@@ -47,8 +47,25 @@ func _draw() -> void:
 		"rainbow":
 			for i in 48:
 				var a0 := TAU * i / 48.0
-				draw_arc(c, r + 7.0, a0, a0 + TAU / 48.0 + 0.02, 3, CosmeticFx.rainbow(float(i) / 48.0 + _t * 0.3), w, true)
+				draw_arc(
+					c,
+					r + 7.0,
+					a0,
+					a0 + TAU / 48.0 + 0.02,
+					3,
+					CosmeticFx.rainbow(float(i) / 48.0 + _t * 0.3),
+					w,
+					true
+				)
 	var font := ThemeDB.fallback_font
 	var fs := int(r * 0.9)
 	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs)
-	draw_string(font, c + Vector2(-ts.x / 2.0, ts.y * 0.3), text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs, Color.WHITE)
+	draw_string(
+		font,
+		c + Vector2(-ts.x / 2.0, ts.y * 0.3),
+		text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		-1,
+		fs,
+		Color.WHITE
+	)

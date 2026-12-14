@@ -24,7 +24,9 @@ const VISUALS := {
 	"shock": {"cat": "combo", "style": "shock"},
 	"rainbow": {"cat": "combo", "style": "rainbow"},
 }
-const SEASON_TINTS := {"a": Color("ffb86b"), "b": Color("4cc9f0"), "c": Color("ff6b3d"), "d": Color("a8e6ff")}
+const SEASON_TINTS := {
+	"a": Color("ffb86b"), "b": Color("4cc9f0"), "c": Color("ff6b3d"), "d": Color("a8e6ff")
+}
 const SEASON_SHAPES := {"a": "star", "b": "circle", "c": "square", "d": "star"}
 
 static var _textures: Dictionary = {}
@@ -79,7 +81,9 @@ static func particle_texture(shape: String) -> Texture2D:
 
 
 ## Draws the page background for the equipped background item. `t` is the animation time, `low` switches animation off.
-static func draw_background(ci: CanvasItem, area: Vector2, bg_id: String, theme: Dictionary, t: float, low: bool) -> void:
+static func draw_background(
+	ci: CanvasItem, area: Vector2, bg_id: String, theme: Dictionary, t: float, low: bool
+) -> void:
 	var top: Color = theme["bg2"]
 	var bottom: Color = theme["bg"]
 	var pts := PackedVector2Array([Vector2.ZERO, Vector2(area.x, 0), area, Vector2(0, area.y)])
@@ -104,12 +108,17 @@ static func draw_background(ci: CanvasItem, area: Vector2, bg_id: String, theme:
 				var fx := fmod(i * 0.6180339 + 0.13, 1.0)
 				var fy := fmod(i * 0.4142135 + 0.37, 1.0)
 				var tw := 1.0 if low else 0.55 + 0.45 * sin(t * 1.4 + i * 1.7)
-				ci.draw_circle(Vector2(fx * area.x, fy * area.y), 1.5 + float(i % 3), Color(1, 1, 1, 0.55 * tw))
+				ci.draw_circle(
+					Vector2(fx * area.x, fy * area.y), 1.5 + float(i % 3), Color(1, 1, 1, 0.55 * tw)
+				)
 		_:
 			if low:
 				return
 			for i in 4:
 				var phase := t * 0.15 + i * 1.7
-				var c := Vector2(area.x * (0.5 + 0.4 * sin(phase * 1.3 + i)), area.y * (0.5 + 0.4 * cos(phase + i * 2.0)))
+				var c := Vector2(
+					area.x * (0.5 + 0.4 * sin(phase * 1.3 + i)),
+					area.y * (0.5 + 0.4 * cos(phase + i * 2.0))
+				)
 				ci.draw_circle(c, area.x * 0.35, Color(acc, 0.035))
 				ci.draw_circle(c, area.x * 0.2, Color(acc, 0.04))
