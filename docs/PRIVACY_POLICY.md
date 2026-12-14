@@ -184,7 +184,7 @@ Fragen und Anliegen: `privacy@<your-domain>`.
 
 - [ ] Fill in every `<publisher must fill in>` / `<Herausgeber ergänzen>` placeholder and the table at the top; remove this checklist.
 - [ ] Publish at a public HTTPS URL; enter it in Play Console (Data safety / App content) and App Store Connect (Privacy Policy URL).
-- [ ] Make sure the in-app Privacy text (`scripts/ui/screens.gd`, constant `PRIVACY`) matches this text.
+- [ ] Make sure the in-app Privacy text (`scripts/ui/help_texts.gd`, constant `PRIVACY`) matches this text.
 - [ ] When any section 6 feature is switched on: update this text first, update the Data safety form and the Apple privacy label, add a consent screen, then release.
 - [ ] Ads and analytics have a consent screen with an age question (under 16: both stay off). The online features have NO age check yet although
   section 4 promises one: add it before shipping them, and confirm the server log and backup retention with the hosting provider.

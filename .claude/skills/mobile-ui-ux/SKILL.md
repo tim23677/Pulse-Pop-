@@ -7,7 +7,7 @@ description: "Use when creating or changing Pulse Pop screens, buttons, board re
 
 All UI is built in code. Shared helpers: `scripts/ui/ui_kit.gd` (`UIKit.style`, `UIKit.lbl`, buttons, accent
 from the equipped theme).
-Screens: `screens.gd`, `game_screen.gd`, `tutorial_screen.gd`, board in `board_view.gd` + `stone_node.gd`, FX
+Screens: `screens.gd` + `scripts/ui/pages/`, `game_screen.gd`, `tutorial_screen.gd`, board in `board_view.gd` + `stone_node.gd`, FX
 in `ring_fx.gd` and
 `background_fx.gd`. Base viewport 1080x1920, `stretch/mode=canvas_items`, `aspect=expand`, orientation
 portrait (`project.godot`).

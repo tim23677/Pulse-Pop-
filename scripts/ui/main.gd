@@ -83,7 +83,7 @@ func show_menu() -> void:
 	if Consent.required() and not Consent.asked(Save.data["settings"]):
 		show_screen("consent")
 		return
-	_swap(Screens.menu(self))
+	_swap(MenuPage.build(self))
 	on_menu = true
 
 
