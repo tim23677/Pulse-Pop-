@@ -8,7 +8,7 @@ extends RefCounted
 ## Sign-in state or the running operation changed.
 signal changed
 ## A token renewal finished; other requests waiting for it receive the same answer.
-signal _refreshed(result: Dictionary)
+signal refresh_done(result: Dictionary)
 
 const CONFIG_PATH := "user://online_config.json"
 const SESSION_PATH := "user://online_session.json"
@@ -330,11 +330,11 @@ static func _reason(r: Dictionary) -> String:
 ## would fail and could end the session.
 func refresh_session() -> Dictionary:
 	if _refreshing:
-		return await _refreshed
+		return await refresh_done
 	_refreshing = true
 	var result: Dictionary = await _renew()
 	_refreshing = false
-	_refreshed.emit(result)
+	refresh_done.emit(result)
 	return result
 
 
