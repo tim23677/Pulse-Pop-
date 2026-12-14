@@ -19,7 +19,7 @@ minSdk 24, targetSdk 36, only `android.permission.VIBRATE`, native code `arm64-v
 The debug APK is signed with the debug certificate `CN=Android Debug`.
 
 ## What is needed (from the official Godot 4.5 "Exporting for Android" page)
-OpenJDK 17 or newer (this container has 21), Android SDK platform-tools 35.0.0+, build-tools 35.0.0, platform android-35,
+OpenJDK 17 or newer (this container has 21), Android SDK platform-tools 35.0.0+, build-tools 35.0.0 and 36.0.0, platforms android-35 (compile) and android-36 (target),
 command-line tools (latest), CMake 3.10.2.4988404, NDK 28.1.13356709 (r28b), and the Godot 4.5.stable export templates.
 Gradle build is on (`gradle_build/use_gradle_build=true`) because an AAB needs it; Gradle and its dependencies are downloaded
 from services.gradle.org, Maven Central and Google Maven on the first export (the build needs internet access).
@@ -59,17 +59,17 @@ Install the APK on a phone with USB debugging: `~/android-sdk/platform-tools/adb
 ## Problems seen and how they were handled
 - First Gradle run failed once with HTTP 429 from Maven Central (shared egress). A retry after 20 seconds succeeded; the build
   script commands above can simply be re-run.
-- Godot prints "Could not find version of build tools that matches Target SDK, using 35.0.0": harmless, build-tools 35.0.0 is the
-  only version installed and it can build for target SDK 36.
 - `adb` messages "cannot connect to daemon at tcp:5037" during export are harmless here (no device, no adb server).
 - `sdkmanager` now prints a deprecation notice and downloads the new Android CLI; it still installs the packages.
 
 ## Before a store release
 Use your own upload keystore (keep an offline backup), raise target SDK to the level Google Play requires at that time, play-test the
-APK on real hardware, check the store listing (docs/STORE_LISTING.md), and follow docs/RELEASE_CHECKLIST.md. The target SDK 36 in the
-preset follows the project brief and may be below Play's requirement when you publish.
+APK on real hardware, check the store listing (docs/STORE_LISTING.md), and follow docs/RELEASE_CHECKLIST.md. Google Play requires target SDK 36 for new apps and
+updates since 2026-08-31; the presets use 36.
 
 ## Build check on 2026-12-14
 `tools/android_setup.sh` followed by `--export-debug "Android APK"` produced a 165 MB debug APK. `aapt2 dump badging`: targetSdk 36,
 compileSdk 35, VIBRATE only, arm64-v8a and armeabi-v7a. `zipalign -c -P 16 4` passed and both native libraries use 16 KB segment
 alignment. The AAB was not rebuilt after the target change. Nothing was run on a device.
+That check ran before build-tools 36.0.0 and platform android-36 were added to the script and workflow; neither
+has been run since.

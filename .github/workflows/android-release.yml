@@ -63,7 +63,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools build-tools;35.0.0 platforms;android-35 cmake;3.10.2.4988404 ndk;28.1.13356709"
+          packages: "platform-tools build-tools;35.0.0 build-tools;36.0.0 platforms;android-35 platforms;android-36 cmake;3.10.2.4988404 ndk;28.1.13356709"
 
       - name: Cache Godot downloads
         uses: actions/cache@v4

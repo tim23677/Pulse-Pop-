@@ -11,7 +11,7 @@
 #   ~/.config/godot/editor_settings-4.5.tres          Android SDK / JDK / debug keystore paths
 #
 # Required versions come from https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_android.html:
-#   OpenJDK 17+, platform-tools 35.0.0+, build-tools 35.0.0, platform android-35, cmdline-tools latest,
+#   OpenJDK 17+, platform-tools 35.0.0+, build-tools 35.0.0 and 36.0.0, platforms android-35 (compile) and android-36 (target), cmdline-tools latest,
 #   CMake 3.10.2.4988404, NDK r28b (28.1.13356709).
 # Only official hosts are used: dl.google.com and github.com/godotengine. TLS verification is never disabled.
 set -euo pipefail
@@ -21,8 +21,10 @@ GODOT_TEMPLATE_DIR_NAME="${GODOT_VERSION/-/.}"            # 4.5-stable -> 4.5.st
 SDK_ROOT="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
 CMDLINE_BUILD="17093898"                                   # commandlinetools-linux-<build>_latest.zip
 CMDLINE_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"    # from https://dl.google.com/android/repository/repository2-3.xml
-BUILD_TOOLS="35.0.0"
-PLATFORM="android-35"
+BUILD_TOOLS="36.0.0"            # target SDK of the export presets
+PLATFORM="android-36"
+COMPILE_BUILD_TOOLS="35.0.0"    # what the Godot 4.5 Gradle template compiles with
+COMPILE_PLATFORM="android-35"
 CMAKE="3.10.2.4988404"
 NDK="28.1.13356709"
 TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATE_DIR_NAME"
@@ -60,8 +62,9 @@ log "accepting Android SDK licences"
 yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true   # 'yes' ends with SIGPIPE; success is checked below
 log "installing SDK packages"
 "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "build-tools;$BUILD_TOOLS" "platforms;$PLATFORM" \
+  "build-tools;$COMPILE_BUILD_TOOLS" "platforms;$COMPILE_PLATFORM" \
   "cmdline-tools;latest" "cmake;$CMAKE" "ndk;$NDK"
-for p in "platform-tools/adb" "build-tools/$BUILD_TOOLS/apksigner" "platforms/$PLATFORM/android.jar" "ndk/$NDK/source.properties"; do
+for p in "platform-tools/adb" "build-tools/$BUILD_TOOLS/apksigner" "platforms/$PLATFORM/android.jar" "platforms/$COMPILE_PLATFORM/android.jar" "build-tools/$COMPILE_BUILD_TOOLS/apksigner" "ndk/$NDK/source.properties"; do
   [ -e "$SDK_ROOT/$p" ] || { echo "SDK package incomplete, missing $SDK_ROOT/$p" >&2; exit 1; }
 done
 
