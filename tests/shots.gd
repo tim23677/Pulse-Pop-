@@ -24,6 +24,30 @@ func _ready() -> void:
 			_shot("02b_preview")
 			gs.board.preview = Vector2i(-1, -1)
 			break
+	Save.set_setting("chain_preview", true)
+	gs.board.show_chain = true
+	var best := Vector2i(-1, -1)
+	var depth := 0
+	for m in gs.game.valid_pulses():
+		var d := int(PulsePreview.chain(gs.game, m.x, m.y)["chain"])
+		if d > depth:
+			depth = d
+			best = m
+	gs.board._preview_key = Vector2i(-1, -1)
+	gs.board.preview = best
+	gs.board.queue_redraw()
+	await _frames(8)
+	print("chain depth ", depth)
+	_shot("02c_chain_preview")
+	gs.board.preview = Vector2i(-1, -1)
+	Save.set_setting("chain_preview", false)
+	gs.board.show_chain = false
+	for kind in Sfx.SPECIAL_SOUNDS:
+		var at := Vector2(130.0 + 260.0 * ((kind - 1) % 4), 200.0 + 260.0 * ((kind - 1) / 4))
+		gs.board._special_effect(kind, at)
+	await _frames(8)
+	_shot("02d_special_effects")
+	await _frames(40)
 	# play a few pulses via the same path as a tap
 	var tapped := 0
 	for i in 6:
@@ -115,6 +139,18 @@ func _ready() -> void:
 	main_scene.show_screen("profile")
 	await _frames(30)
 	_shot("07_profile")
+	var svc := OnlineService.new()
+	svc.base_url = "https://example.invalid"
+	svc.anon_key = "anon-test-value"
+	svc.access_token = "shot"
+	Loc.apply("de")
+	var page := OnlineScreen.build(main_scene, svc)
+	for child in main_scene.get_children():
+		if child is Control and child == main_scene.current:
+			child.visible = false
+	main_scene.add_child(page)
+	await _frames(20)
+	_shot("08_online_de")
 	get_tree().quit()
 
 

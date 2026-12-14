@@ -69,18 +69,21 @@ Nothing is sent until you press a button on the Online page or a "Submit score" 
 
 - **Sign in as guest** creates an account with a random id. No name, e-mail address or device id is asked for or sent. A sign-in token is
   stored in a separate file on your device, not in your save file.
+- **E-mail (optional)** You can add an e-mail address to restore the account on another device. The address is stored by the backend's sign-in
+  service and used to send you one-time codes. It is never shown to other players. It is removed when you delete the account.
+- **Display name (optional)** You can choose a name of 2 to 20 characters. It is public on the leaderboards, so do not use your real name.
 - **Sync progress** sends your progress: scores, statistics, experience, coins, unlocked looks, quests, rewards, achievements, level
   results and the moves of your best runs. Settings, unfinished rounds and purchases are not sent.
 - **Submit score** sends the game mode, the score, the list of your moves, the board number or day, and a random id for this run. The server
   replays the moves to check the score and keeps them. It also records when you submitted, to limit how often this can be done (kept up to
   one day, then removed at your next submission).
-- **Public:** leaderboards show a display name (currently "Player" for everyone), the score, the number of pulses and the time of submission.
+- **Public:** leaderboards show your display name ("Player" until you choose one), the score, the number of pulses and the time of submission.
   Your moves and your user id are not shown.
 - **Opening a leaderboard** contacts the server without your account.
 - Like every internet service, the server and its provider see your IP address.
 - **Delete account** on the Online page removes the account, the cloud save and your leaderboard entries. The progress on your device stays.
-- **Sign out** removes the sign-in from your device only. A guest account cannot be signed in to again, so delete it instead if you want its
-  data removed. After uninstalling without deleting, ask the contact below; the publisher may not be able to tell which account was yours.
+- **Sign out** removes the sign-in from your device only. Without a confirmed e-mail you cannot sign in to the account again, so delete it
+  instead if you want its data removed. After uninstalling without deleting, ask the contact below; the publisher may not be able to tell which account was yours.
 
 International transfers: if a recipient is outside the EU/EEA, the publisher must name the safeguard (adequacy decision or standard
 contractual clauses) here: `<publisher must fill in>`.
@@ -145,19 +148,23 @@ Es wird nichts gesendet, bevor du auf der Online-Seite eine Schaltfläche oder �
 
 - **Als Gast anmelden** legt ein Konto mit zufälliger Kennung an. Es werden weder Name noch E-Mail-Adresse oder Gerätekennung abgefragt oder
   gesendet. Ein Anmelde-Token wird in einer eigenen Datei auf deinem Gerät gespeichert, nicht in der Speicherdatei.
+- **E-Mail (freiwillig)** Du kannst eine E-Mail-Adresse hinterlegen, um das Konto auf einem anderen Gerät wiederherzustellen. Der Anmeldedienst
+  des Backends speichert sie und schickt dir darüber Einmalcodes. Andere Spieler sehen sie nicht. Beim Löschen des Kontos wird sie entfernt.
+- **Anzeigename (freiwillig)** Du kannst einen Namen mit 2 bis 20 Zeichen wählen. Er ist in den Bestenlisten öffentlich, verwende also nicht
+  deinen echten Namen.
 - **Fortschritt synchronisieren** sendet deinen Fortschritt: Punktestände, Statistiken, Erfahrung, Münzen, freigeschaltete Looks, Aufträge,
   Belohnungen, Erfolge, Level-Ergebnisse und die Züge deiner besten Runden. Einstellungen, unterbrochene Runden und Käufe werden nicht gesendet.
 - **Punkte einreichen** sendet Spielmodus, Punktzahl, die Liste deiner Züge, die Brettnummer oder den Tag und eine zufällige Kennung der Runde.
   Der Server spielt die Züge zur Prüfung nach und speichert sie. Er merkt sich auch den Zeitpunkt der Einreichung, um die Häufigkeit zu
   begrenzen (höchstens einen Tag, gelöscht bei deiner nächsten Einreichung).
-- **Öffentlich:** Bestenlisten zeigen einen Anzeigenamen (derzeit für alle „Player“), die Punktzahl, die Anzahl der Pulse und den Zeitpunkt
+- **Öffentlich:** Bestenlisten zeigen deinen Anzeigenamen („Player“, bis du einen wählst), die Punktzahl, die Anzahl der Pulse und den Zeitpunkt
   der Einreichung. Deine Züge und deine Nutzerkennung werden nicht angezeigt.
 - **Eine Bestenliste öffnen** kontaktiert den Server ohne dein Konto.
 - Wie bei jedem Internetdienst sehen der Server und sein Anbieter deine IP-Adresse.
 - **Konto löschen** auf der Online-Seite entfernt das Konto, den Cloud-Speicherstand und deine Bestenlisten-Einträge. Der Fortschritt auf deinem
   Gerät bleibt.
-- **Abmelden** entfernt nur die Anmeldung von deinem Gerät. In ein Gastkonto kann man sich nicht erneut anmelden; lösche es deshalb, wenn seine
-  Daten entfernt werden sollen. Nach einer Deinstallation ohne Löschung wende dich an den Kontakt unten; der Herausgeber kann dein Konto unter
+- **Abmelden** entfernt nur die Anmeldung von deinem Gerät. Ohne bestätigte E-Mail kann man sich in das Konto nicht erneut anmelden; lösche es
+  deshalb, wenn seine Daten entfernt werden sollen. Nach einer Deinstallation ohne Löschung wende dich an den Kontakt unten; der Herausgeber kann dein Konto unter
   Umständen nicht zuordnen.
 
 Datenübermittlung in Drittländer: Hat ein Empfänger seinen Sitz außerhalb der EU/des EWR, muss der Herausgeber hier die Garantie nennen (Angemessenheitsbeschluss oder
