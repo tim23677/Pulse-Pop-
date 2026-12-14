@@ -2,143 +2,612 @@ class_name OnlineService
 extends RefCounted
 ## Optional cloud features. Everything is off until a project URL and the public (anon) key are configured by the
 ## person who runs the backend (user://online_config.json). No key or URL is stored in this repository.
-## All calls go through a Transport so tests can use a mock; the real HTTP transport is not covered by tests here.
+## All calls go through a Transport so that tests can use a mock. Request methods are coroutines: call them with
+## await. Tokens are never logged and never written to the save file; the refresh token lives in its own file.
+
+## Sign-in state or the running operation changed.
+signal changed
+
+const CONFIG_PATH := "user://online_config.json"
+const SESSION_PATH := "user://online_session.json"
+## An access token is renewed this long before it runs out.
+const REFRESH_MARGIN_SECONDS := 60
+## Parts of the save that belong to this device and are never uploaded or taken from the cloud.
+const LOCAL_ONLY_KEYS := ["settings", "resume", "daily_run", "entitlements"]
+## Limits of the submit-score function (backend/supabase/functions/_shared/verify.ts).
+const MAX_LOG_ENTRIES := 2000
+const MAX_SEED := 2147483646
+const MAX_SUBMIT_SCORE := 1000000000
+const LOOPBACK_HOSTS := ["localhost", "127.0.0.1", "[::1]"]
+## Error codes of submit-score that are passed on to the caller. Anything else counts as "rejected".
+const SUBMIT_ERRORS := [
+	"not_authenticated",
+	"rate_limited",
+	"duplicate_run",
+	"already_submitted",
+	"wrong_day",
+	"wrong_rules_version",
+	"log_too_large",
+	"score_mismatch",
+	"run_not_finished",
+	"server_error",
+]
+## Markers in an auth error answer which mean that the stored refresh token will never work again.
+const DEAD_SESSION_MARKERS := [
+	"invalid_grant",
+	"refresh_token_",
+	"session_not_found",
+	"session_expired",
+	"user_not_found",
+	"user_banned"
+]
 
 
 class Transport:
 	extends RefCounted
 
-	## Returns {"status": int, "body": Variant}. status 0 means the network is unreachable.
+	## Returns {"status": int, "body": Variant}. status 0 means no usable answer; "error" may name the cause
+	## ("offline", "timeout", "too_large", "insecure_url"). Implementations may be coroutines.
 	func request(_method: String, _url: String, _headers: Dictionary, _body: Variant) -> Dictionary:
 		return {"status": 0, "body": null}
 
 
+class HttpTransport:
+	extends Transport
+	## Real HTTPS transport on HTTPRequest. Redirects are not followed, so credentials cannot be forwarded to
+	## another host. Certificates are verified by the engine's default TLS options.
+
+	const METHODS := {
+		"GET": HTTPClient.METHOD_GET,
+		"POST": HTTPClient.METHOD_POST,
+		"PATCH": HTTPClient.METHOD_PATCH,
+		"DELETE": HTTPClient.METHOD_DELETE,
+	}
+
+	var timeout_seconds := 10.0
+	var max_body_bytes := 1024 * 1024
+
+	func request(method: String, url: String, headers: Dictionary, body: Variant) -> Dictionary:
+		if not OnlineService.is_allowed_url(url) or not METHODS.has(method):
+			return {"status": 0, "body": null, "error": "insecure_url"}
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree == null:
+			return {"status": 0, "body": null, "error": "offline"}
+		var node := HTTPRequest.new()
+		node.timeout = timeout_seconds
+		node.body_size_limit = max_body_bytes
+		node.max_redirects = 0
+		node.accept_gzip = false
+		node.process_mode = Node.PROCESS_MODE_ALWAYS
+		# deferred: the root may be busy while a screen is being built
+		tree.root.add_child.call_deferred(node)
+		while not node.is_inside_tree():
+			await tree.process_frame
+		var lines := PackedStringArray()
+		for key in headers:
+			lines.append("%s: %s" % [key, headers[key]])
+		var text := "" if body == null else JSON.stringify(body)
+		if node.request(url, lines, METHODS[method], text) != OK:
+			node.queue_free()
+			return {"status": 0, "body": null, "error": "offline"}
+		var done: Array = await node.request_completed
+		node.queue_free()
+		return _answer(done[0], done[1], done[3])
+
+	static func _answer(result: int, status: int, raw: PackedByteArray) -> Dictionary:
+		match result:
+			HTTPRequest.RESULT_SUCCESS:
+				pass
+			HTTPRequest.RESULT_TIMEOUT:
+				return {"status": 0, "body": null, "error": "timeout"}
+			HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+				return {"status": 0, "body": null, "error": "too_large"}
+			HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED:
+				return {"status": status, "body": null}
+			_:
+				return {"status": 0, "body": null, "error": "offline"}
+		var parsed: Variant = null
+		if not raw.is_empty():
+			var json := JSON.new()
+			if json.parse(raw.get_string_from_utf8()) == OK:
+				parsed = json.data
+		return {"status": status, "body": parsed}
+
+
+static var _shared: OnlineService
+
 var transport: Transport = Transport.new()
 var base_url := ""
 var anon_key := ""
+var session_path := SESSION_PATH
 var access_token := ""
+var refresh_token := ""
+## Unix time at which the access token runs out, 0 if unknown.
+var expires_at := 0
+## Cloud save revision this device last stored locally.
+var save_revision := 0
+## True while a sign-in, sync, submission, sign-out or deletion is running. A second one is refused.
+var busy := false
+
+
+## The one instance the game uses, with the real transport. It makes no request by itself.
+static func shared() -> OnlineService:
+	if _shared == null:
+		_shared = OnlineService.new()
+		_shared.transport = HttpTransport.new()
+		if _shared.load_config():
+			_shared.load_session()
+	return _shared
+
+
+## https only; plain http is accepted for this machine alone, for local test servers.
+static func is_allowed_url(url: String) -> bool:
+	var rx := RegEx.create_from_string(
+		"^(https?)://(\\[[0-9A-Fa-f:]+\\]|[A-Za-z0-9.-]+)(:[0-9]{1,5})?([/?][^\\s#\\\\]*)?$"
+	)
+	var m := rx.search(url)
+	if m == null:
+		return false
+	return m.get_string(1) == "https" or m.get_string(2) in LOOPBACK_HOSTS
+
+
+## Refuses keys that must never be on a player's device: Supabase secret keys and JWT keys of any other role
+## than "anon".
+static func is_public_key(key: String) -> bool:
+	if key == "" or key.begins_with("sb_secret_") or not _is_header_safe(key):
+		return false
+	var parts := key.split(".")
+	if parts.size() != 3:
+		return true
+	var b64 := parts[1].replace("-", "+").replace("_", "/")
+	while b64.length() % 4 != 0:
+		b64 += "="
+	var claims: Variant = JSON.parse_string(Marshalls.base64_to_utf8(b64))
+	return claims is Dictionary and str(claims.get("role", "")) == "anon"
+
+
+static func _is_header_safe(value: String) -> bool:
+	return RegEx.create_from_string("\\s").search(value) == null
 
 
 func configured() -> bool:
 	return base_url != "" and anon_key != ""
 
 
-func load_config(path: String = "user://online_config.json") -> bool:
+func load_config(path: String = CONFIG_PATH) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary) or not parsed.has("url") or not parsed.has("anon_key"):
+	if not (
+		parsed is Dictionary and parsed.get("url") is String and parsed.get("anon_key") is String
+	):
 		return false
-	base_url = String(parsed["url"]).rstrip("/")
-	anon_key = String(parsed["anon_key"])
-	return configured()
+	var url := String(parsed["url"]).strip_edges().rstrip("/")
+	var key := String(parsed["anon_key"]).strip_edges()
+	if not is_allowed_url(url) or url.contains("?") or not is_public_key(key):
+		return false
+	base_url = url
+	anon_key = key
+	return true
 
 
-func _headers() -> Dictionary:
+# ---- session -------------------------------------------------------------------------------------------
+
+
+func signed_in() -> bool:
+	return refresh_token != "" or access_token != ""
+
+
+## Restores the refresh token. A session made for another server URL is ignored, so that a changed
+## configuration never sends the token somewhere else.
+func load_session() -> bool:
+	if not FileAccess.file_exists(session_path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(session_path))
+	if not (
+		parsed is Dictionary
+		and parsed.get("url") is String
+		and parsed.get("refresh_token") is String
+	):
+		return false
+	if String(parsed["url"]) != base_url or not _is_header_safe(parsed["refresh_token"]):
+		return false
+	refresh_token = parsed["refresh_token"]
+	var rev: Variant = parsed.get("save_revision", 0)
+	save_revision = maxi(0, int(rev)) if _is_number(rev) else 0
+	return signed_in()
+
+
+func _store_session() -> void:
+	if refresh_token == "":
+		return
+	var tmp := session_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_warning("Pulse Pop: the online session could not be stored")
+		return
+	f.store_string(
+		JSON.stringify(
+			{"url": base_url, "refresh_token": refresh_token, "save_revision": save_revision}
+		)
+	)
+	f.close()
+	DirAccess.rename_absolute(tmp, session_path)
+
+
+func clear_session() -> void:
+	access_token = ""
+	refresh_token = ""
+	expires_at = 0
+	save_revision = 0
+	for p in [session_path, session_path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	changed.emit()
+
+
+## Call after the data returned by sync() has been written to disk.
+func remember_revision(revision: int) -> void:
+	save_revision = revision
+	_store_session()
+
+
+func _accept_session(body: Variant) -> bool:
+	if not (
+		body is Dictionary
+		and body.get("access_token") is String
+		and body.get("refresh_token") is String
+	):
+		return false
+	var access: String = body["access_token"]
+	var refresh: String = body["refresh_token"]
+	if access == "" or refresh == "" or not _is_header_safe(access) or not _is_header_safe(refresh):
+		return false
+	access_token = access
+	refresh_token = refresh
+	var life: Variant = body.get("expires_in", 0)
+	expires_at = _now() + int(life) if _is_number(life) and int(life) > 0 else 0
+	_store_session()
+	return true
+
+
+static func _now() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
+static func _is_number(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v))
+
+
+# ---- requests ------------------------------------------------------------------------------------------
+
+
+func _headers(token: String = "") -> Dictionary:
 	var h := {"apikey": anon_key, "Content-Type": "application/json"}
-	h["Authorization"] = "Bearer " + (access_token if access_token != "" else anon_key)
+	h["Authorization"] = "Bearer " + (token if token != "" else anon_key)
 	return h
 
 
-## Guest play needs no account. Signing in is only needed for cloud save and leaderboards.
+func _send(method: String, path: String, body: Variant, token: String = "") -> Dictionary:
+	return await transport.request(method, base_url + path, _headers(token), body)
+
+
+static func _reason(r: Dictionary) -> String:
+	var status := int(r["status"])
+	if status <= 0:
+		return String(r.get("error", "offline"))
+	if status == 429:
+		return "rate_limited"
+	if status >= 500:
+		return "server_error"
+	return "rejected"
+
+
+func refresh_session() -> Dictionary:
+	if not configured() or refresh_token == "":
+		return {"ok": false, "reason": "not_signed_in"}
+	var r: Dictionary = await _send(
+		"POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": refresh_token}
+	)
+	var status := int(r["status"])
+	if status == 200 and _accept_session(r["body"]):
+		return {"ok": true}
+	if status in [400, 401, 403]:
+		var text := str(r["body"])
+		for marker in DEAD_SESSION_MARKERS:
+			if marker in text:
+				clear_session()
+				return {"ok": false, "reason": "session_expired"}
+	return {"ok": false, "reason": _reason(r)}
+
+
+## A request in the player's name. Renews the token when it has run out, and once more after a 401 (which the
+## server answers before doing anything, so the repeat cannot write twice). A session problem is returned as
+## {"status": -1, "error": reason}.
+func _send_signed(method: String, path: String, body: Variant) -> Dictionary:
+	var stale := (
+		access_token == "" or (expires_at > 0 and _now() >= expires_at - REFRESH_MARGIN_SECONDS)
+	)
+	if stale and refresh_token != "":
+		var fresh: Dictionary = await refresh_session()
+		if not fresh["ok"]:
+			return {"status": -1, "body": null, "error": fresh["reason"]}
+	if access_token == "":
+		return {"status": -1, "body": null, "error": "not_signed_in"}
+	var r: Dictionary = await _send(method, path, body, access_token)
+	if int(r["status"]) == 401 and refresh_token != "":
+		var renewed: Dictionary = await refresh_session()
+		if not renewed["ok"]:
+			return {"status": -1, "body": null, "error": renewed["reason"]}
+		r = await _send(method, path, body, access_token)
+	return r
+
+
+func _begin() -> void:
+	busy = true
+	changed.emit()
+
+
+func _end(result: Dictionary) -> Dictionary:
+	busy = false
+	changed.emit()
+	return result
+
+
+# ---- account -------------------------------------------------------------------------------------------
+
+
+## Guest play needs no account. Signing in is only needed for cloud save and score submission.
+## With a stored session nothing is sent: a second guest account would orphan the first one.
 func sign_in_anonymously() -> Dictionary:
 	if not configured():
 		return {"ok": false, "reason": "not_configured"}
-	var r := transport.request("POST", base_url + "/auth/v1/signup", _headers(), {})
-	if int(r["status"]) == 0:
-		return {"ok": false, "reason": "offline"}
-	if (
-		int(r["status"]) != 200
-		or not (r["body"] is Dictionary)
-		or not r["body"].has("access_token")
-	):
-		return {"ok": false, "reason": "rejected"}
-	access_token = String(r["body"]["access_token"])
-	return {"ok": true}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	if signed_in():
+		return {"ok": true}
+	_begin()
+	var r: Dictionary = await _send("POST", "/auth/v1/signup", {})
+	if int(r["status"]) == 200 and _accept_session(r["body"]):
+		return _end({"ok": true})
+	return _end({"ok": false, "reason": _reason(r)})
+
+
+## Always forgets the session on this device. "server_reached" tells whether the server confirmed it.
+## For a guest account this is final: nothing can sign in to it again.
+func sign_out() -> Dictionary:
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var reached := false
+	if configured() and signed_in():
+		var r: Dictionary = await _send_signed("POST", "/auth/v1/logout?scope=local", {})
+		reached = int(r["status"]) in [200, 204]
+	clear_session()
+	return _end({"ok": true, "server_reached": reached})
+
+
+## Deletes the account and, through the database cascade, its cloud save and scores. The local save stays.
+func delete_account() -> Dictionary:
+	if not configured() or not signed_in():
+		return {"ok": false, "reason": "not_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var r: Dictionary = await _send_signed("POST", "/rest/v1/rpc/delete_my_account", {})
+	if int(r["status"]) in [200, 204]:
+		clear_session()
+		return _end({"ok": true})
+	return _end({"ok": false, "reason": _reason(r)})
+
+
+# ---- cloud save ----------------------------------------------------------------------------------------
+
+
+static func cloud_payload(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	for key in LOCAL_ONLY_KEYS:
+		out.erase(key)
+	return out
 
 
 func download_save() -> Dictionary:
-	if not configured() or access_token == "":
+	if not configured() or not signed_in():
 		return {"ok": false, "reason": "not_signed_in"}
-	var r := transport.request(
-		"GET", base_url + "/rest/v1/saves?select=revision,payload", _headers(), null
-	)
-	if int(r["status"]) == 0:
-		return {"ok": false, "reason": "offline"}
+	var r: Dictionary = await _send_signed("GET", "/rest/v1/saves?select=revision,payload", null)
 	if int(r["status"]) != 200 or not (r["body"] is Array):
-		return {"ok": false, "reason": "rejected"}
-	if r["body"].is_empty():
+		return {"ok": false, "reason": _reason(r)}
+	var rows: Array = r["body"]
+	if rows.is_empty():
 		return {"ok": true, "revision": 0, "payload": {}}
-	return {
-		"ok": true, "revision": int(r["body"][0]["revision"]), "payload": r["body"][0]["payload"]
-	}
+	var row: Variant = rows[0]
+	if not (
+		row is Dictionary and _is_number(row.get("revision")) and row.get("payload") is Dictionary
+	):
+		return {"ok": false, "reason": "rejected"}
+	return {"ok": true, "revision": int(row["revision"]), "payload": row["payload"]}
 
 
 func upload_save(data: Dictionary, expected_revision: int) -> Dictionary:
-	if not configured() or access_token == "":
+	if not configured() or not signed_in():
 		return {"ok": false, "reason": "not_signed_in"}
 	var body := {
-		"expected_revision": expected_revision, "version": int(data["version"]), "data": data
+		"expected_revision": expected_revision,
+		"version": int(data["version"]),
+		"data": cloud_payload(data)
 	}
-	var r := transport.request("POST", base_url + "/rest/v1/rpc/save_cloud", _headers(), body)
-	if int(r["status"]) == 0:
-		return {"ok": false, "reason": "offline"}
-	if int(r["status"]) == 200:
+	var r: Dictionary = await _send_signed("POST", "/rest/v1/rpc/save_cloud", body)
+	if int(r["status"]) == 200 and _is_number(r["body"]):
 		return {"ok": true, "revision": int(r["body"])}
 	if "revision_conflict" in str(r["body"]):
 		return {"ok": false, "reason": "conflict"}
-	return {"ok": false, "reason": "rejected"}
+	return {"ok": false, "reason": _reason(r)}
 
 
-## Full sync: download, merge on conflict, upload. Local data is never replaced by an empty or invalid remote save.
-## Returns {"ok", "data", "revision", "merged"}; on failure `data` is the unchanged local save.
-func sync(local: Dictionary, known_revision: int) -> Dictionary:
-	var remote := download_save()
-	if not bool(remote["ok"]):
-		return {
-			"ok": false,
-			"reason": remote["reason"],
-			"data": local,
-			"revision": known_revision,
-			"merged": false
-		}
-	var merged := false
+## Full sync: download, merge, upload. A cloud save is always merged in, never just overwritten, so that a
+## damaged or reset local file cannot destroy it. Settings, unfinished rounds and purchases stay local.
+## Returns {"ok", "data", "revision", "merged"}; on failure `data` is the unchanged local save. "merged" is true
+## when another device had written since `known_revision`. The caller stores `data`, then calls
+## remember_revision(revision), or uses apply_sync() which does both.
+func sync(local: Dictionary, known_revision: int = -1) -> Dictionary:
+	var known := save_revision if known_revision < 0 else known_revision
+	var failed := {"ok": false, "reason": "busy", "data": local, "revision": known, "merged": false}
+	if busy:
+		return failed
+	_begin()
+	var remote: Dictionary = await download_save()
+	if not remote["ok"]:
+		failed["reason"] = remote["reason"]
+		return _end(failed)
 	var data := local
-	if (
-		int(remote["revision"]) != known_revision
-		and not (remote["payload"] as Dictionary).is_empty()
-	):
-		var candidate: Dictionary = remote["payload"]
+	var payload: Dictionary = remote["payload"]
+	if not payload.is_empty():
+		var version: Variant = payload.get("version", 1)
+		if _is_number(version) and int(version) > SaveStore.FORMAT_VERSION:
+			failed["reason"] = "newer_version"
+			return _end(failed)
 		var probe := SaveStore.default_data()
-		SaveStore._merge_into(probe, candidate)
+		SaveStore._merge_into(probe, payload)
 		SaveStore._migrate(probe)
 		SaveStore._sanitize(probe)
 		data = SaveMerge.merge(local, probe)
-		merged = true
-	var up := upload_save(data, int(remote["revision"]))
-	if not bool(up["ok"]):
-		return {
-			"ok": false,
-			"reason": up["reason"],
-			"data": local,
-			"revision": known_revision,
-			"merged": false
-		}
-	return {"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged}
+		for key in LOCAL_ONLY_KEYS:
+			if local.has(key):
+				data[key] = local[key].duplicate(true)
+	var up: Dictionary = await upload_save(data, int(remote["revision"]))
+	if not up["ok"]:
+		failed["reason"] = up["reason"]
+		return _end(failed)
+	var merged := not payload.is_empty() and int(remote["revision"]) != known
+	return _end({"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged})
 
 
-## Each mode has its own table. Without a mode the daily board uses "daily", the other boards "classic".
-func fetch_leaderboard(board: String, period_key: String, limit: int = 50, mode: String = "") -> Dictionary:
+## Writes a sync result into the save store. `before` is JSON.stringify of the data that was handed to sync().
+## If the game changed the save in the meantime nothing is replaced (the next sync merges both).
+func apply_sync(store: SaveStore, before: String, result: Dictionary) -> bool:
+	if not result.get("ok", false) or store.read_only or JSON.stringify(store.data) != before:
+		return false
+	var previous := store.data
+	store.data = result["data"]
+	if not store.save():
+		store.data = previous
+		return false
+	remember_revision(int(result["revision"]))
+	store.changed.emit()
+	return true
+
+
+# ---- scores --------------------------------------------------------------------------------------------
+
+
+## Whether a finished run of this mode can appear on a public board. Time Attack cannot: a tap log does not
+## prove the clock, so the server stores such runs unverified.
+static func offers_submission(mode: String) -> bool:
+	return mode in GameModes.RANKED and not GameModes.uses_clock(mode)
+
+
+static func new_run_nonce() -> String:
+	var b := Crypto.new().generate_random_bytes(16)
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+	var h := b.hex_encode()
+	return "-".join(
+		[h.substr(0, 8), h.substr(8, 4), h.substr(12, 4), h.substr(16, 4), h.substr(20, 12)]
+	)
+
+
+## Snapshot of a finished round for submit_score(). Keep the dictionary for retries: the same run_nonce makes a
+## repeat harmless. `day` is the UTC day of the board for Daily Pulse.
+static func ranked_run(mode: String, game: PulseGame, day: int = 0) -> Dictionary:
+	var run := {
+		"mode": mode,
+		"rules_version": PulseGame.RULES_VERSION,
+		"run_nonce": new_run_nonce(),
+		"score": game.score,
+		"tap_log": game.tap_log.duplicate(),
+	}
+	if mode == "daily":
+		run["day"] = day
+	else:
+		run["seed"] = game.initial_seed
+	return run
+
+
+## The exact request body submit-score accepts, or {} if the server would refuse the run as malformed.
+static func build_submission(run: Dictionary) -> Dictionary:
+	var mode := str(run.get("mode", ""))
+	var nonce := str(run.get("run_nonce", ""))
+	var taps: Variant = run.get("tap_log")
+	if not mode in GameModes.RANKED or nonce.length() != 36 or not (taps is Array):
+		return {}
+	if taps.is_empty() or taps.size() > MAX_LOG_ENTRIES:
+		return {}
+	var log: Array = []
+	for t in taps:
+		if not _is_whole(t, -1, PulseGame.CELLS - 1):
+			return {}
+		log.append(int(t))
+	var score: Variant = run.get("score")
+	if (
+		not _is_whole(score, 0, MAX_SUBMIT_SCORE)
+		or not _is_whole(run.get("rules_version"), 1, 100000)
+	):
+		return {}
+	var body := {
+		"mode": mode,
+		"rules_version": int(run["rules_version"]),
+		"run_nonce": nonce,
+		"score": int(score),
+		"tap_log": log,
+	}
+	var key := "day" if mode == "daily" else "seed"
+	if not _is_whole(run.get(key), 0, 1000000 if mode == "daily" else MAX_SEED):
+		return {}
+	body[key] = int(run[key])
+	return body
+
+
+static func _is_whole(v: Variant, lo: int, hi: int) -> bool:
+	return _is_number(v) and float(v) == floorf(float(v)) and int(v) >= lo and int(v) <= hi
+
+
+## Returns {"ok": true, "status": "recorded" | "not_improved", "verified": bool} or {"ok": false, "reason"}.
+func submit_score(run: Dictionary) -> Dictionary:
+	if not configured() or not signed_in():
+		return {"ok": false, "reason": "not_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	var body := build_submission(run)
+	if body.is_empty():
+		return {"ok": false, "reason": "invalid_run"}
+	_begin()
+	var r: Dictionary = await _send_signed("POST", "/functions/v1/submit-score", body)
+	var answer: Dictionary = r["body"] if r["body"] is Dictionary else {}
+	var status := str(answer.get("status", ""))
+	if int(r["status"]) == 200 and status in ["recorded", "not_improved"]:
+		var verified: Variant = answer.get("verified")
+		return _end({"ok": true, "status": status, "verified": verified is bool and verified})
+	var code := str(answer.get("error", ""))
+	return _end({"ok": false, "reason": code if code in SUBMIT_ERRORS else _reason(r)})
+
+
+## Public read, sent with the public key only. Each mode has its own table. Without a mode the daily board uses
+## "daily", the other boards "classic".
+func fetch_leaderboard(
+	board: String, period_key: String, limit: int = 50, mode: String = ""
+) -> Dictionary:
 	var mode_id := mode if mode != "" else ("daily" if board == "daily" else "classic")
 	if not configured():
 		return {"ok": false, "reason": "not_configured", "rows": []}
-	var url := (
-		"%s/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&mode=eq.%s&order=score.desc&limit=%d"
-		% [base_url, board.uri_encode(), period_key.uri_encode(), mode_id.uri_encode(), clampi(limit, 1, 100)]
+	var path := (
+		"/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&mode=eq.%s&order=score.desc&limit=%d"
+		% [board.uri_encode(), period_key.uri_encode(), mode_id.uri_encode(), clampi(limit, 1, 100)]
 	)
-	var r := transport.request("GET", url, _headers(), null)
-	if int(r["status"]) == 0:
-		return {"ok": false, "reason": "offline", "rows": []}
+	var r: Dictionary = await _send("GET", path, null)
 	if int(r["status"]) != 200 or not (r["body"] is Array):
-		return {"ok": false, "reason": "rejected", "rows": []}
-	return {"ok": true, "rows": r["body"]}
+		return {"ok": false, "reason": _reason(r), "rows": []}
+	var rows: Array = []
+	for row in r["body"]:
+		if row is Dictionary and row.get("display_name") is String and _is_number(row.get("score")):
+			rows.append(row)
+	return {"ok": true, "rows": rows}

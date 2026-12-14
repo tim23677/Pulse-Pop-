@@ -57,11 +57,30 @@ A feature will be described here and in the store listing before it is released,
 
 | Feature | Data involved | Purpose | Legal basis (GDPR) | Recipient / processor | Retention |
 |---|---|---|---|---|---|
-| Account, cloud save, leaderboards, Daily Pulse ranking | an anonymous or e-mail based user id, display name you choose, scores, save data | provide the feature you asked for | Art. 6(1)(b) performance of the service | hosting provider of the backend (`<publisher must fill in>`, for example a managed database host) under a data processing agreement | until you delete the account or ask for deletion; leaderboard entries are removed with the account |
+| Guest account, cloud save, leaderboards, Daily Pulse ranking (details below) | random user id, progress data, submitted scores with their moves, IP address | provide the feature you asked for | Art. 6(1)(b) performance of the service | hosting provider of the backend (`<publisher must fill in>`, for example a managed database host) under a data processing agreement | until you delete the account or ask for deletion; leaderboard entries are removed with the account; server logs `<publisher must fill in>` |
 | Rewarded ads | advertising id (if you allow it), IP address, device and app info processed by the ad network; approximate location derived from the IP address | show an optional ad in exchange for an in-game reward | Art. 6(1)(a) consent, asked before the first ad, withdrawable in Settings | advertising network `<publisher must fill in>` | according to the ad network's policy, link to be inserted |
 | Purchases (for example "remove ads" or a cosmetic pass) | purchase receipt, product id, transaction id | unlock what you bought, prevent fraud, restore purchases | Art. 6(1)(b); Art. 6(1)(f) for fraud prevention | Apple or Google as store operator; our verification server | as long as needed for legal bookkeeping duties (up to 10 years in some countries) |
 | Optional analytics | pseudonymous events from an allow-list (game mode, score, number of pulses, chain length, duration, tutorial finished, level result, special stone used). No user id, device id or free text | improve balance and find bugs | Art. 6(1)(a) consent, off by default, switchable in Settings | analytics endpoint `<publisher must fill in>` | `<publisher must fill in>`, suggested 12 months |
 | Crash or error reports (if added) | device model, OS version, app version, stack trace | fix crashes | Art. 6(1)(f) legitimate interest, or consent if the report contains an identifier | `<publisher must fill in>` | `<publisher must fill in>` |
+
+### 6.1 Guest account, cloud save and leaderboards in detail
+
+Nothing is sent until you press a button on the Online page or a "Submit score" button.
+
+- **Sign in as guest** creates an account with a random id. No name, e-mail address or device id is asked for or sent. A sign-in token is
+  stored in a separate file on your device, not in your save file.
+- **Sync progress** sends your progress: scores, statistics, experience, coins, unlocked looks, quests, rewards, achievements, level
+  results and the moves of your best runs. Settings, unfinished rounds and purchases are not sent.
+- **Submit score** sends the game mode, the score, the list of your moves, the board number or day, and a random id for this run. The server
+  replays the moves to check the score and keeps them. It also records when you submitted, to limit how often this can be done (kept up to
+  one day, then removed at your next submission).
+- **Public:** leaderboards show a display name (currently "Player" for everyone), the score, the number of pulses and the time of submission.
+  Your moves and your user id are not shown.
+- **Opening a leaderboard** contacts the server without your account.
+- Like every internet service, the server and its provider see your IP address.
+- **Delete account** on the Online page removes the account, the cloud save and your leaderboard entries. The progress on your device stays.
+- **Sign out** removes the sign-in from your device only. A guest account cannot be signed in to again, so delete it instead if you want its
+  data removed. After uninstalling without deleting, ask the contact below; the publisher may not be able to tell which account was yours.
 
 International transfers: if a recipient is outside the EU/EEA, the publisher must name the safeguard (adequacy decision or standard
 contractual clauses) here: `<publisher must fill in>`.
@@ -114,11 +133,32 @@ Jede Funktion wird hier und in der Store-Beschreibung beschrieben, bevor sie ers
 
 | Funktion | Betroffene Daten | Zweck | Rechtsgrundlage (DSGVO) | Empfänger / Auftragsverarbeiter | Speicherdauer |
 |---|---|---|---|---|---|
-| Konto, Cloud-Speicherstand, Bestenlisten, Daily-Pulse-Rangliste | anonyme oder E-Mail-basierte Nutzerkennung, selbst gewählter Anzeigename, Punktestände, Spielstand | die von dir gewünschte Funktion bereitstellen | Art. 6 Abs. 1 lit. b (Vertragserfüllung) | Hosting-Anbieter des Backends (`<Herausgeber ergänzen>`, zum Beispiel ein verwalteter Datenbank-Dienst) mit Auftragsverarbeitungsvertrag | bis du das Konto löschst oder die Löschung verlangst; Bestenlisten-Einträge werden mit dem Konto entfernt |
+| Gastkonto, Cloud-Speicherstand, Bestenlisten, Daily-Pulse-Rangliste (Einzelheiten unten) | zufällige Nutzerkennung, Fortschrittsdaten, eingereichte Punktestände mit ihren Zügen, IP-Adresse | die von dir gewünschte Funktion bereitstellen | Art. 6 Abs. 1 lit. b (Vertragserfüllung) | Hosting-Anbieter des Backends (`<Herausgeber ergänzen>`, zum Beispiel ein verwalteter Datenbank-Dienst) mit Auftragsverarbeitungsvertrag | bis du das Konto löschst oder die Löschung verlangst; Bestenlisten-Einträge werden mit dem Konto entfernt; Server-Protokolle `<Herausgeber ergänzen>` |
 | Belohnungs-Werbung | Werbe-ID (wenn du es erlaubst), IP-Adresse, Geräte- und App-Angaben, die das Werbenetzwerk verarbeitet; aus der IP-Adresse abgeleiteter ungefährer Standort | optionale Anzeige gegen eine Belohnung im Spiel | Art. 6 Abs. 1 lit. a (Einwilligung), vor der ersten Anzeige abgefragt, in den Einstellungen widerrufbar | Werbenetzwerk `<Herausgeber ergänzen>` | nach den Vorgaben des Werbenetzwerks, Link ergänzen |
 | Käufe (zum Beispiel „Werbung entfernen“ oder ein Kosmetik-Pass) | Kaufbeleg, Produktkennung, Transaktionskennung | Gekauftes freischalten, Missbrauch verhindern, Käufe wiederherstellen | Art. 6 Abs. 1 lit. b; Art. 6 Abs. 1 lit. f zur Betrugsvermeidung | Apple oder Google als Store-Betreiber; unser Prüfserver | solange es für gesetzliche Aufbewahrungspflichten nötig ist (in manchen Ländern bis zu 10 Jahre) |
 | Optionale Analyse | pseudonyme Ereignisse aus einer festen Liste (Spielmodus, Punktzahl, Anzahl Pulse, Kettenlänge, Dauer, Tutorial beendet, Level-Ergebnis, genutzter Spezialstein). Keine Nutzer- oder Gerätekennung, kein Freitext | Balance verbessern und Fehler finden | Art. 6 Abs. 1 lit. a (Einwilligung), standardmäßig aus, in den Einstellungen schaltbar | Analyse-Endpunkt `<Herausgeber ergänzen>` | `<Herausgeber ergänzen>`, empfohlen 12 Monate |
 | Absturz- oder Fehlerberichte (falls ergänzt) | Gerätemodell, Betriebssystem- und App-Version, Stacktrace | Abstürze beheben | Art. 6 Abs. 1 lit. f (berechtigtes Interesse), bei enthaltener Kennung Einwilligung | `<Herausgeber ergänzen>` | `<Herausgeber ergänzen>` |
+
+### 6.1 Gastkonto, Cloud-Speicherstand und Bestenlisten im Einzelnen
+
+Es wird nichts gesendet, bevor du auf der Online-Seite eine Schaltfläche oder „Punkte einreichen“ drückst.
+
+- **Als Gast anmelden** legt ein Konto mit zufälliger Kennung an. Es werden weder Name noch E-Mail-Adresse oder Gerätekennung abgefragt oder
+  gesendet. Ein Anmelde-Token wird in einer eigenen Datei auf deinem Gerät gespeichert, nicht in der Speicherdatei.
+- **Fortschritt synchronisieren** sendet deinen Fortschritt: Punktestände, Statistiken, Erfahrung, Münzen, freigeschaltete Looks, Aufträge,
+  Belohnungen, Erfolge, Level-Ergebnisse und die Züge deiner besten Runden. Einstellungen, unterbrochene Runden und Käufe werden nicht gesendet.
+- **Punkte einreichen** sendet Spielmodus, Punktzahl, die Liste deiner Züge, die Brettnummer oder den Tag und eine zufällige Kennung der Runde.
+  Der Server spielt die Züge zur Prüfung nach und speichert sie. Er merkt sich auch den Zeitpunkt der Einreichung, um die Häufigkeit zu
+  begrenzen (höchstens einen Tag, gelöscht bei deiner nächsten Einreichung).
+- **Öffentlich:** Bestenlisten zeigen einen Anzeigenamen (derzeit für alle „Player“), die Punktzahl, die Anzahl der Pulse und den Zeitpunkt
+  der Einreichung. Deine Züge und deine Nutzerkennung werden nicht angezeigt.
+- **Eine Bestenliste öffnen** kontaktiert den Server ohne dein Konto.
+- Wie bei jedem Internetdienst sehen der Server und sein Anbieter deine IP-Adresse.
+- **Konto löschen** auf der Online-Seite entfernt das Konto, den Cloud-Speicherstand und deine Bestenlisten-Einträge. Der Fortschritt auf deinem
+  Gerät bleibt.
+- **Abmelden** entfernt nur die Anmeldung von deinem Gerät. In ein Gastkonto kann man sich nicht erneut anmelden; lösche es deshalb, wenn seine
+  Daten entfernt werden sollen. Nach einer Deinstallation ohne Löschung wende dich an den Kontakt unten; der Herausgeber kann dein Konto unter
+  Umständen nicht zuordnen.
 
 Datenübermittlung in Drittländer: Hat ein Empfänger seinen Sitz außerhalb der EU/des EWR, muss der Herausgeber hier die Garantie nennen (Angemessenheitsbeschluss oder
 Standardvertragsklauseln): `<Herausgeber ergänzen>`.
@@ -135,4 +175,6 @@ Fragen und Anliegen: `privacy@<your-domain>`.
 - [ ] Publish at a public HTTPS URL; enter it in Play Console (Data safety / App content) and App Store Connect (Privacy Policy URL).
 - [ ] Make sure the in-app Privacy text (`scripts/ui/screens.gd`, constant `PRIVACY`) matches this text.
 - [ ] When any section 6 feature is switched on: update this text first, update the Data safety form and the Apple privacy label, add a consent screen, then release.
+- [ ] Before shipping the online features: add an age check or limit for players below the age of digital consent (section 4 promises it; NOT
+  IMPLEMENTED), and confirm the server log and backup retention with the hosting provider.
 - [ ] Imprint (Impressum) is required for German publishers on the support or marketing website; it is not part of this file.
