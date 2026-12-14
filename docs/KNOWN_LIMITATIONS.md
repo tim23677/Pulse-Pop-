@@ -14,13 +14,6 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
 - Store texts are drafts. No store screenshots from real devices, no published privacy or support page.
 - Haptics, audio output, touch, safe areas and frame rate were never tried on a device.
 
-## Performance
-Measured headless on a two-core Linux container, not on a phone:
-- Writing the save file takes about 5 ms (36 KB, five long replays), so it is still written after every move.
-- Building all sounds and the music at start takes about 180 ms. No precomputed audio files are shipped.
-- Creating the particles for 49 cleared stones takes about 1.5 ms, eight score labels about 4 ms. Nothing is pooled.
-  Rendering cost and frame rate were not measured.
-
 ## Online features
 - Supabase: migrations 0001 to 0006, the Edge Functions `submit-score` and `verify-purchase`, the client (guest sign-in,
   cloud sync, submission, leaderboards, display name, e-mail recovery, account deletion) and the online page are IMPLEMENTED and TESTED locally (local Postgres, mocks, a stub server).

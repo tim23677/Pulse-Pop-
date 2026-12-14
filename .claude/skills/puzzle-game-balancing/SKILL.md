@@ -23,7 +23,7 @@ below.
 - `godot --headless --path . -s tools/solve_challenges.gd -- 40` re-solves challenges (width 40; pass `-- 80
   7,13` to widen for
   specific ids) and rewrites `scripts/data/challenge_solutions.gd`. Unsolved ids are listed in
-docs/FINAL_AUDIT.md.
+docs/KNOWN_LIMITATIONS.md.
 - `PULSE_SIM_GAMES=10000 godot --headless --path . -s tests/run_tests.gd` for bigger random runs.
   `tools/bench.gd` for cost.
 

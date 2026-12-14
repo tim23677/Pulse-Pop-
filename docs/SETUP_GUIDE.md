@@ -18,9 +18,6 @@ Needs a Mac runner, Xcode, an Apple developer account, a bundle id, a signing ce
 Without them an iOS export is unsigned and must not be described as a release build.
 
 ## Supabase (optional)
-1. Create your own Supabase project. Apply backend/supabase/migrations/0001_init.sql.
-2. Enable anonymous sign-ins in Authentication if guest accounts should work.
-3. Put the project URL and the public anon key into `user://online_config.json` on the device as `{"url": "...", "anon_key": "..."}`.
-   The anon key is public by design. The service role key must never be put into the game or this repository.
-4. Leaderboards stay empty until you add a server component that replays `tap_log` with the game rules and marks rows verified.
-   That component does not exist yet.
+See BACKEND_SETUP.md for migrations, functions, secrets and e-mail. Put the project URL and the public anon key into
+`user://online_config.json` on the device as `{"url": "...", "anon_key": "..."}`. The anon key is public by design. The service role
+key must never be put into the game or this repository.

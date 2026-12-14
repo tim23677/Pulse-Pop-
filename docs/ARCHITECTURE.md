@@ -6,10 +6,10 @@ scripts/gameplay/   PulseGame (pure rules, RefCounted, no nodes), GameModes, Pul
 scripts/data/       Challenges, Bosses (both with replayable solutions), Events, Achievements, Cosmetics, Tutorial, HelpTexts
 scripts/systems/    save_data.gd (autoload "Save"), Inventory, Progression, audio_manager.gd (autoload "Sfx")
 scripts/services/   AdPolicy, AdService, PurchaseService, Analytics, SaveMerge, OnlineService (all optional, off by default)
-scripts/ui/         main, screens, game_screen, tutorial_screen, board_view, stone_node, ring_fx, background_fx, ui_kit
+scripts/ui/         main, screens (one file per page in pages/), game_screen (HUD, overlays, replay, saving in game/), tutorial_screen, board_view, stone_node, ring_fx, background_fx, ui_kit
 tests/              run_tests.gd and suite_*.gd (unit and simulation), ui_smoke.tscn, shots.tscn (screenshots)
 tools/              run_all_tests.sh, security_check.sh, solve_challenges.gd
-backend/supabase/   migrations 0001 and 0002, Edge Function submit-score with a TypeScript port of the rules (not deployed)
+backend/supabase/   migrations 0001 to 0006, Edge Functions submit-score (TypeScript port of the rules) and verify-purchase (not deployed)
 ```
 
 ## Rules and presentation are separate

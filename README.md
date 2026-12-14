@@ -6,7 +6,7 @@ The game runs fully offline. Rules: docs/GAMEPLAY_RULES.md. Architecture: docs/A
 Modes: Classic, Daily Pulse (same board for everyone each day), Time Attack, Endless, Zen, Survival, 60 Challenges, 5 bosses, weekly and boss events. Eleven
 special stones, move preview, undo, hint, tutorial, achievements, quests, seasons, cosmetics, local statistics. English and German.
 
-Current state and open points: docs/ULTIMATE_FINAL_AUDIT.md.
+Current state and open points: docs/STATUS.md.
 
 ## Run and test
 ```
