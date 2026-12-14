@@ -1,21 +1,65 @@
 class_name SuiteOnline
 extends RefCounted
-## Cloud save merge and the online service with a mock transport (no network).
+## Cloud save merge and the online service with a mock transport (no network). run() finishes synchronously
+## because the mock never suspends the caller for good. run_http() needs the node stub server and frames; it is
+## started by tests/online_http_test.gd.
+
+const SESSION := "user://test_online_session.json"
+const CONFIG := "user://test_online_config.json"
+const SAVE := "user://test_online_save.dat"
+const URL := "https://example.invalid"
 
 
 class MockTransport:
 	extends OnlineService.Transport
+	signal release
 	var reachable := true
+	var hold := false
 	var server_revision := 0
 	var server_payload: Dictionary = {}
 	var requests: Array = []
+	var issued := 0
+	var valid_token := ""
+	var refresh_reply: Dictionary = {}
+	var delete_status := 204
+	var submit_reply := {"status": 200, "body": {"status": "recorded", "verified": true}}
+
+	func _session() -> Dictionary:
+		issued += 1
+		valid_token = "access-%d" % issued
+		return {
+			"status": 200,
+			"body":
+			{
+				"access_token": valid_token,
+				"refresh_token": "refresh-%d" % issued,
+				"expires_in": 3600
+			}
+		}
 
 	func request(method: String, url: String, headers: Dictionary, body: Variant) -> Dictionary:
 		requests.append({"method": method, "url": url, "headers": headers, "body": body})
+		if hold:
+			await release
 		if not reachable:
 			return {"status": 0, "body": null}
 		if url.ends_with("/auth/v1/signup"):
-			return {"status": 200, "body": {"access_token": "tok"}}
+			return _session()
+		if url.contains("/auth/v1/token"):
+			return refresh_reply if not refresh_reply.is_empty() else _session()
+		if url.contains("/rest/v1/leaderboard"):
+			return {
+				"status": 200,
+				"body": [{"display_name": "A", "score": 10}, {"display_name": 5}, "junk"]
+			}
+		if headers["Authorization"] != "Bearer " + valid_token:
+			return {"status": 401, "body": {"message": "bad jwt"}}
+		if url.contains("/auth/v1/logout"):
+			return {"status": 204, "body": null}
+		if url.ends_with("/rpc/delete_my_account"):
+			return {"status": delete_status, "body": null}
+		if url.ends_with("/functions/v1/submit-score"):
+			return submit_reply
 		if url.contains("/rest/v1/saves"):
 			if server_revision == 0:
 				return {"status": 200, "body": []}
@@ -28,22 +72,34 @@ class MockTransport:
 			server_revision += 1
 			server_payload = body["data"]
 			return {"status": 200, "body": server_revision}
-		if url.contains("/rest/v1/leaderboard"):
-			return {"status": 200, "body": [{"display_name": "A", "score": 10}]}
 		return {"status": 404, "body": null}
 
 
 func _svc(tr: MockTransport) -> OnlineService:
 	var s := OnlineService.new()
 	s.transport = tr
-	s.base_url = "https://example.invalid"
+	s.session_path = SESSION
+	s.base_url = URL
 	s.anon_key = "anon-test-value"
 	return s
 
 
+func _wipe() -> void:
+	for p in [SESSION, SESSION + ".tmp", CONFIG, SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
 func run(t: Object) -> void:
+	_wipe()
 	_merge(t)
-	_service(t)
+	_urls_and_config(t)
+	await _service(t)
+	await _session_tests(t)
+	await _sync_tests(t)
+	await _account_tests(t)
+	await _score_tests(t)
+	_wipe()
 
 
 func _merge(t: Object) -> void:
@@ -81,59 +137,405 @@ func _merge(t: Object) -> void:
 	t.check(int(a["highscores"]["classic"]) == 100, "inputs are not modified")
 
 
+func _jwt(role: String) -> String:
+	var claims := Marshalls.utf8_to_base64(JSON.stringify({"role": role}))
+	return "h." + claims.replace("+", "-").replace("/", "_").rstrip("=") + ".s"
+
+
+func _write_config(url: String, key: String) -> void:
+	var f := FileAccess.open(CONFIG, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"url": url, "anon_key": key}))
+	f.close()
+
+
+func _urls_and_config(t: Object) -> void:
+	print("[online config]")
+	for url in [
+		"https://abc.supabase.co",
+		"http://localhost:54321",
+		"http://127.0.0.1:8000/x?y=1",
+		"http://[::1]:9"
+	]:
+		t.check(OnlineService.is_allowed_url(url), "allowed url " + url)
+	for url in [
+		"http://abc.supabase.co",
+		"http://127.0.0.1.example.com",
+		"http://localhost.example.com",
+		"http://localhost@example.com",
+		"http://localhost:80@example.com",
+		"ftp://localhost",
+		"https://a b.com",
+		"abc.supabase.co",
+		""
+	]:
+		t.check(not OnlineService.is_allowed_url(url), "refused url '%s'" % url)
+	t.check(OnlineService.is_public_key("sb_publishable_abc"), "publishable key accepted")
+	t.check(OnlineService.is_public_key(_jwt("anon")), "anon jwt accepted")
+	t.check(not OnlineService.is_public_key(_jwt("service_role")), "privileged jwt refused")
+	t.check(not OnlineService.is_public_key("sb_secret_" + "abc"), "secret key refused")
+	t.check(not OnlineService.is_public_key("a\r\nX-Evil: 1"), "key with line breaks refused")
+	var s := OnlineService.new()
+	t.check(
+		not s.load_config("user://does_not_exist.json") and not s.configured(),
+		"no file: not configured"
+	)
+	_write_config("http://abc.supabase.co", "k")
+	t.check(not s.load_config(CONFIG) and not s.configured(), "plain http server: not configured")
+	_write_config("https://abc.supabase.co", "sb_secret_" + "abc")
+	t.check(
+		not s.load_config(CONFIG) and not s.configured(), "secret key in the config: not configured"
+	)
+	_write_config("https://abc.supabase.co/", "sb_publishable_abc")
+	t.check(s.load_config(CONFIG) and s.base_url == "https://abc.supabase.co", "valid config loads")
+
+
 func _service(t: Object) -> void:
 	print("[online service]")
 	var tr := MockTransport.new()
 	var s := _svc(tr)
-	t.check(not OnlineService.new().configured(), "unconfigured service is disabled")
+	var off := OnlineService.new()
+	off.transport = tr
+	t.check(not off.configured(), "unconfigured service is disabled")
+	var refused: Dictionary = await off.sign_in_anonymously()
 	t.check(
-		OnlineService.new().sign_in_anonymously()["reason"] == "not_configured",
-		"unconfigured sign-in refused without network call"
+		refused["reason"] == "not_configured" and tr.requests.is_empty(),
+		"unconfigured: no network call"
 	)
-	t.check(not bool(s.download_save()["ok"]), "no cloud access before sign-in")
-	t.check(bool(s.sign_in_anonymously()["ok"]), "anonymous sign-in")
+	var early: Dictionary = await s.download_save()
+	t.check(not early["ok"] and tr.requests.is_empty(), "no cloud access before sign-in")
+	var signed: Dictionary = await s.sign_in_anonymously()
+	t.check(signed["ok"] and s.signed_in(), "anonymous sign-in")
+	await s.sign_in_anonymously()
+	t.check(tr.requests.size() == 1, "a signed-in player never gets a second guest account")
+	var lb: Dictionary = await s.fetch_leaderboard("daily", "20600")
+	t.check(lb["ok"] and lb["rows"].size() == 1, "malformed leaderboard rows are dropped")
+	t.check(
+		String(tr.requests[-1]["url"]).contains("mode=eq.daily"), "daily board filters its mode"
+	)
+	t.check(
+		tr.requests[-1]["headers"]["Authorization"] == "Bearer anon-test-value",
+		"leaderboard is read without the player's token"
+	)
+	await s.fetch_leaderboard("weekly", "3", 10, "endless")
+	t.check(String(tr.requests[-1]["url"]).contains("mode=eq.endless"), "modes are not mixed")
+	tr.reachable = false
+	var lost: Dictionary = await s.fetch_leaderboard("daily", "20600")
+	t.check(not lost["ok"] and lost["reason"] == "offline", "leaderboard offline")
+	var real := OnlineService.HttpTransport.new()
+	var plain: Dictionary = await real.request("GET", "http://example.invalid/", {}, null)
+	t.check(plain["error"] == "insecure_url", "real transport refuses plain http")
+
+
+func _session_tests(t: Object) -> void:
+	print("[online session]")
+	_wipe()
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	await s.sign_in_anonymously()
+	var stored := FileAccess.get_file_as_string(SESSION)
+	t.check(
+		stored.contains("refresh-1") and not stored.contains("access-1"),
+		"only the refresh token is stored"
+	)
+	var again := _svc(tr)
+	t.check(
+		again.load_session() and again.refresh_token == "refresh-1",
+		"session restored from its own file"
+	)
+	var elsewhere := _svc(tr)
+	elsewhere.base_url = "https://other.invalid"
+	t.check(
+		not elsewhere.load_session() and not elsewhere.signed_in(),
+		"token is not reused for another server"
+	)
+	var down: Dictionary = await again.download_save()
+	t.check(
+		down["ok"] and tr.requests[-2]["url"].contains("grant_type=refresh_token"),
+		"token renewed after restart"
+	)
+	t.check(
+		FileAccess.get_file_as_string(SESSION).contains("refresh-2"),
+		"rotated refresh token is stored"
+	)
+	again.expires_at = 1
+	var before := tr.requests.size()
+	await again.download_save()
+	t.check(
+		tr.requests.size() == before + 2 and again.access_token == "access-3",
+		"expired token is renewed first"
+	)
+	tr.valid_token = "revoked"
+	var retried: Dictionary = await again.download_save()
+	t.check(
+		retried["ok"] and again.access_token == "access-4",
+		"a 401 renews the token and repeats once"
+	)
+	again.expires_at = 1
+	tr.reachable = false
+	var off: Dictionary = await again.download_save()
+	t.check(off["reason"] == "offline" and again.signed_in(), "offline renewal keeps the session")
+	tr.reachable = true
+	tr.refresh_reply = {"status": 401, "body": {"message": "Invalid API key"}}
+	await again.download_save()
+	t.check(again.signed_in(), "a refused api key does not throw the account away")
+	tr.refresh_reply = {"status": 400, "body": {"error_code": "refresh_token_not_found"}}
+	var dead: Dictionary = await again.download_save()
+	t.check(
+		dead["reason"] == "session_expired" and not again.signed_in(), "dead session is cleared"
+	)
+	t.check(not FileAccess.file_exists(SESSION), "dead session file removed")
+
+
+func _sync_tests(t: Object) -> void:
+	print("[online sync]")
+	_wipe()
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	await s.sign_in_anonymously()
 	var local := SaveStore.default_data()
 	local["xp"] = 1000
-	var r1 := s.sync(local, 0)
-	t.check(
-		bool(r1["ok"]) and int(r1["revision"]) == 1 and not bool(r1["merged"]), "first sync uploads"
-	)
+	local["settings"]["language"] = "de"
+	local["daily_run"] = {"mode": "daily"}
+	local["entitlements"]["products"]["remove_ads"] = true
+	var r1: Dictionary = await s.sync(local, 0)
+	t.check(r1["ok"] and int(r1["revision"]) == 1 and not r1["merged"], "first sync uploads")
+	var private := false
+	for key in OnlineService.LOCAL_ONLY_KEYS:
+		private = private or tr.server_payload.has(key)
+	t.check(not private, "settings, unfinished rounds and purchases are not uploaded")
 	# another device uploads, then this device syncs with a stale revision
 	var other := SaveStore.default_data()
 	other["xp"] = 3000
 	other["achievements"]["first_pulse"] = true
+	other["entitlements"]["products"]["season_pass"] = true
 	tr.server_payload = other
 	tr.server_revision = 2
-	var r2 := s.sync(local, 1)
+	var r2: Dictionary = await s.sync(local, 1)
 	t.check(
 		(
-			bool(r2["ok"])
-			and bool(r2["merged"])
+			r2["ok"]
+			and r2["merged"]
 			and int(r2["data"]["xp"]) == 3000
 			and r2["data"]["achievements"].has("first_pulse")
 		),
 		"stale revision is merged, not overwritten"
 	)
 	t.check(int(r2["revision"]) == 3, "merged result uploaded with the new revision")
-	tr.reachable = false
-	var r3 := s.sync(local, 3)
 	t.check(
-		not bool(r3["ok"]) and r3["reason"] == "offline" and r3["data"] == local,
+		r2["data"]["settings"]["language"] == "de" and r2["data"]["daily_run"] == {"mode": "daily"},
+		"a merge keeps this device's settings and unfinished daily round"
+	)
+	t.check(
+		not r2["data"]["entitlements"]["products"].has("season_pass"),
+		"a cloud save cannot grant a purchase"
+	)
+	var reset: Dictionary = await s.sync(SaveStore.default_data(), 3)
+	t.check(
+		int(reset["data"]["xp"]) == 3000,
+		"a reset or damaged local save does not destroy the cloud save"
+	)
+	tr.server_payload = {"version": SaveStore.FORMAT_VERSION + 1, "xp": 9}
+	var newer: Dictionary = await s.sync(local, 0)
+	t.check(
+		newer["reason"] == "newer_version" and tr.server_payload["xp"] == 9,
+		"newer cloud save left alone"
+	)
+	tr.server_payload = other
+	tr.reachable = false
+	var r3: Dictionary = await s.sync(local, 3)
+	t.check(
+		not r3["ok"] and r3["reason"] == "offline" and r3["data"] == local,
 		"offline: local data untouched"
 	)
 	tr.reachable = true
-	var up := s.upload_save(local, 99)
+	var up: Dictionary = await s.upload_save(local, 99)
+	t.check(not up["ok"] and up["reason"] == "conflict", "wrong expected revision reports conflict")
+	var store := SaveStore.new()
+	store.path = SAVE
+	store.data = SaveStore.default_data()
+	var before := JSON.stringify(store.data)
+	var result: Dictionary = await s.sync(store.data.duplicate(true))
 	t.check(
-		not bool(up["ok"]) and up["reason"] == "conflict",
-		"wrong expected revision reports conflict"
+		s.apply_sync(store, before, result) and int(store.data["xp"]) == 3000, "sync result stored"
 	)
-	var lb := s.fetch_leaderboard("daily", "20600")
-	t.check(bool(lb["ok"]) and lb["rows"].size() == 1, "leaderboard rows returned")
-	t.check(String(tr.requests[-1]["url"]).contains("mode=eq.daily"), "daily board filters its mode")
-	s.fetch_leaderboard("weekly", "3", 10, "endless")
-	t.check(String(tr.requests[-1]["url"]).contains("mode=eq.endless"), "modes are not mixed")
+	t.check(s.save_revision == int(result["revision"]), "revision remembered after storing")
+	var restored := _svc(tr)
+	restored.load_session()
+	t.check(restored.save_revision == s.save_revision, "revision survives a restart")
+	store.data["xp"] = 4000
+	t.check(
+		not s.apply_sync(store, before, result) and int(store.data["xp"]) == 4000,
+		"progress made during a sync is not replaced"
+	)
+	store.free()
+
+
+func _account_tests(t: Object) -> void:
+	print("[online account]")
+	_wipe()
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	await s.sign_in_anonymously()
+	tr.delete_status = 500
+	var failed: Dictionary = await s.delete_account()
+	t.check(
+		failed["reason"] == "server_error" and s.signed_in(), "failed deletion keeps the account"
+	)
+	tr.delete_status = 204
+	var gone: Dictionary = await s.delete_account()
+	t.check(
+		gone["ok"] and not s.signed_in() and not FileAccess.file_exists(SESSION), "account deleted"
+	)
+	t.check(
+		tr.requests[-1]["url"].ends_with("/rest/v1/rpc/delete_my_account"), "deletion uses the rpc"
+	)
+	await s.sign_in_anonymously()
+	var out: Dictionary = await s.sign_out()
+	t.check(out["ok"] and out["server_reached"] and not s.signed_in(), "sign out")
+	await s.sign_in_anonymously()
+	tr.reachable = false
+	out = await s.sign_out()
+	t.check(
+		out["ok"] and not out["server_reached"] and not FileAccess.file_exists(SESSION),
+		"sign out offline"
+	)
+	tr.reachable = true
+	# while one operation waits for the server, a second one is refused
+	tr.hold = true
+	s.sign_in_anonymously()
+	var count := tr.requests.size()
+	var second: Dictionary = await s.sign_in_anonymously()
+	t.check(
+		s.busy and second["reason"] == "busy" and tr.requests.size() == count,
+		"no parallel operations"
+	)
+	tr.hold = false
+	tr.release.emit()
+	t.check(not s.busy and s.signed_in(), "the held operation completes")
+
+
+func _finished_game(mode: String, seed_value: int) -> PulseGame:
+	var g := PulseGame.new()
+	g.setup(seed_value, GameModes.config(mode))
+	while not g.game_over:
+		var cell := g.suggest()
+		if cell.x < 0:
+			break
+		g.apply_pulse(cell.x, cell.y)
+	return g
+
+
+func _score_tests(t: Object) -> void:
+	print("[online scores]")
+	_wipe()
+	var g := _finished_game("classic", 1234)
+	var run_data := OnlineService.ranked_run("classic", g)
+	var body := OnlineService.build_submission(run_data)
+	var keys := body.keys()
+	keys.sort()
+	t.check(
+		keys == ["mode", "rules_version", "run_nonce", "score", "seed", "tap_log"], "classic fields"
+	)
+	t.check(
+		body["seed"] == 1234 and body["score"] == g.score and body["tap_log"] == g.tap_log,
+		"run values"
+	)
+	var uuid := RegEx.create_from_string(
+		"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+	)
+	t.check(uuid.search(body["run_nonce"]) != null, "run_nonce is a random uuid")
+	t.check(
+		run_data["run_nonce"] != OnlineService.ranked_run("classic", g)["run_nonce"],
+		"one nonce per run"
+	)
+	var daily := OnlineService.build_submission(OnlineService.ranked_run("daily", g, 20800))
+	t.check(daily["day"] == 20800 and not daily.has("seed"), "daily sends the day, never a seed")
+	for bad in [{"mode": "zen"}, {"tap_log": []}, {"tap_log": [49]}, {"score": -1}, {"seed": -1}]:
+		var broken := run_data.duplicate(true)
+		broken.merge(bad, true)
+		t.check(OnlineService.build_submission(broken).is_empty(), "refused locally: %s" % str(bad))
+	t.check(
+		(
+			OnlineService.offers_submission("endless")
+			and not OnlineService.offers_submission("time_attack")
+		),
+		"time attack is not offered"
+	)
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	var anon: Dictionary = await s.submit_score(run_data)
+	t.check(
+		anon["reason"] == "not_signed_in" and tr.requests.is_empty(),
+		"no submission without sign-in"
+	)
+	await s.sign_in_anonymously()
+	var ok: Dictionary = await s.submit_score(run_data)
+	t.check(ok["ok"] and ok["status"] == "recorded" and ok["verified"], "submission recorded")
+	t.check(tr.requests[-1]["url"] == URL + "/functions/v1/submit-score", "submit-score endpoint")
+	t.check(tr.requests[-1]["body"] == body, "body is exactly the built submission")
+	tr.submit_reply = {"status": 409, "body": {"error": "duplicate_run"}}
+	var dup: Dictionary = await s.submit_score(run_data)
+	t.check(dup["reason"] == "duplicate_run", "duplicate reported")
+	tr.submit_reply = {"status": 429, "body": {"error": "rate_limited"}}
+	var limited: Dictionary = await s.submit_score(run_data)
+	t.check(limited["reason"] == "rate_limited", "rate limit reported")
+	tr.submit_reply = {"status": 422, "body": {"error": "<script>"}}
+	var odd: Dictionary = await s.submit_score(run_data)
+	t.check(odd["reason"] == "rejected", "unknown server text is not passed on")
 	var leaked := false
 	for req in tr.requests:
 		if "service_role" in str(req["headers"]).to_lower():
 			leaked = true
 	t.check(not leaked, "no service role credential is ever sent by the client")
+
+
+## Real requests against tests/online_stub_server.mjs, which runs the server's own submit-score handler.
+func run_http(t: Object, base: String) -> void:
+	print("[online http]")
+	_wipe()
+	var http := OnlineService.HttpTransport.new()
+	http.timeout_seconds = 1.0
+	http.max_body_bytes = 4096
+	var echo: Dictionary = await http.request("POST", base + "/echo", {"X-Test": "1"}, {"a": 1})
+	t.check(
+		(
+			echo["status"] == 200
+			and echo["body"]["method"] == "POST"
+			and echo["body"]["header"] == "1"
+		),
+		"POST with header reaches the server"
+	)
+	t.check(echo["body"]["body"] == '{"a":1}', "body sent as JSON")
+	var empty: Dictionary = await http.request("POST", base + "/empty", {}, {})
+	t.check(empty["status"] == 204 and empty["body"] == null, "204 without body")
+	var text: Dictionary = await http.request("GET", base + "/notjson", {}, null)
+	t.check(text["status"] == 200 and text["body"] == null, "non JSON body becomes null")
+	var big: Dictionary = await http.request("GET", base + "/big", {}, null)
+	t.check(big["status"] == 0 and big["error"] == "too_large", "response size limit")
+	var slow: Dictionary = await http.request("GET", base + "/slow", {}, null)
+	t.check(slow["status"] == 0 and slow["error"] == "timeout", "timeout")
+	var moved: Dictionary = await http.request("GET", base + "/redirect", {}, null)
+	t.check(moved["status"] == 302, "redirects are not followed")
+	var down: Dictionary = await http.request("GET", "http://127.0.0.1:1/", {}, null)
+	t.check(down["status"] == 0, "nobody listening counts as no connection")
+
+	var s := OnlineService.new()
+	s.transport = OnlineService.HttpTransport.new()
+	s.session_path = SESSION
+	s.base_url = base
+	s.anon_key = "anon-test-value"
+	var signed: Dictionary = await s.sign_in_anonymously()
+	t.check(signed["ok"], "sign-in over http")
+	var day := SaveStore.day_number()
+	for mode in ["classic", "daily", "endless", "survival"]:
+		var g := _finished_game(mode, SaveStore.daily_seed(day) if mode == "daily" else 98765)
+		var sent: Dictionary = await s.submit_score(OnlineService.ranked_run(mode, g, day))
+		t.check(
+			sent["ok"] and sent.get("status") == "recorded",
+			"the server's verifier accepts a %s run (%s)" % [mode, str(sent)]
+		)
+	var cheat := OnlineService.ranked_run("classic", _finished_game("classic", 5))
+	cheat["score"] += 10
+	var caught: Dictionary = await s.submit_score(cheat)
+	t.check(caught["reason"] == "score_mismatch", "a changed score is refused")
+	_wipe()
