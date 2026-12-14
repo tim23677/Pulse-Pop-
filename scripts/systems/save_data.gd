@@ -11,7 +11,8 @@ signal changed
 
 const FORMAT_VERSION := 2
 const MAGIC := "PULSEPOP"
-const MODES := ["classic", "daily", "time_attack", "endless", "challenge"]
+const MODES := ["classic", "daily", "time_attack", "endless", "zen", "survival", "challenge", "boss"]
+const MAX_REPLAY_TAPS := 400
 
 var path := "user://pulse_pop_save.dat"
 var legacy_path := "user://pulse_pop_save.json"
@@ -28,14 +29,18 @@ static func default_data() -> Dictionary:
 	return {
 		"version": FORMAT_VERSION,
 		"settings": {"music": 0.5, "sfx": 0.8, "mute": false, "vibration": true, "low_fx": false, "reduce_motion": false,
-			"perf": "auto", "analytics_consent": false, "tutorial_done": false},
+			"perf": "auto", "analytics_consent": false, "tutorial_done": false, "language": "auto", "colorblind": false,
+			"high_contrast": false, "text_scale": 1.0},
 		"stats": {
 			"rounds": 0, "pulses": 0, "cleared": 0, "total_score": 0, "best_score": 0, "best_chain": 0,
 			"total_time": 0.0, "longest_run": 0.0, "challenges_won": 0, "perfect_total": 0, "specials": 0,
 			"daily_streak": 0, "best_streak": 0, "daily_played": 0, "last_daily": -1,
-			"endless_best_pulses": 0, "time_best": 0, "level": 1,
+			"endless_best_pulses": 0, "time_best": 0, "level": 1, "best_pulse": 0, "zen_rounds": 0, "survival_best_pulses": 0,
+			"bosses_won": 0, "great_pulses": 0,
 		},
-		"highscores": {"classic": 0, "time_attack": 0, "endless": 0},
+		"highscores": {"classic": 0, "time_attack": 0, "endless": 0, "zen": 0, "survival": 0},
+		"bosses": {},
+		"replays": {},
 		"daily_scores": {},
 		"xp": 0,
 		"achievements": {},
@@ -152,42 +157,182 @@ static func _migrate(d: Dictionary) -> void:
 ## Clamps values into valid ranges and drops entries of the wrong type, so that a hand-edited or
 ## damaged file cannot crash the game or produce negative numbers.
 static func _sanitize(d: Dictionary) -> void:
-	for k in d["stats"]:
-		var v: Variant = d["stats"][k]
-		if typeof(v) in [TYPE_INT, TYPE_FLOAT]:
-			if k != "last_daily":
-				d["stats"][k] = maxf(0.0, float(v)) if typeof(d["stats"][k]) == TYPE_FLOAT else maxi(0, int(v))
-	for m in d["highscores"]:
-		d["highscores"][m] = maxi(0, int(d["highscores"][m]))
-	d["xp"] = maxi(0, int(d["xp"]))
-	var s: Dictionary = d["settings"]
+	_sanitize_numbers(d)
+	_sanitize_settings(d["settings"])
+	_sanitize_collections(d)
+	_sanitize_quests(d)
+	_sanitize_resume(d)
+	_sanitize_replays(d)
+	var rw: Dictionary = d["rewards"]
+	for k in ["last_claim_day", "streak", "freezes", "max_day_seen"]:
+		rw[k] = _int_of(rw.get(k), -1 if k == "last_claim_day" else 0, -1 if k == "last_claim_day" else 0, 1000000)
+	rw["freezes"] = clampi(int(rw["freezes"]), 0, Progression.MAX_FREEZES)
+	var season: Dictionary = d["season"]
+	season["id"] = season["id"] if season.get("id") is String else ""
+	season["xp"] = _int_of(season.get("xp"), 0, 0, 100000000)
+	var claimed: Dictionary = {}
+	if season.get("claimed") is Dictionary:
+		for key in season["claimed"]:
+			if String(key).is_valid_int() and int(String(key)) >= 1 and int(String(key)) <= Progression.SEASON_TIERS:
+				claimed[String(key)] = true
+	season["claimed"] = claimed
+	var ent: Dictionary = d["entitlements"]
+	var products: Dictionary = {}
+	if ent.get("products") is Dictionary:
+		for key in ent["products"]:
+			if PurchaseService.PRODUCTS.has(key):
+				products[key] = true
+	ent["products"] = products
+	if not (ent.get("transactions") is Dictionary):
+		ent["transactions"] = {}
+	d["entitlements"] = {"products": products, "transactions": ent["transactions"]}
+
+
+static func _int_of(v: Variant, fallback: int, lo: int, hi: int) -> int:
+	if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)):
+		return clampi(int(v), lo, hi)
+	return fallback
+
+
+static func _sanitize_numbers(d: Dictionary) -> void:
+	var defaults := default_data()
+	for k in defaults["stats"]:
+		var v: Variant = d["stats"].get(k)
+		var is_float: bool = typeof(defaults["stats"][k]) == TYPE_FLOAT
+		if not (typeof(v) in [TYPE_INT, TYPE_FLOAT]) or not is_finite(float(v)):
+			d["stats"][k] = defaults["stats"][k]
+		elif k == "last_daily":
+			d["stats"][k] = clampi(int(v), -1, 10000000)
+		elif is_float:
+			d["stats"][k] = clampf(float(v), 0.0, 1.0e9)
+		else:
+			d["stats"][k] = clampi(int(v), 0, 2000000000)
+	for m in defaults["highscores"]:
+		d["highscores"][m] = _int_of(d["highscores"].get(m), 0, 0, PulseGame.MAX_SCORE)
+	d["xp"] = _int_of(d.get("xp"), 0, 0, 1000000000)
+	d["inventory"]["coins"] = _int_of(d["inventory"].get("coins"), 0, 0, 1000000000)
+
+
+static func _sanitize_settings(s: Dictionary) -> void:
+	var defaults: Dictionary = default_data()["settings"]
+	for k in defaults:
+		var v: Variant = s.get(k)
+		match typeof(defaults[k]):
+			TYPE_BOOL:
+				s[k] = v if typeof(v) == TYPE_BOOL else defaults[k]
+			TYPE_FLOAT:
+				s[k] = float(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)) else defaults[k]
+			_:
+				s[k] = v if v is String else defaults[k]
 	s["music"] = clampf(float(s["music"]), 0.0, 1.0)
 	s["sfx"] = clampf(float(s["sfx"]), 0.0, 1.0)
+	s["text_scale"] = clampf(float(s["text_scale"]), 1.0, 1.5)
 	if not (String(s["perf"]) in ["auto", "high", "low"]):
 		s["perf"] = "auto"
-	d["inventory"]["coins"] = maxi(0, int(d["inventory"]["coins"]))
+	if not (String(s["language"]) in ["auto", "en", "de"]):
+		s["language"] = "auto"
+
+
+static func _sanitize_collections(d: Dictionary) -> void:
 	var owned: Dictionary = {}
-	for id in d["inventory"]["owned"]:
-		if Cosmetics.ITEMS.has(id):
-			owned[id] = true
+	if d["inventory"].get("owned") is Dictionary:
+		for id in d["inventory"]["owned"]:
+			if Cosmetics.ITEMS.has(id):
+				owned[id] = true
 	d["inventory"]["owned"] = owned
+	if not (d["inventory"].get("equipped") is Dictionary):
+		d["inventory"]["equipped"] = {}
 	for cat in Cosmetics.CATEGORIES:
-		var eq: String = String(d["inventory"]["equipped"].get(cat, ""))
+		var eq: String = String(d["inventory"]["equipped"].get(cat, "")) if d["inventory"]["equipped"].get(cat) is String else ""
 		var it := Cosmetics.item(eq)
 		if it.is_empty() or it["cat"] != cat:
 			d["inventory"]["equipped"][cat] = Cosmetics.DEFAULTS[cat]
-	for id in d["achievements"].keys():
-		d["achievements"][id] = true
-	for id in d["challenges"].keys():
-		d["challenges"][id] = clampi(int(d["challenges"][id]), 0, 3)
-	var rw: Dictionary = d["rewards"]
-	rw["streak"] = maxi(0, int(rw["streak"]))
-	rw["freezes"] = clampi(int(rw["freezes"]), 0, Progression.MAX_FREEZES)
-	if not (d["resume"] is Dictionary):
+	var known := {}
+	for a in Achievements.LIST:
+		known[a[0]] = true
+	var ach: Dictionary = {}
+	if d.get("achievements") is Dictionary:
+		for id in d["achievements"]:
+			if known.has(id):
+				ach[id] = true
+	d["achievements"] = ach
+	var ch: Dictionary = {}
+	if d.get("challenges") is Dictionary:
+		for id in d["challenges"]:
+			if String(id).is_valid_int() and int(String(id)) >= 1 and int(String(id)) <= Challenges.COUNT:
+				ch[String(id)] = _int_of(d["challenges"][id], 0, 0, 3)
+	d["challenges"] = ch
+	var bosses: Dictionary = {}
+	if d.get("bosses") is Dictionary:
+		for id in d["bosses"]:
+			if String(id).is_valid_int() and int(String(id)) >= 1 and int(String(id)) <= Bosses.COUNT:
+				bosses[String(id)] = _int_of(d["bosses"][id], 0, 0, 3)
+	d["bosses"] = bosses
+	var daily: Dictionary = {}
+	if d.get("daily_scores") is Dictionary:
+		for day in d["daily_scores"]:
+			if String(day).is_valid_int():
+				daily[String(day)] = _int_of(d["daily_scores"][day], 0, 0, PulseGame.MAX_SCORE)
+	d["daily_scores"] = daily
+
+
+static func _sanitize_quests(d: Dictionary) -> void:
+	var q: Dictionary = d["quests"]
+	for scope in ["daily", "weekly"]:
+		var key := "day" if scope == "daily" else "week"
+		var block: Variant = q.get(scope)
+		var valid: bool = block is Dictionary and block.get("items") is Array and typeof(block.get(key)) in [TYPE_INT, TYPE_FLOAT]
+		var items: Array = []
+		if valid:
+			for it in block["items"]:
+				if it is Dictionary and it.get("id") is String and not Progression.quest_def(it["id"]).is_empty():
+					var def := Progression.quest_def(it["id"])
+					items.append({"id": it["id"], "progress": _int_of(it.get("progress"), 0, 0, int(def[4])),
+						"claimed": typeof(it.get("claimed")) == TYPE_BOOL and it["claimed"]})
+		if valid and items.size() == 3:
+			q[scope] = {key: int(block[key]), "items": items}
+		else:
+			q[scope] = {key: -1, "items": []}
+
+
+static func _sanitize_resume(d: Dictionary) -> void:
+	var r: Variant = d.get("resume")
+	if not (r is Dictionary) or r.is_empty():
 		d["resume"] = {}
-	for key in d["entitlements"]["products"].keys():
-		if not PurchaseService.PRODUCTS.has(key):
-			d["entitlements"]["products"].erase(key)
+		return
+	var ok: bool = r.get("mode") is String and String(r["mode"]) in MODES and r.get("game") is Dictionary and r.get("opts", {}) is Dictionary
+	if ok:
+		var probe := PulseGame.new()
+		ok = probe.from_dict(r["game"])
+	if not ok:
+		d["resume"] = {}
+		return
+	var opts: Dictionary = {}
+	for k in ["level", "day"]:
+		if r.get("opts", {}).has(k):
+			opts[k] = _int_of(r["opts"][k], 0, 0, 10000000)
+	d["resume"] = {"mode": r["mode"], "opts": opts, "game": r["game"], "elapsed": float(_int_of(r.get("elapsed"), 0, 0, 100000000)),
+		"time_left": clampf(float(r.get("time_left", 60.0)) if typeof(r.get("time_left")) in [TYPE_INT, TYPE_FLOAT] else 60.0, 0.0, 600.0)}
+
+
+static func _sanitize_replays(d: Dictionary) -> void:
+	var out: Dictionary = {}
+	if d.get("replays") is Dictionary:
+		for mode in d["replays"]:
+			var r: Variant = d["replays"][mode]
+			if not (mode in MODES and r is Dictionary and r.get("taps") is Array and r["taps"].size() <= MAX_REPLAY_TAPS):
+				continue
+			var taps: Array = []
+			var ok := true
+			for t in r["taps"]:
+				if typeof(t) in [TYPE_INT, TYPE_FLOAT] and int(t) >= -1 and int(t) < PulseGame.CELLS:
+					taps.append(int(t))
+				else:
+					ok = false
+			if ok:
+				out[mode] = {"seed": _int_of(r.get("seed"), 0, 0, 2147483647), "level": _int_of(r.get("level"), 0, 0, 1000),
+					"score": _int_of(r.get("score"), 0, 0, PulseGame.MAX_SCORE), "taps": taps}
+	d["replays"] = out
 
 
 # ---- saving ----------------------------------------------------------------------------------------------
@@ -304,12 +449,19 @@ func record_run(run: Dictionary) -> Dictionary:
 		stats["best_score"] = score
 	if int(run.get("chain", 0)) > int(stats["best_chain"]):
 		stats["best_chain"] = int(run["chain"])
+	stats["best_pulse"] = maxi(int(stats["best_pulse"]), int(run.get("best_pulse", 0)))
+	stats["great_pulses"] += int(run.get("great_pulses", 0))
 	match mode:
-		"classic", "time_attack", "endless":
+		"classic", "time_attack", "endless", "zen", "survival":
 			if score > int(data["highscores"][mode]):
 				data["highscores"][mode] = score
 				new_best = true
 				gained_xp += 25
+				_store_replay(mode, run)
+			if mode == "zen":
+				stats["zen_rounds"] += 1
+			if mode == "survival":
+				stats["survival_best_pulses"] = maxi(int(stats["survival_best_pulses"]), int(run["pulses"]))
 			if mode == "endless":
 				stats["endless_best_pulses"] = maxi(int(stats["endless_best_pulses"]), int(run["pulses"]))
 			if mode == "time_attack":
@@ -331,6 +483,16 @@ func record_run(run: Dictionary) -> Dictionary:
 				stats["daily_streak"] = 1
 			stats["last_daily"] = day
 			stats["best_streak"] = maxi(int(stats["best_streak"]), int(stats["daily_streak"]))
+		"boss":
+			if bool(run.get("won", false)):
+				var bid := str(int(run["challenge"]))
+				var old_boss: int = int(data["bosses"].get(bid, 0))
+				if old_boss == 0:
+					stats["bosses_won"] += 1
+					gained_xp += 60
+					coins += 40
+				data["bosses"][bid] = maxi(old_boss, int(run["stars"]))
+				gained_xp += int(run["stars"]) * 15
 		"challenge":
 			if bool(run.get("won", false)):
 				var cid := str(int(run["challenge"]))
@@ -363,6 +525,14 @@ func record_run(run: Dictionary) -> Dictionary:
 	return {"new_best": new_best, "xp": gained_xp, "coins": coins, "unlocked": unlocked, "level": level()}
 
 
+## Keeps the tap list of a personal best so that it can be watched again (only short runs, see MAX_REPLAY_TAPS).
+func _store_replay(mode: String, run: Dictionary) -> void:
+	var taps: Variant = run.get("taps")
+	if taps is Array and not taps.is_empty() and taps.size() <= MAX_REPLAY_TAPS:
+		data["replays"][mode] = {"seed": int(run.get("seed", 0)), "level": int(run.get("challenge", 0)), "score": int(run["score"]),
+			"taps": taps.duplicate()}
+
+
 func _achievement_stats() -> Dictionary:
 	var s: Dictionary = data["stats"].duplicate()
 	s["level"] = level()
@@ -390,7 +560,7 @@ func has_resume() -> bool:
 static func _merge_into(target: Dictionary, source: Dictionary) -> void:
 	for k in source:
 		if target.has(k) and target[k] is Dictionary and source[k] is Dictionary:
-			if target[k].is_empty() or k in ["owned", "daily_scores", "achievements", "challenges", "claimed", "resume", "products", "transactions"]:
+			if target[k].is_empty() or k in ["owned", "daily_scores", "achievements", "challenges", "claimed", "resume", "products", "transactions", "bosses", "replays"]:
 				target[k] = source[k].duplicate(true)
 			else:
 				_merge_into(target[k], source[k])

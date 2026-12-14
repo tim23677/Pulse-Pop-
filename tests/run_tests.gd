@@ -40,6 +40,7 @@ func _init() -> void:
 	SuiteSpecials.new().run(self)
 	SuiteRules2.new().run(self)
 	SuiteSave.new().run(self)
+	SuiteRobust.new().run(self)
 	SuiteTutorial.new().run(self)
 	SuiteServices.new().run(self)
 	SuiteOnline.new().run(self)
