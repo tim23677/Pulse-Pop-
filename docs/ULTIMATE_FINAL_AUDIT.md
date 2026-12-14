@@ -63,14 +63,17 @@ Jeder Bildschirm wird in beiden Sprachen bei normaler und großer Schrift auf ze
 Aufnahmen stammen aus einem virtuellen Display mit 1080x1920. Notches und Tablets wurden nicht geprüft.
 
 ## 12. Testergebnisse
-@@TESTS@@
+Voller Lauf auf Commit 5d06408 mit 10.000 Zufallsspielen (`docs/TEST_REPORT.md`): Einheiten- und Simulationstests
+1155 bestanden, 0 fehlgeschlagen. UI-Prüfung 165 bestanden. HTTP-Test des Online-Clients und Lint bestanden.
+Server-Tests 18 von 18, Datenbanktests bestanden, Security-Check ohne Befund, 104 Wochen- und 26 Boss-Events gewinnbar.
 
 ## 13. GitHub Actions
-@@CI@@
+Der Lauf für Commit 5d06408 war erfolgreich (Run 49272961494), einschließlich Server-, Datenbank- und Security-Schritt.
+Die Workflows für Android- und iOS-Release wurden nie ausgeführt.
 
 ## 14. Android
-Debug-APK mit targetSdk 36 gebaut (compileSdk 35, nur VIBRATE, arm64-v8a und armeabi-v7a, 16-KB-Ausrichtung), mit dem Stand
-vor den Events und dem Online-Client. Nicht installiert. Kein Release-Build mit eigenem Schlüssel.
+Debug-APK mit dem Endstand gebaut: targetSdk 36, compileSdk 35, nur VIBRATE, 16-KB-Ausrichtung. Nicht installiert.
+Kein Release-Build mit eigenem Schlüssel, das AAB wurde nach der Anhebung nicht neu gebaut.
 
 ## 15. iOS
 Nicht gebaut. Braucht macOS, Xcode und ein Apple-Entwicklerkonto.
