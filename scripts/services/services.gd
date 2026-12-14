@@ -4,4 +4,5 @@ extends RefCounted
 ## SDK adapters here. Tests swap in the test providers.
 
 static var ads := AdService.new()
+static var analytics := Analytics.new()
 static var purchases := PurchaseService.new()

@@ -131,8 +131,14 @@ msgstr "Hinterlege eine E-Mail, um dieses Konto auf einem anderen Gerät wiederh
 msgid "Adds 1 to the chain multiplier of that pop."
 msgstr "Erhöht den Kettenmultiplikator dieses Poppens um 1."
 
+msgid "Ads and analytics"
+msgstr "Werbung und Statistik"
+
 msgid "Already secured your account with an e-mail?"
 msgstr "Hast du dein Konto schon mit einer E-Mail gesichert?"
+
+msgid "Anonymous statistics"
+msgstr "Anonyme Statistik"
 
 msgid "Another device saved at the same time. Sync again."
 msgstr "Ein anderes Gerät hat gleichzeitig gespeichert. Synchronisiere nochmal."
@@ -217,6 +223,9 @@ msgstr "Bosse"
 
 msgid "Bosses defeated"
 msgstr "Bosse besiegt"
+
+msgid "Both are optional and off until you switch them on. The game works the same without them. You can change this later in Settings."
+msgstr "Beides ist freiwillig und aus, bis du es einschaltest. Das Spiel funktioniert ohne genauso. Du kannst das später in den Einstellungen ändern."
 
 msgid "Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
 msgstr "Gebaut mit Godot 4. Alle Klänge werden im Spiel erzeugt, alle Grafiken im Code gezeichnet."
@@ -764,6 +773,9 @@ msgstr "Keine Saisonbelohnungen offen"
 msgid "No undo, no refunds, high score target."
 msgstr "Kein Zurück, keine Rückgabe, nur die Bestmarke zählt."
 
+msgid "Not available at your age."
+msgstr "In deinem Alter nicht verfügbar."
+
 msgid "Nova"
 msgstr "Nova"
 
@@ -1061,6 +1073,9 @@ msgstr "Belohnung erhalten"
 msgid "Reward: %d coins"
 msgstr "Belohnung: %d Münzen"
 
+msgid "Rewarded ads"
+msgstr "Belohnungswerbung"
+
 msgid "Rewards"
 msgstr "Belohnungen"
 
@@ -1087,6 +1102,9 @@ msgstr "Königsgold"
 
 msgid "SAVE AND LEAVE"
 msgstr "SPEICHERN UND VERLASSEN"
+
+msgid "SAVE CHOICE"
+msgstr "AUSWAHL SPEICHERN"
 
 msgid "SAVE NAME"
 msgstr "NAMEN SPEICHERN"
@@ -1558,6 +1576,9 @@ msgstr "Ohne bestätigte E-Mail kannst du dich in diesem Konto nicht wieder anme
 
 msgid "Working..."
 msgstr "Einen Moment..."
+
+msgid "Year of birth"
+msgstr "Geburtsjahr"
 
 msgid "Yellow"
 msgstr "Gelb"

@@ -53,6 +53,8 @@ static func default_data() -> Dictionary:
 			"reduce_motion": false,
 			"perf": "auto",
 			"analytics_consent": false,
+			"ads_consent": false,
+			"age_group": "",
 			"tutorial_done": false,
 			"language": "auto",
 			"colorblind": false,

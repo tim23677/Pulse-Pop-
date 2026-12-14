@@ -31,6 +31,8 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 			return rewards(main)
 		"about":
 			return text_page(main, "About", HelpTexts.ABOUT)
+		"consent":
+			return ConsentScreen.build(main)
 		"privacy":
 			return text_page(main, "Privacy", HelpTexts.PRIVACY)
 		"support":
@@ -915,6 +917,10 @@ static func settings(main: Control) -> Control:
 				reset.text = Loc.t("Really delete everything? Tap again")
 	)
 	p[1].add_child(reset)
+	if Consent.required() or Consent.asked(Save.data["settings"]):
+		p[1].add_child(
+			UIKit.btn("Ads and analytics", accent, 110, 34, main.show_screen.bind("consent"))
+		)
 	var links := UIKit.hbox(14)
 	for entry in [["Privacy", "privacy"], ["Support", "support"], ["About", "about"]]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.7), 100, 32, main.show_screen.bind(entry[1]))

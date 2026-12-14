@@ -80,6 +80,9 @@ func show_menu() -> void:
 	# stock up for the next ranked rounds; does nothing while signed out or already stocked
 	for mode in GameModes.RANKED:
 		OnlineService.shared().fetch_seed(mode)
+	if Consent.required() and not Consent.asked(Save.data["settings"]):
+		show_screen("consent")
+		return
 	_swap(Screens.menu(self))
 	on_menu = true
 

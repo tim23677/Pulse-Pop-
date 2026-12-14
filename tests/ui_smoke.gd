@@ -117,6 +117,7 @@ func _feature_checks(main_scene: Control) -> void:
 	check(gs.ad_btn == null, "no rewarded button without an ad provider")
 	Services.ads = AdService.new()
 	Services.ads.provider = AdService.TestProvider.new()
+	await _consent_checks(main_scene)
 	main_scene.start_game("zen", {"new": true})
 	await frames(3)
 	gs = main_scene.current
@@ -338,6 +339,30 @@ func _find_button(node: Node, text: String) -> Button:
 		if found != null:
 			return found
 	return null
+
+
+## With an ad provider, nothing is offered until a player who is old enough has switched it on.
+func _consent_checks(main_scene: Control) -> void:
+	main_scene.start_game("zen", {"new": true})
+	await frames(3)
+	check((main_scene.current as GameScreen).ad_btn == null, "no rewarded button without consent")
+	main_scene.show_menu()
+	await frames(3)
+	var save_btn := _find_button(main_scene.current, "SAVE CHOICE")
+	check(save_btn != null, "the menu asks once when ads are possible")
+	if save_btn == null:
+		return
+	var years: Array = main_scene.current.find_children("*", "SpinBox", true, false)
+	(years[0] as SpinBox).value = 2000
+	_find_button(main_scene.current, "Rewarded ads:  OFF").pressed.emit()
+	await frames(1)
+	save_btn.pressed.emit()
+	await frames(3)
+	check(Consent.ads_allowed(Save.data["settings"]), "the choice is stored")
+	check(_find_button(main_scene.current, "SAVE CHOICE") == null, "not asked again")
+	main_scene.show_screen("settings")
+	await frames(3)
+	check(_find_button(main_scene.current, "Ads and analytics") != null, "changeable in settings")
 
 
 ## One tap made while the board is still animating is kept and fired afterwards.

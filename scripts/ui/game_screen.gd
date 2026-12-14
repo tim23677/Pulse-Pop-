@@ -378,6 +378,7 @@ func _undo() -> void:
 func can_offer_rewarded_undo() -> bool:
 	return (
 		Services.ads.provider.available()
+		and Consent.ads_allowed(Save.data["settings"])
 		and not replaying
 		and not _ad_used
 		and not (mode in GameModes.RANKED)
