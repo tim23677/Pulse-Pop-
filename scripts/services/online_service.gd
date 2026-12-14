@@ -453,6 +453,14 @@ static func is_valid_code(code: String) -> bool:
 	return RegEx.create_from_string("^[0-9]{6,10}$").search(code) != null
 
 
+## Flags another player's name for the publisher to review. `public_id` is the "player" field of a
+## leaderboard row.
+func report_player(public_id: String) -> Dictionary:
+	if public_id.length() != 36 or public_id.replace("-", "").hex_decode().size() != 16:
+		return {"ok": false, "reason": "rejected"}
+	return await _account_call("POST", "/rest/v1/rpc/report_player", {"p_public_id": public_id})
+
+
 func set_display_name(name: String) -> Dictionary:
 	if not is_valid_display_name(name):
 		return {"ok": false, "reason": "invalid_name"}

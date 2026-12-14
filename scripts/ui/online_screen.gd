@@ -339,10 +339,10 @@ static func _load_board(
 	var r: Dictionary = await svc.fetch_leaderboard(board, period_key, BOARD_ROWS, mode)
 	if not is_instance_valid(rows) or int(rows.get_meta("ticket", 0)) != ticket:
 		return
-	show_rows(rows, r)
+	show_rows(rows, r, svc)
 
 
-static func show_rows(rows: VBoxContainer, result: Dictionary) -> void:
+static func show_rows(rows: VBoxContainer, result: Dictionary, svc: OnlineService = null) -> void:
 	_clear(rows)
 	if not result["ok"]:
 		rows.add_child(_text(message(result["reason"]), 30, BAD))
@@ -365,7 +365,25 @@ static func show_rows(rows: VBoxContainer, result: Dictionary) -> void:
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(name_label)
 		line.add_child(UIKit.value(str(int(row["score"])), 32, Color(1, 0.9, 0.4)))
+		if svc != null and svc.signed_in() and row.get("player") is String:
+			line.add_child(_report_button(svc, row["player"]))
 		rows.add_child(line)
+
+
+static func _report_button(svc: OnlineService, public_id: String) -> Button:
+	var b := UIKit.btn("REPORT", Color(1, 1, 1, 0.5), 70, 24)
+	b.pressed.connect(
+		func() -> void:
+			b.disabled = true
+			var r: Dictionary = await svc.report_player(public_id)
+			if not is_instance_valid(b):
+				return
+			if r["ok"]:
+				b.text = "REPORTED"
+			else:
+				b.disabled = false
+	)
+	return b
 
 
 # ---- result screen -------------------------------------------------------------------------------------

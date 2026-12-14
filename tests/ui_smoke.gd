@@ -437,6 +437,22 @@ func _ranked_seed_checks(main_scene: Control) -> void:
 		check((submit != null) == has_seed, "submit button offered: %s" % has_seed)
 		if has_seed:
 			check(int(svc.seeds["classic"]["seed"]) != 4242, "the next seed is fetched")
+	var rows := VBoxContainer.new()
+	main_scene.add_child(rows)
+	(svc.transport as SuiteOnline.MockTransport).reachable = true
+	var board := {
+		"ok": true,
+		"rows":
+		[{"display_name": "A", "score": 1, "player": "123e4567-e89b-42d3-a456-426614174000"}]
+	}
+	OnlineScreen.show_rows(rows, board, svc)
+	var report := _find_button(rows, "REPORT")
+	check(report != null, "another player's name can be reported")
+	if report != null:
+		report.pressed.emit()
+		await frames(3)
+		check(report.disabled and report.text == "REPORTED", "report is confirmed")
+	rows.queue_free()
 	OnlineService._shared = real
 	svc.clear_session()
 	main_scene.show_menu()

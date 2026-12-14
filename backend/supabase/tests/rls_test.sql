@@ -145,6 +145,7 @@ select test.ok(test.denied('delete from public.score_attempts'), 'cannot reset t
 select test.ok(test.denied($q$select test.record(auth.uid(), 60, 60, 'classic', test.today(), 999999)$q$),
   'cannot call record_verified_score');
 select test.ok(test.denied('select public.register_score_attempt(auth.uid())'), 'cannot call register_score_attempt');
+select test.ok((select display_name ~ '^Player-[0-9a-f]{6}$' from public.profiles), 'new profiles get a unique name');
 update public.profiles set display_name = 'Player A';
 select test.ok((select display_name from public.profiles) = 'Player A', 'updates own profile');
 select test.ok(test.denied($q$insert into public.profiles (id) values ('cccccccc-0000-0000-0000-000000000003')$q$),
@@ -158,6 +159,11 @@ select test.ok((select count(*) from public.profiles) = 1, 'B sees only the own 
 -- ---- names and purchases --------------------------------------------------------------------------
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
 select test.ok(public.set_display_name('Puls Fan_1') = 'Puls Fan_1', 'sets the own display name');
+select test.ok(test.invalid($q$select public.set_display_name('xX F.u_c-k Xx')$q$), 'blocked word refused');
+select test.ok(test.invalid($q$update public.profiles set display_name = 'Arschloch'$q$), 'filter covers direct updates');
+select test.ok(test.invalid($q$select public.set_display_name('Player-000000')$q$), 'default names are reserved');
+select test.ok(public.set_display_name('Essex Fan') = 'Essex Fan', 'harmless words pass');
+select test.ok(test.denied('update public.profiles set public_id = gen_random_uuid()'), 'cannot change the public id');
 select test.ok(test.invalid($q$select public.set_display_name(' x ')$q$), 'rejects padded names');
 select test.ok(test.invalid($q$select public.set_display_name('<script>')$q$), 'rejects markup');
 select test.ok(test.invalid($q$update public.profiles set display_name = E'a\nb'$q$), 'constraint also covers updates');
@@ -174,6 +180,20 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
 select test.ok((select count(*) from public.purchases) = 0, 'B cannot see purchases of A');
+-- ---- reports -------------------------------------------------------------------------------------
+reset role;
+create table test.target as select public_id from public.profiles where id = :B;
+grant select on test.target to authenticated;
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+select test.ok((select count(player) > 0 from public.leaderboard), 'leaderboard rows carry a public id');
+select public.report_player((select public_id from test.target));
+select public.report_player((select public_id from test.target));
+select test.ok(test.invalid('select public.report_player(gen_random_uuid())'), 'unknown player');
+select test.ok(test.denied('select * from public.name_reports'), 'cannot read reports');
+reset role;
+select test.ok((select count(*) from public.name_reports) = 1, 'one report per reporter and player');
+set role authenticated;
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
 select public.delete_my_account();
 reset role;

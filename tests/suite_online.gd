@@ -71,6 +71,8 @@ class MockTransport:
 			return {"status": 204, "body": null}
 		if url.ends_with("/rpc/delete_my_account"):
 			return {"status": delete_status, "body": null}
+		if url.ends_with("/rpc/report_player"):
+			return {"status": 204, "body": null}
 		if url.ends_with("/rpc/issue_ranked_seed"):
 			next_seed += 1
 			return {"status": 200, "body": {"seed": next_seed}}
@@ -354,6 +356,12 @@ func _seed_tests(t: Object) -> void:
 	tr.reachable = false
 	await s.fetch_seed("endless")
 	t.check(s.take_seed("endless") == -1, "offline: no seed, the round stays local")
+	tr.reachable = true
+	var id := "123e4567-e89b-42d3-a456-426614174000"
+	var sent: Dictionary = await s.report_player(id)
+	t.check(sent["ok"] and tr.requests[-1]["body"] == {"p_public_id": id}, "report sent")
+	var junk: Dictionary = await s.report_player("x")
+	t.check(not junk["ok"], "a malformed id is not sent")
 
 
 func _sync_tests(t: Object) -> void:

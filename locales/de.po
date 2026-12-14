@@ -992,6 +992,12 @@ msgstr "WIEDERHOLUNG"
 msgid "REPLAY TUTORIAL"
 msgstr "TUTORIAL WIEDERHOLEN"
 
+msgid "REPORT"
+msgstr "MELDEN"
+
+msgid "REPORTED"
+msgstr "GEMELDET"
+
 msgid "RESTART"
 msgstr "NEUSTART"
 
