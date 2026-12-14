@@ -1,4 +1,12 @@
-# Entwürfe für Paket 5 (noch nichts gebaut)
+# Paket 5: Entwürfe und Stand
+
+Alle sieben Punkte sind gebaut. Abweichungen von den Entwürfen unten:
+Teilen läuft über `scripts/services/native_bridge.gd` und das Android-Plugin in `native/android` mit `addons/pulsepop_native`.
+Für iOS gibt es kein natives Plugin: Teilen kopiert in die Zwischenablage, die Erinnerung wird nicht angeboten, es erscheint keine Bewertungsfrage.
+Absturzberichte gehen an die eigene Supabase-Funktion `crash-report` (nicht deployt). Neue Sprachen sind Spanisch und Französisch,
+die Texte hat kein Muttersprachler geprüft. Nichts davon wurde auf einem Gerät getestet.
+
+## Ursprüngliche Entwürfe
 
 Aufwand: klein = wenige Dateien, nur GDScript. Mittel = neue Seite oder mehrere Stellen, gut testbar. Groß = native Plugins für Android und iOS, hier nicht auf Geräten prüfbar.
 

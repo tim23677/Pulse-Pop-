@@ -104,7 +104,8 @@ func _start_game() -> void:
 		"boss":
 			level_def = Bosses.get_level(level)
 	var local_seed := int(Time.get_ticks_usec() % 2147483647)
-	var seed_value := GameModes.seed_for(mode, day, level, int(opts.get("ranked_seed", local_seed)))
+	var random_seed := int(opts.get("duel_seed", opts.get("ranked_seed", local_seed)))
+	var seed_value := GameModes.seed_for(mode, day, level, random_seed)
 	game.setup(seed_value, cfg)
 
 
@@ -232,6 +233,9 @@ func _on_tap(row: int, col: int) -> void:
 		return
 	processing = true
 	var sm := PulseGame.summarize(res["events"])
+	for event in res["events"]:
+		if event["type"] == "blast":
+			Services.analytics.track("special_used", {"kind": int(event["kind"])})
 	var extra := {"seconds": 0.0, "great": 0}
 	if int(sm["chain"]) >= 3:
 		great_pulses += 1
@@ -356,6 +360,18 @@ func _restart() -> void:
 	for key in keys:
 		fresh.erase(key)
 	main.start_game(mode, fresh)
+
+
+## Leaving the result screen is the one place between rounds where an ad may come (off by default, see AdPolicy).
+func _leave_result(then: Callable) -> void:
+	if Consent.ads_allowed(Save.data["settings"]):
+		await Services.ads.maybe_show_interstitial(
+			int(Save.data["stats"]["rounds"]),
+			Save.data["entitlements"]["products"],
+			int(Time.get_unix_time_from_system())
+		)
+	if is_inside_tree():
+		then.call()
 
 
 ## Zen has practically unlimited pulses, so the player decides when the round is over.

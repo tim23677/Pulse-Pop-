@@ -51,3 +51,10 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
   the last pulse.
 - Only one round besides the Daily round can be saved at a time.
 - German texts were not reviewed by a second native speaker. The long help and privacy texts are unchanged.
+
+## Paket 5
+- Die nativen Android-Funktionen (Teilen, Erinnerung, Bewertungsfrage) sind kompiliert, aber auf keinem Gerät ausgeführt.
+- Die Erinnerung ist ungenau (Android darf sie verschieben) und plant sich nach einem Neustart neu.
+- iOS hat kein natives Plugin.
+- Absturzberichte: Release-Builds melden kaum Skriptfehler, erfasst werden vor allem Engine-Fehler. Harte Abstürze fehlen.
+

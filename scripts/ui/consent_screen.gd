@@ -4,11 +4,11 @@ extends RefCounted
 
 
 static func build(main: Control) -> Control:
-	var p := Screens.page(main, "Ads and analytics")
+	var p := Screens.page(main, "Privacy choices")
 	var content: VBoxContainer = p[1]
 	var settings: Dictionary = Save.data["settings"]
 	var intro := (
-		"Both are optional and off until you switch them on. The game works the same without them."
+		"All are optional and off until you switch them on. The game works the same without them."
 		+ " You can change this later in Settings."
 	)
 	content.add_child(UIKit.lbl(intro, 36, Color(1, 1, 1, 0.85)))
@@ -22,8 +22,12 @@ static func build(main: Control) -> Control:
 	if not Consent.asked(settings):
 		content.add_child(UIKit.lbl("Year of birth", 34, Color.WHITE))
 		content.add_child(year)
-	var choice := {"ads": Consent.ads_allowed(settings), "analytics": Consent.analytics_allowed(settings)}
-	for entry in [["Rewarded ads", "ads"], ["Anonymous statistics", "analytics"]]:
+	var choice := {
+		"ads": Consent.ads_allowed(settings),
+		"analytics": Consent.analytics_allowed(settings),
+		"crashes": Consent.crash_allowed(settings)
+	}
+	for entry in [["Rewarded ads", "ads"], ["Anonymous statistics", "analytics"], ["Crash reports", "crashes"]]:
 		var key: String = entry[1]
 		var b := UIKit.btn("", UIKit.accent(), 110, 34)
 		var refresh := func() -> void:
@@ -40,7 +44,9 @@ static func build(main: Control) -> Control:
 			UIKit.lbl("Not available at your age.", 34, Color(1, 1, 1, 0.6))
 		)
 	var store := func() -> void:
-		Consent.answer(settings, int(year.value), now_year, choice["ads"], choice["analytics"])
+		Consent.answer(settings, int(year.value), now_year, choice["ads"], choice["analytics"], choice["crashes"])
+		if not Consent.crash_allowed(settings):
+			Services.crashes.clear()
 		Services.analytics.set_consent(Consent.analytics_allowed(settings))
 		Save.save()
 		main.show_menu()

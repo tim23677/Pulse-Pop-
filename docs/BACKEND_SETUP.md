@@ -16,6 +16,8 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 | migrations/0004_ranked_seeds.sql | Single-use seeds for ranked rounds; deploy together with the matching game and function |
 | migrations/0005_name_moderation.sql | Unique default names, word filter, name reports (review `name_reports`, extend `blocked_name_parts`) |
 | migrations/0006_purchase_transfer.sql | Moves a verified purchase to the new guest account after a reinstall |
+| migrations/0007_crash_reports.sql | Anonymous error reports (review `crash_reports`); rows expire after 90 days |
+| functions/crash-report/ | Edge Function: stores error reports of consenting players; deploy with `--no-verify-jwt` |
 | functions/verify-purchase/ | Edge Function: records purchases a store confirmed. No store verifier is wired, so it answers `not_configured` |
 | functions/submit-score/ | Edge Function: authenticates, re-plays the run, records it |
 | functions/_shared/ | TypeScript port of the rules and the verifier |
@@ -26,7 +28,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 
 0. In the dashboard, enable anonymous sign-ins (guest accounts).
 
-1. Apply all three migrations (`supabase db push`).
+1. Apply all migrations (`supabase db push`).
 2. If your project does not grant privileges to the server role automatically (the default for new projects,
    and for new objects in all projects since 30 October 2026), run this once in the SQL editor. Without it the
    function answers `server_error`:
@@ -36,6 +38,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
    grant execute on function public.record_verified_score(uuid, uuid, text, text, integer, integer, integer, jsonb, integer)
      to service_role;
    grant execute on function public.record_purchase(uuid, text, text, text) to service_role;
+   grant execute on function public.record_crash_reports(text, text, jsonb) to service_role;
    grant execute on function public.record_ranked_score(uuid, uuid, text, text, integer, integer, integer, jsonb, integer, integer)
      to service_role;
    ```

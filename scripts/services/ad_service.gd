@@ -12,6 +12,10 @@ class Provider:
 	func show_rewarded(_placement: String) -> Dictionary:
 		return {"completed": false, "token": "", "reason": "no_provider"}
 
+	## A full screen ad between rounds. Returns true once it has been shown.
+	func show_interstitial() -> bool:
+		return false
+
 	## False hides every ad button.
 	func available() -> bool:
 		return false
@@ -21,6 +25,11 @@ class TestProvider:
 	extends Provider
 	var complete := true
 	var counter := 0
+	var interstitials := 0
+
+	func show_interstitial() -> bool:
+		interstitials += 1
+		return true
 
 	func available() -> bool:
 		return true
@@ -35,6 +44,8 @@ class TestProvider:
 var provider: Provider = Provider.new()
 var _used_tokens: Dictionary = {}
 var _showing := false
+var _interstitials_shown := 0
+var _last_interstitial := 0
 
 
 ## placement "undo": grants one undo charge to `game` after a confirmed view.
@@ -53,3 +64,22 @@ func request_rewarded_undo(game: PulseGame) -> Dictionary:
 	_used_tokens[token] = true
 	game.add_undo_charges(1)
 	return {"granted": true, "reason": ""}
+
+
+## Between rounds only; AdPolicy decides (switched off by default). Returns true if an ad was shown.
+func maybe_show_interstitial(rounds_total: int, entitlements: Dictionary, now_unix: int, config: Dictionary = {}) -> bool:
+	var state := {
+		"rounds_total": rounds_total,
+		"shown_this_session": _interstitials_shown,
+		"last_shown_unix": _last_interstitial
+	}
+	if _showing or not AdPolicy.can_show_interstitial(state, entitlements, now_unix, config):
+		return false
+	_showing = true
+	@warning_ignore("redundant_await")
+	var shown: bool = await provider.show_interstitial()
+	_showing = false
+	if shown:
+		_interstitials_shown += 1
+		_last_interstitial = now_unix
+	return shown

@@ -9,11 +9,16 @@
 - Screenshots und Feature-Grafik von echten Geräten erstellen.
 - Lizenz für das Repository festlegen.
 
+## Vor der Veröffentlichung von Paket 5
+- Spanische und französische Texte von Muttersprachlern prüfen lassen (`tools/translations_es_fr.tsv`).
+- Datensicherheitsangaben um Absturzberichte ergänzen, wenn ein Server eingerichtet wird.
+
 ## Für iOS
+- Teilen mit Bild, Erinnerung und Bewertungsfrage brauchen noch ein natives Plugin.
 - Apple-Developer-Konto, Mac mit Xcode, Bundle-ID, Signierzertifikat und Provisioning-Profil.
 
 ## Für Online-Funktionen (nur wenn gewünscht)
-- Eigenes Supabase-Projekt, anonyme Anmeldung aktivieren, Migrationen 0001 bis 0006 anwenden, die Funktionen `submit-score` und `verify-purchase` deployen (`BACKEND_SETUP.md`). Migrationen, Funktionen und Spiel gehören zusammen.
+- Eigenes Supabase-Projekt, anonyme Anmeldung aktivieren, Migrationen 0001 bis 0007 anwenden, die Funktionen `submit-score`, `verify-purchase` und `crash-report` (mit `--no-verify-jwt`) deployen (`BACKEND_SETUP.md`). Migrationen, Funktionen und Spiel gehören zusammen.
 - E-Mail-Vorlagen und SMTP für die Kontowiederherstellung einrichten.
 - Gemeldete Namen regelmäßig prüfen (Tabelle `name_reports`).
 - Altersregel für die Online-Funktionen entscheiden, es gibt dort noch keine Altersabfrage.

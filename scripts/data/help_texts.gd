@@ -19,7 +19,10 @@ const PRIVACY := (
 	+ "Your progress (scores, statistics, settings) is stored in one file on this device. "
 	+ "You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.\n\n"
 	+ "If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, "
-	+ "and the game will stay fully playable without them."
+	+ "and the game will stay fully playable without them.\n\n"
+	+ "A daily reminder stays on this device and is off until you switch it on. "
+	+ "Crash reports are off until you allow them. They contain the failing script line and a shortened message, "
+	+ "the game version and the platform, and go to the game's server only if one is set up."
 )
 
 const SUPPORT := (

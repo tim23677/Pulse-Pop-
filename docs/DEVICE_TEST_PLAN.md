@@ -16,3 +16,8 @@ Mindestens drei Geräte: ein schwaches Android-Telefon (2 bis 3 GB Arbeitsspeich
 | 10 | Levelkarte durchscrollen | Flüssig, Scrollen startet kein Level |
 | 11 | Datum um Mitternacht UTC überschreiten (1 oder 2 Uhr in Deutschland) | Neues Daily, Serie zählt richtig, angezeigte Uhrzeit stimmt |
 | 12 | Alte Version installieren, spielen, Update darüber installieren | Spielstand bleibt erhalten |
+| 13 | Ergebnis teilen (Android): an Messenger und E-Mail senden | Text mit Duellcode und Bild kommen an |
+| 14 | Duellcode auf einem zweiten Gerät einfügen | Dasselbe Brett, Zielpunktzahl angezeigt, Rekorde unverändert |
+| 15 | Erinnerung einschalten (Android 13 und neuer), neu starten, 18 Uhr abwarten | Berechtigungsfrage, eine Benachrichtigung, keine nach gespieltem Daily |
+| 16 | Release-Build über den internen Test von Google Play, nach 10 Runden neuen Rekord erzielen | Bewertungsdialog kann erscheinen, Spiel läuft weiter |
+| 17 | Spanisch und Französisch mit größter Schrift durch alle Seiten | Nichts abgeschnitten |

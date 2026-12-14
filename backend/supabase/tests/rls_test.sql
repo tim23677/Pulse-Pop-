@@ -214,3 +214,28 @@ reset role;
 select test.ok((select count(*) from public.scores where user_id = :A) = 0
   and (select count(*) from public.score_submissions where user_id = :A) = 0
   and (select count(*) from public.score_attempts where user_id = :A) = 0, 'account deletion removes everything');
+
+-- ---- crash reports -------------------------------------------------------------------------------
+reset role;
+grant execute on function public.record_crash_reports(text, text, jsonb) to test_server;
+create function test.crash() returns text language sql as $$
+  select public.record_crash_reports('1.0.0', 'Android',
+    '[{"file":"res:a.gd","line":3,"function":"f","message":"boom","count":2}]') ->> 'status'
+$$;
+grant execute on function test.crash() to public;
+set role anon;
+select test.ok(test.denied('select * from public.crash_reports'), 'players cannot read crash reports');
+select test.ok(test.denied('select test.crash()'), 'players cannot write crash reports directly');
+set role test_server;
+select test.ok(test.crash() = 'recorded', 'the server stores a report');
+reset role;
+insert into public.crash_reports (app_version, platform, file, line, function_name, message, occurrences)
+  select 'x', 'x', 'x', 1, 'x', 'x', 1 from generate_series(1, 500);
+set role test_server;
+select test.ok(test.crash() = 'full', 'hourly ceiling');
+reset role;
+update public.crash_reports set created_at = now() - interval '91 days';
+set role test_server;
+select test.ok(test.crash() = 'recorded', 'accepts again later');
+reset role;
+select test.ok((select count(*) from public.crash_reports) = 1, 'old reports expire');

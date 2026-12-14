@@ -19,6 +19,7 @@ static func record(s: GameScreen, won: bool) -> void:
 		"day": s.day,
 		"challenge": int(s.opts.get("level", 0)),
 		"won": won,
+		"duel": s.opts.has("duel_seed"),
 		"stars": Challenges.stars_for(s.level_def, s.game) if won else 0,
 		"best_pulse": s.game.best_pulse,
 		"great_pulses": s.great_pulses,
@@ -31,6 +32,30 @@ static func record(s: GameScreen, won: bool) -> void:
 		"event_kind": s.level_def.get("kind", "") if s.mode == "event" else "",
 	}
 	s._summary = Save.record_run(run)
+	_report(s, run)
+	# a finished Daily moves the reminder to tomorrow
+	if s.mode == "daily":
+		ReminderService.refresh(Save)
+
+
+## Statistics (kept only with consent) and, after a good moment, the question for a store rating.
+static func _report(s: GameScreen, run: Dictionary) -> void:
+	Services.analytics.track(
+		"round_end",
+		{
+			"mode": s.mode,
+			"score": int(run["score"]),
+			"pulses": int(run["pulses"]),
+			"chain": int(run["chain"]),
+			"duration_s": int(run["duration"])
+		}
+	)
+	if s._has_goal():
+		Services.analytics.track(
+			"challenge_end",
+			{"level": int(run["challenge"]), "won": bool(run["won"]), "stars": int(run["stars"])}
+		)
+	ReviewPolicy.maybe_ask(Save, bool(s._summary["new_best"]) or bool(run["won"]))
 
 
 static func can_store(s: GameScreen) -> bool:
@@ -57,6 +82,9 @@ static func resume_opts(s: GameScreen) -> Dictionary:
 	o["great"] = s.great_pulses
 	if s._ad_used:
 		o["ad_used"] = 1
+	for key in ["duel_seed", "duel_target"]:
+		if s.opts.has(key):
+			o[key] = int(s.opts[key])
 	if s.opts.has("ranked_seed"):
 		o["ranked_seed"] = int(s.opts["ranked_seed"])
 	return o

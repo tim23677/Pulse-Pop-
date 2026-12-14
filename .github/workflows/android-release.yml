@@ -119,6 +119,7 @@ jobs:
           unzip -q "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_VERSION}/android_source.zip" -d android/build
           printf '%s' "${GODOT_TEMPLATE_VERSION}" > android/.build_version
           : > android/build/.gdignore
+          tools/install_native.sh
 
       - name: Install gdtoolkit
         run: python3 -m pip install --user "gdtoolkit>=4,<5" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"

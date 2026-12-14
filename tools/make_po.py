@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes locales/de.po from the table below. The English text is the message id, so the game works without any
 translation file. Run `python3 tools/make_po.py` after editing the table, then `godot --headless --import`."""
-import sys, pathlib
+import sys, pathlib, re
 
 D = {}
 def add(en, de): D[en] = de
@@ -292,8 +292,8 @@ for en, de in [
     ('If this address can receive one, the code is on its way.', 'Wenn an diese Adresse ein Code geschickt werden kann, ist er unterwegs.'),
     ('This e-mail belongs to another account. Sign out and restore that account instead.', 'Diese E-Mail gehört zu einem anderen Konto. Melde dich ab und stelle stattdessen jenes Konto wieder her.'),
     ('Make a pulse first.', 'Führe zuerst einen Puls aus.'),
-    ('Ads and analytics', 'Werbung und Statistik'),
-    ('Both are optional and off until you switch them on. The game works the same without them. You can change this later in Settings.', 'Beides ist freiwillig und aus, bis du es einschaltest. Das Spiel funktioniert ohne genauso. Du kannst das später in den Einstellungen ändern.'),
+    ('Privacy choices', 'Datenschutz-Auswahl'),
+    ('All are optional and off until you switch them on. The game works the same without them. You can change this later in Settings.', 'Alles ist freiwillig und aus, bis du es einschaltest. Das Spiel funktioniert ohne genauso. Du kannst das später in den Einstellungen ändern.'),
     ('Year of birth', 'Geburtsjahr'),
     ('Rewarded ads', 'Belohnungswerbung'),
     ('Anonymous statistics', 'Anonyme Statistik'),
@@ -310,10 +310,52 @@ for en, de in [
 ]:
     D[en] = de
 
+# duel, sharing, reminder, crash reports, languages
+for en, de in [
+    ('Duel', 'Duell'),
+    ('DUEL', 'DUELL'),
+    ('Paste a duel code. You play the same board and try to beat the score. To make your own, finish a Classic, Endless or Survival round and share the result.', 'Füge einen Duellcode ein. Du spielst dasselbe Brett und versuchst, die Punktzahl zu schlagen. Einen eigenen Code bekommst du, wenn du eine Runde Klassisch, Endlos oder Überleben beendest und das Ergebnis teilst.'),
+    ('PASTE', 'EINFÜGEN'),
+    ('PLAY DUEL', 'DUELL STARTEN'),
+    ('That code is from another version of the game. Update both.', 'Der Code stammt aus einer anderen Spielversion. Aktualisiert beide das Spiel.'),
+    ('That is not a valid duel code.', 'Das ist kein gültiger Duellcode.'),
+    ('DUEL WON', 'DUELL GEWONNEN'),
+    ('Target not reached', 'Ziel nicht erreicht'),
+    ('Target: %d points', 'Ziel: %d Punkte'),
+    ('Beat %d points', 'Schlage %d Punkte'),
+    ('Pulse Pop %s: %d points, best chain x%d', 'Pulse Pop %s: %d Punkte, beste Kette x%d'),
+    ('Beat me on the same board with this duel code: %s', 'Schlag mich auf demselben Brett mit diesem Duellcode: %s'),
+    ('Daily reminder', 'Tägliche Erinnerung'),
+    ("Today's Daily Pulse is waiting.", 'Der heutige Tagespuls wartet.'),
+    ('Crash reports', 'Absturzberichte'),
+    ('A daily reminder stays on this device and is off until you switch it on. Crash reports are off until you allow them. They contain the failing script line and a shortened message, the game version and the platform, and go to the game\'s server only if one is set up.', 'Die tägliche Erinnerung bleibt auf diesem Gerät und ist aus, bis du sie einschaltest. Absturzberichte sind aus, bis du sie erlaubst. Sie enthalten die fehlerhafte Skriptzeile mit einer gekürzten Meldung, die Spielversion und die Plattform und gehen nur dann an den Server des Spiels, wenn einer eingerichtet ist.'),
+    ('Español', 'Español'),
+    ('Français', 'Français'),
+]:
+    D[en] = de
+
 def esc(s): return s.replace("\\","\\\\").replace('"','\\"').replace("\n","\\n")
-out = ['# German translation of Pulse Pop. The English source text is the message id.',
-       'msgid ""','msgstr ""','"Content-Type: text/plain; charset=UTF-8\\n"','"Language: de\\n"','"Plural-Forms: nplurals=2; plural=(n != 1);\\n"','']
-for en in sorted(D):
-    out += ['msgid "%s"' % esc(en), 'msgstr "%s"' % esc(D[en]), '']
-pathlib.Path(__file__).resolve().parent.parent.joinpath("locales/de.po").write_text("\n".join(out), encoding="utf-8")
+def unesc(s): return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), s)
+
+# Spanish and French live in a table next to this file: English, Spanish, French per line.
+ES, FR = {}, {}
+here = pathlib.Path(__file__).resolve().parent
+for line in (here / "translations_es_fr.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+    en, es, fr = (unesc(cell) for cell in line.split("\t"))
+    ES[en], FR[en] = es, fr
+
+def write(language, title, table):
+    missing = sorted(set(D) - set(table))
+    if missing:
+        sys.exit("%s: %d texts without translation, e.g. %r" % (language, len(missing), missing[:3]))
+    out = ['# %s translation of Pulse Pop. The English source text is the message id.' % title,
+           'msgid ""', 'msgstr ""', '"Content-Type: text/plain; charset=UTF-8\\n"', '"Language: %s\\n"' % language,
+           '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"', '']
+    for en in sorted(D):
+        out += ['msgid "%s"' % esc(en), 'msgstr "%s"' % esc(table[en]), '']
+    here.parent.joinpath("locales/%s.po" % language).write_text("\n".join(out), encoding="utf-8")
+
+write("de", "German", D)
+write("es", "Spanish", ES)
+write("fr", "French", FR)
 print(len(D), "entries")

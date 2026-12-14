@@ -12,6 +12,12 @@ static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, s
 	var box := UIKit.scrolling_column(s.overlay, 22)
 	box.add_child(UIKit.lbl(title, 72, accent))
 	box.add_child(UIKit.lbl(s._fmt(s.game.score), 140, Color.WHITE))
+	if s.opts.has("duel_target"):
+		var target := int(s.opts["duel_target"])
+		var beaten := s.game.score > target
+		var verdict := "DUEL WON" if beaten else "Target not reached"
+		box.add_child(UIKit.lbl(verdict, 56, Color(0.6, 1, 0.7) if beaten else Color(1, 0.6, 0.4)))
+		box.add_child(UIKit.lbl(Loc.t("Target: %d points") % target, 34, Color(1, 1, 1, 0.7)))
 	if int(summary["event_coins"]) > 0:
 		box.add_child(
 			UIKit.lbl(Loc.t("Event reward: %d coins") % int(summary["event_coins"]), 38, Color(1, 0.85, 0.3))
@@ -90,7 +96,9 @@ static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, s
 				accent,
 				120,
 				44,
-				func() -> void: s.main.start_game("challenge", {"level": int(s.opts["level"]) + 1})
+				s._leave_result.bind(
+					func() -> void: s.main.start_game("challenge", {"level": int(s.opts["level"]) + 1})
+				)
 			)
 		)
 	if s.mode == "boss" and won and int(s.opts["level"]) < Bosses.COUNT:
@@ -100,17 +108,19 @@ static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, s
 				accent,
 				120,
 				44,
-				func() -> void: s.main.start_game("boss", {"level": int(s.opts["level"]) + 1})
+				s._leave_result.bind(
+					func() -> void: s.main.start_game("boss", {"level": int(s.opts["level"]) + 1})
+				)
 			)
 		)
 	var again := "TRY AGAIN" if s._has_goal() and not won else "PLAY AGAIN"
 	if s.mode != "daily":
-		buttons.add_child(
-			UIKit.btn(again, accent, 120, 44, s._restart)
-		)
-	else:
-		buttons.add_child(UIKit.btn("SHARE RESULT", accent, 120, 44, share.bind(s)))
-	if OnlineScreen.can_offer(s.mode, s.game, summary["practice"], s.replaying):
+		buttons.add_child(UIKit.btn(again, accent, 120, 44, s._leave_result.bind(s._restart)))
+	var share_button := UIKit.btn("SHARE RESULT", accent, 120, 44)
+	share_button.pressed.connect(share.bind(s, share_button))
+	buttons.add_child(share_button)
+	var ranked: bool = not s.opts.has("duel_seed")
+	if ranked and OnlineScreen.can_offer(s.mode, s.game, summary["practice"], s.replaying):
 		if has_ranked_seed(s):
 			buttons.add_child(OnlineScreen.submit_button(OnlineService.ranked_run(s.mode, s.game, s.day)))
 		else:
@@ -119,7 +129,7 @@ static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, s
 			offline.custom_minimum_size = Vector2(700, 0)
 			buttons.add_child(offline)
 	buttons.add_child(
-		UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, func() -> void: s.main.show_menu())
+		UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, s._leave_result.bind(s.main.show_menu))
 	)
 
 
@@ -128,10 +138,24 @@ static func has_ranked_seed(s: GameScreen) -> bool:
 	return not OnlineService.needs_seed(s.mode) or int(s.opts.get("ranked_seed", -1)) == s.game.initial_seed
 
 
-static func share(s: GameScreen) -> void:
-	var text := (
-		Loc.t("Pulse Pop Daily #%d: %d points, best chain x%d") % [s.day, s.game.score, s.game.best_chain]
-	)
-	DisplayServer.clipboard_set(text)
+## Text (with a duel code where the mode has one) and a picture, to the share sheet or else the clipboard.
+static func share(s: GameScreen, button: Button) -> void:
+	var code := "" if s.replaying else DuelCode.encode(s.mode, s.game.initial_seed, s.game.score)
+	var mode_name := Loc.t(GameModes.title(s.mode))
+	var detail := Loc.t("BEST CHAIN x%d") % s.game.best_chain
+	var text := ""
+	if s.mode == "daily":
+		text = Loc.t("Pulse Pop Daily #%d: %d points, best chain x%d") % [s.day, s.game.score, s.game.best_chain]
+	else:
+		text = Loc.t("Pulse Pop %s: %d points, best chain x%d") % [mode_name, s.game.score, s.game.best_chain]
+	if code != "":
+		text += "\n" + Loc.t("Beat me on the same board with this duel code: %s") % code
 	Sfx.play("unlock")
+	if Services.native.can_share():
+		var path: String = await ShareCard.render(s, mode_name, s._fmt(s.game.score), detail, code)
+		if not is_instance_valid(s) or Services.native.share(text, path):
+			return
+	DisplayServer.clipboard_set(text)
 	s.goal_label.text = Loc.t("Result copied to clipboard")
+	if is_instance_valid(button):
+		button.text = "Result copied to clipboard"

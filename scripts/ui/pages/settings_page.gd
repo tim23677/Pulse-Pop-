@@ -69,6 +69,8 @@ static func build(main: Control) -> Control:
 				arefresh.call()
 		)
 		p[1].add_child(ab)
+	if Services.native.can_remind():
+		p[1].add_child(_reminder_button(accent))
 	var ts := UIKit.btn("", accent, 110, 34)
 	var ts_refresh := func() -> void:
 		ts.text = "%s:  %d%%" % [Loc.t("Large text"), int(CosmeticFx.text_scale * 100.0)]
@@ -113,9 +115,9 @@ static func build(main: Control) -> Control:
 				reset.text = Loc.t("Really delete everything? Tap again")
 	)
 	p[1].add_child(reset)
-	if Consent.required() or Consent.asked(Save.data["settings"]):
+	if Consent.required() or Consent.asked(Save.data["settings"]) or OnlineScreen.available():
 		p[1].add_child(
-			UIKit.btn("Ads and analytics", accent, 110, 34, main.show_screen.bind("consent"))
+			UIKit.btn("Privacy choices", accent, 110, 34, main.show_screen.bind("consent"))
 		)
 	var links := UIKit.hbox(14)
 	for entry in [["Privacy", "privacy"], ["Support", "support"], ["About", "about"]]:
@@ -124,3 +126,20 @@ static func build(main: Control) -> Control:
 		links.add_child(b)
 	p[1].add_child(links)
 	return p[0]
+
+
+static func _reminder_button(accent: Color) -> Button:
+	var b := UIKit.btn("", accent, 110, 34)
+	var refresh := func() -> void:
+		b.text = "%s:  %s" % [Loc.t("Daily reminder"), Loc.t("ON") if bool(Save.setting("reminder")) else Loc.t("OFF")]
+	refresh.call()
+	b.pressed.connect(
+		func() -> void:
+			var on := not bool(Save.setting("reminder"))
+			Save.set_setting("reminder", on)
+			if on:
+				Services.native.provider.ask_permission()
+			ReminderService.refresh(Save)
+			refresh.call()
+	)
+	return b

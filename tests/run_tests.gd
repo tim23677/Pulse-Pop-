@@ -58,6 +58,7 @@ func _init() -> void:
 	SuiteMerge.new().run(self)
 	SuiteRelease.new().run(self)
 	SuiteConsent.new().run(self)
+	await SuitePaket5.new().run(self)
 	SuiteChallenges.new().run(self)
 	SuiteEvents.new().run(self)
 	SuiteFeatures.new().run(self)

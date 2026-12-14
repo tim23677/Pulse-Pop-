@@ -101,6 +101,9 @@ msgstr "50.000 Punkte"
 msgid "60 seconds. Chains add time."
 msgstr "60 Sekunden. Ketten geben Zeit."
 
+msgid "A daily reminder stays on this device and is off until you switch it on. Crash reports are off until you allow them. They contain the failing script line and a shortened message, the game version and the platform, and go to the game's server only if one is set up."
+msgstr "Die tägliche Erinnerung bleibt auf diesem Gerät und ist aus, bis du sie einschaltest. Absturzberichte sind aus, bis du sie erlaubst. Sie enthalten die fehlerhafte Skriptzeile mit einer gekürzten Meldung, die Spielversion und die Plattform und gehen nur dann an den Server des Spiels, wenn einer eingerichtet ist."
+
 msgid "A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account."
 msgstr "In ein Gastkonto kann man sich nicht erneut anmelden. Seine Cloud-Daten bleiben auf dem Server. Um sie zu entfernen, lösche das Konto."
 
@@ -131,8 +134,8 @@ msgstr "Hinterlege eine E-Mail, um dieses Konto auf einem anderen Gerät wiederh
 msgid "Adds 1 to the chain multiplier of that pop."
 msgstr "Erhöht den Kettenmultiplikator dieses Poppens um 1."
 
-msgid "Ads and analytics"
-msgstr "Werbung und Statistik"
+msgid "All are optional and off until you switch them on. The game works the same without them. You can change this later in Settings."
+msgstr "Alles ist freiwillig und aus, bis du es einschaltest. Das Spiel funktioniert ohne genauso. Du kannst das später in den Einstellungen ändern."
 
 msgid "Already secured your account with an e-mail?"
 msgstr "Hast du dein Konto schon mit einer E-Mail gesichert?"
@@ -188,6 +191,12 @@ msgstr "BOSSE"
 msgid "Backgrounds"
 msgstr "Hintergründe"
 
+msgid "Beat %d points"
+msgstr "Schlage %d Punkte"
+
+msgid "Beat me on the same board with this duel code: %s"
+msgstr "Schlag mich auf demselben Brett mit diesem Duellcode: %s"
+
 msgid "Best chain"
 msgstr "Beste Kette"
 
@@ -223,9 +232,6 @@ msgstr "Bosse"
 
 msgid "Bosses defeated"
 msgstr "Bosse besiegt"
-
-msgid "Both are optional and off until you switch them on. The game works the same without them. You can change this later in Settings."
-msgstr "Beides ist freiwillig und aus, bis du es einschaltest. Das Spiel funktioniert ohne genauso. Du kannst das später in den Einstellungen ändern."
 
 msgid "Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
 msgstr "Gebaut mit Godot 4. Alle Klänge werden im Spiel erzeugt, alle Grafiken im Code gezeichnet."
@@ -362,6 +368,9 @@ msgstr "Kernbrecher"
 msgid "Cosmetics never change rules or score. Coins: %d"
 msgstr "Aussehen ändert nie Regeln oder Punkte. Münzen: %d"
 
+msgid "Crash reports"
+msgstr "Absturzberichte"
+
 msgid "Cross"
 msgstr "Kreuz"
 
@@ -383,6 +392,12 @@ msgstr "TAGESPULS HEUTE"
 msgid "DELETE ACCOUNT"
 msgstr "KONTO LÖSCHEN"
 
+msgid "DUEL"
+msgstr "DUELL"
+
+msgid "DUEL WON"
+msgstr "DUELL GEWONNEN"
+
 msgid "Daily Player"
 msgstr "Tagesspieler"
 
@@ -400,6 +415,9 @@ msgstr "Tagesserie"
 
 msgid "Daily quests"
 msgstr "Tagesaufträge"
+
+msgid "Daily reminder"
+msgstr "Tägliche Erinnerung"
 
 msgid "Daily reward claimed. Streak %d"
 msgstr "Tagesbelohnung abgeholt. Serie %d"
@@ -445,6 +463,9 @@ msgstr "Doppelring"
 
 msgid "Drifting Orbs"
 msgstr "Treibende Kugeln"
+
+msgid "Duel"
+msgstr "Duell"
 
 msgid "E-mail confirmed."
 msgstr "E-Mail bestätigt."
@@ -493,6 +514,9 @@ msgstr "English"
 
 msgid "Enter a valid e-mail address."
 msgstr "Gib eine gültige E-Mail-Adresse ein."
+
+msgid "Español"
+msgstr "Español"
 
 msgid "Event reward: %d coins"
 msgstr "Event-Belohnung: %d Münzen"
@@ -553,6 +577,9 @@ msgstr "Fünf besondere Bretter mit eigenen Regeln."
 
 msgid "Flat"
 msgstr "Flach"
+
+msgid "Français"
+msgstr "Français"
 
 msgid "Freeze"
 msgstr "Frost"
@@ -824,6 +851,9 @@ msgstr "Über %d Züge: keine Wiederholung und kein Ranglisteneintrag"
 msgid "Overload"
 msgstr "Überlastung"
 
+msgid "PASTE"
+msgstr "EINFÜGEN"
+
 msgid "PAUSE"
 msgstr "PAUSE"
 
@@ -838,6 +868,9 @@ msgstr "SPIELEN"
 
 msgid "PLAY AGAIN"
 msgstr "NOCHMAL"
+
+msgid "PLAY DUEL"
+msgstr "DUELL STARTEN"
 
 msgid "PLAY ON"
 msgstr "WEITER"
@@ -859,6 +892,9 @@ msgstr "PULSE %d"
 
 msgid "Particles"
 msgstr "Partikel"
+
+msgid "Paste a duel code. You play the same board and try to beat the score. To make your own, finish a Classic, Endless or Survival round and share the result."
+msgstr "Füge einen Duellcode ein. Du spielst dasselbe Brett und versuchst, die Punktzahl zu schlagen. Einen eigenen Code bekommst du, wenn du eine Runde Klassisch, Endlos oder Überleben beendest und das Ergebnis teilst."
 
 msgid "Perfect Challenge"
 msgstr "Perfekte Aufgaben"
@@ -956,6 +992,9 @@ msgstr "Prismen erscheinen häufig."
 msgid "Privacy"
 msgstr "Datenschutz"
 
+msgid "Privacy choices"
+msgstr "Datenschutz-Auswahl"
+
 msgid "Profile"
 msgstr "Profil"
 
@@ -973,6 +1012,9 @@ msgstr "Zieht jeden Stein im Umkreis von 2 Feldern in die leeren Felder, die er 
 
 msgid "Pulse Pop"
 msgstr "Pulse Pop"
+
+msgid "Pulse Pop %s: %d points, best chain x%d"
+msgstr "Pulse Pop %s: %d Punkte, beste Kette x%d"
 
 msgid "Pulse Pop Daily #%d: %d points, best chain x%d"
 msgstr "Pulse Pop Tagespuls #%d: %d Punkte, beste Kette x%d"
@@ -1367,8 +1409,20 @@ msgstr "Tippe auf das leuchtende Feld."
 msgid "Tap the glowing empty cell. Stones in line with it slide towards it. Three connected stones of one colour pop."
 msgstr "Tippe auf das leuchtende leere Feld. Steine in einer Linie mit ihm gleiten darauf zu. Drei verbundene Steine einer Farbe poppen."
 
+msgid "Target not reached"
+msgstr "Ziel nicht erreicht"
+
+msgid "Target: %d points"
+msgstr "Ziel: %d Punkte"
+
+msgid "That code is from another version of the game. Update both."
+msgstr "Der Code stammt aus einer anderen Spielversion. Aktualisiert beide das Spiel."
+
 msgid "That code is wrong or has expired."
 msgstr "Der Code ist falsch oder abgelaufen."
+
+msgid "That is not a valid duel code."
+msgstr "Das ist kein gültiger Duellcode."
 
 msgid "That pulse moves nothing. It costs no pulse."
 msgstr "Dieser Pulse bewegt nichts. Er kostet keinen Pulse."
@@ -1474,6 +1528,9 @@ msgstr "Zeit- und Froststeine erscheinen häufig."
 
 msgid "Today"
 msgstr "Heute"
+
+msgid "Today's Daily Pulse is waiting."
+msgstr "Der heutige Tagespuls wartet."
 
 msgid "Today's Daily Pulse score was already submitted."
 msgstr "Der heutige Tagespuls wurde bereits eingereicht."

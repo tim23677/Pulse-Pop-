@@ -115,5 +115,6 @@ func _next() -> void:
 
 
 func _finish() -> void:
+	Services.analytics.track("tutorial_done", {"skipped": index < steps.size() - 1 or not step_done})
 	Save.set_setting("tutorial_done", true)
 	main.show_menu()

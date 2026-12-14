@@ -1,10 +1,10 @@
 class_name Loc
 extends RefCounted
-## Localisation helper. Source strings are English and are the message ids of locales/de.po (Godot's gettext
+## Localisation helper. Source strings are English and are the message ids of locales/*.po (Godot's gettext
 ## support). Use Loc.t() wherever a string is not passed to a Control that translates itself, notably in static code.
 
-const LANGUAGES := ["auto", "en", "de"]
-const NAMES := {"auto": "Automatic", "en": "English", "de": "Deutsch"}
+const LANGUAGES := ["auto", "en", "de", "es", "fr"]
+const NAMES := {"auto": "Automatic", "en": "English", "de": "Deutsch", "es": "Español", "fr": "Français"}
 
 
 static func t(text: String) -> String:
@@ -25,9 +25,10 @@ static func paras(text: String) -> String:
 
 
 static func resolve(setting: String) -> String:
-	if setting == "en" or setting == "de":
+	if setting != "auto" and setting in LANGUAGES:
 		return setting
-	return "de" if OS.get_locale_language() == "de" else "en"
+	var system := OS.get_locale_language()
+	return system if system in LANGUAGES else "en"
 
 
 static func apply(setting: String) -> void:

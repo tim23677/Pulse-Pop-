@@ -92,6 +92,7 @@ func _ready() -> void:
 	check(int(again.data["xp"]) == saved_xp, "progress persists to disk")
 	again.free()
 	await _extra_checks(main_scene)
+	await _paket5_checks(main_scene)
 	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.path + suffix))
 	print("UI smoke: %d checks, %d failed" % [checks, failures])
@@ -364,7 +365,7 @@ func _consent_checks(main_scene: Control) -> void:
 	check(_find_button(main_scene.current, "SAVE CHOICE") == null, "not asked again")
 	main_scene.show_screen("settings")
 	await frames(3)
-	check(_find_button(main_scene.current, "Ads and analytics") != null, "changeable in settings")
+	check(_find_button(main_scene.current, "Privacy choices") != null, "changeable in settings")
 
 
 ## A tap ends the splash at once; the timer that is still running must not switch screens again.
@@ -809,14 +810,14 @@ func _layout_problems(node: Node, out: Array) -> void:
 
 
 func _layout_checks(main_scene: Control) -> void:
-	for lang in ["en", "de"]:
+	for lang in ["en", "de", "es", "fr"]:
 		Loc.apply(lang)
 		for scale in [1.0, 1.5]:
 			CosmeticFx.text_scale = scale
 			for screen_name in [
 				"menu", "settings", "help", "profile", "achievements", "cosmetics", "rewards",
 				"challenges", "bosses", "events", "leaderboards", "shop", "about", "privacy", "support",
-				"tutorial", "classic", "zen"
+				"duel", "consent", "tutorial", "classic", "zen"
 			]:
 				match screen_name:
 					"menu":
@@ -835,4 +836,105 @@ func _layout_checks(main_scene: Control) -> void:
 					"%s %s x%.1f: %s" % [lang, screen_name, scale, str(problems.slice(0, 4))]
 				)
 	CosmeticFx.text_scale = 1.0
+	Loc.apply("de")
+
+
+## Duel, sharing, reminder, crash consent and statistics, driven through the real screens.
+func _paket5_checks(main_scene: Control) -> void:
+	Loc.apply("en")
+	Save.reset_all()
+	Save.set_setting("tutorial_done", true)
+	Save.set_setting("language", "en")
+	var native := NativeBridge.Test.new()
+	var real: NativeBridge.Provider = Services.native.provider
+
+	main_scene.show_screen("settings")
+	await frames(3)
+	check(_find_button(main_scene.current, "Daily reminder:  OFF") == null, "no reminder without a plugin")
+	Services.native.provider = native
+	main_scene.show_screen("settings")
+	await frames(3)
+	var reminder := _find_button(main_scene.current, "Daily reminder:  OFF")
+	check(reminder != null, "the reminder is offered, switched off")
+	if reminder != null:
+		reminder.pressed.emit()
+		await frames(2)
+		check(bool(Save.setting("reminder")), "it can be switched on")
+		check(native.asked == 1 and native.scheduled.size() == 1, "permission is asked and the reminder planned")
+		reminder.pressed.emit()
+		await frames(2)
+		check(native.cancelled == 1, "switching off cancels it")
+
+	main_scene.show_menu()
+	await frames(3)
+	check(_find_button(main_scene.current, "DUEL") != null, "the menu leads to the duel")
+	main_scene.show_screen("duel")
+	await frames(3)
+	var field: Array = main_scene.current.find_children("*", "LineEdit", true, false)
+	var play := _find_button(main_scene.current, "PLAY DUEL")
+	check(field.size() == 1 and play != null, "duel page has a code field")
+	if field.size() != 1 or play == null:
+		Services.native.provider = real
+		return
+	(field[0] as LineEdit).text = "nonsense"
+	play.pressed.emit()
+	await frames(2)
+	check(
+		_texts(main_scene.current, []).has("That is not a valid duel code."), "a wrong code is explained"
+	)
+	(field[0] as LineEdit).text = DuelCode.encode("survival", 4711, 1)
+	play.pressed.emit()
+	await frames(4)
+	var gs: GameScreen = main_scene.current as GameScreen
+	check(gs != null and gs.mode == "survival" and gs.game.initial_seed == 4711, "the code sets the board")
+	if gs == null:
+		Services.native.provider = real
+		return
+	Services.analytics.set_consent(true)
+	var guard := 0
+	while not gs.finished and guard < 80:
+		var moves := gs.game.valid_pulses()
+		if moves.is_empty():
+			break
+		gs._on_tap(moves[0].x, moves[0].y)
+		await _settle(gs)
+		guard += 1
+	# the result appears half a second after the last pulse
+	await main_scene.get_tree().create_timer(0.8).timeout
+	check(gs.finished and gs.overlay != null, "the duel round ends")
+	if gs.overlay == null:
+		Services.native.provider = real
+		return
+	check(int(Save.data["highscores"]["survival"]) == 0, "without setting a record")
+	var won: bool = gs.game.score > 1
+	check(
+		_texts(gs.overlay, []).has("DUEL WON" if won else "Target not reached"), "the result names the outcome"
+	)
+	var events: Array = Services.analytics.buffer.map(func(e: Dictionary) -> String: return e["e"])
+	check(events.has("round_end"), "the round is counted in the statistics")
+	Services.analytics.set_consent(false)
+
+	var share := _find_button(gs.overlay, "SHARE RESULT")
+	check(share != null, "every result can be shared")
+	if share != null:
+		share.pressed.emit()
+		await frames(5)
+		check(native.shared.size() == 1, "the share sheet gets it")
+		if native.shared.size() == 1:
+			var code := DuelCode.decode(native.shared[0][0])
+			check(
+				code.get("seed") == 4711 and code.get("target") == gs.game.score,
+				"with a code for the same board and score"
+			)
+	var again := _find_button(gs.overlay, "PLAY AGAIN")
+	if again != null:
+		again.pressed.emit()
+		await frames(4)
+		var second: GameScreen = main_scene.current as GameScreen
+		check(second != null and second.game.initial_seed == 4711, "playing again repeats the duel")
+
+	main_scene.show_screen("consent")
+	await frames(3)
+	check(_find_button(main_scene.current, "Crash reports:  OFF") != null, "crash reports need their own yes")
+	Services.native.provider = real
 	Loc.apply("de")

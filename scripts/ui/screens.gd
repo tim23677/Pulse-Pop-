@@ -33,6 +33,8 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 			return RewardsPage.build(main)
 		"about":
 			return text_page(main, "About", HelpTexts.ABOUT)
+		"duel":
+			return DuelPage.build(main)
 		"consent":
 			return ConsentScreen.build(main)
 		"privacy":

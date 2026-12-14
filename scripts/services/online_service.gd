@@ -785,6 +785,19 @@ func submit_score(run: Dictionary) -> Dictionary:
 	return _end({"ok": false, "reason": code if code in SUBMIT_ERRORS else _reason(r)})
 
 
+## Anonymous: no account and no token, only the cleaned entries, the game version and the platform.
+func send_crash_reports(entries: Array) -> bool:
+	if not configured():
+		return false
+	var body := {
+		"version": str(ProjectSettings.get_setting("application/config/version", "")),
+		"platform": OS.get_name(),
+		"reports": entries
+	}
+	var r: Dictionary = await _send("POST", "/functions/v1/crash-report", body)
+	return int(r["status"]) == 200
+
+
 ## Public read, sent with the public key only. Each mode has its own table. Without a mode the daily board uses
 ## "daily", the other boards "classic".
 func fetch_leaderboard(

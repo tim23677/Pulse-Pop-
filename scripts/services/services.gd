@@ -6,3 +6,5 @@ extends RefCounted
 static var ads := AdService.new()
 static var analytics := Analytics.new()
 static var purchases := PurchaseService.new()
+static var native := NativeBridge.new()
+static var crashes := CrashLog.new()

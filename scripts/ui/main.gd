@@ -10,6 +10,10 @@ var on_menu := false
 func _ready() -> void:
 	Loc.apply(String(Save.setting("language")))
 	CosmeticFx.apply_settings(Save.data["settings"])
+	OS.add_logger(ErrorLogger.new(Services.crashes))
+	Services.analytics.set_consent(Consent.analytics_allowed(Save.data["settings"]))
+	ReminderService.refresh(Save)
+	_send_crash_reports()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg = BackgroundFx.new()
 	add_child(bg)
@@ -141,3 +145,8 @@ func _notification(what: int) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not (current is GameScreen):
 		show_menu()
+
+
+## Only with consent and a configured server; otherwise the entries stay on the device.
+func _send_crash_reports() -> void:
+	await Services.crashes.flush(Save.data["settings"], OnlineService.shared().send_crash_reports)

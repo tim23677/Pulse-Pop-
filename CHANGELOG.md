@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+### Duel, sharing and more
+- Duel codes: play a friend's board and try to beat the score; duel rounds set no records.
+- Sharing with result picture (Android), optional daily reminder (Android, off by default), store rating request.
+- Optional crash reports after consent (server function and table, not deployed), statistics events connected,
+  interstitial placement between rounds (off).
+- Spanish and French translations (not reviewed by native speakers).
+
 ### Fixes, security and interface work
 - Fixed six rule, save and replay errors found in review.
 - Ranked rounds use a single-use seed from the server, one shared token renewal, unique names with word filter and reports.

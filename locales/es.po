@@ -1,0 +1,1698 @@
+# Spanish translation of Pulse Pop. The English source text is the message id.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "   best %d"
+msgstr "   récord %d"
+
+msgid "   streak %d"
+msgstr "   racha %d"
+
+msgid "  (%d coins)"
+msgstr "  (%d monedas)"
+
+msgid "  (boss trophy)"
+msgstr "  (trofeo de jefe)"
+
+msgid "  (equipped)"
+msgstr "  (en uso)"
+
+msgid "  (level %d)"
+msgstr "  (nivel %d)"
+
+msgid "  (season pass)"
+msgstr "  (pase de temporada)"
+
+msgid "  (season reward)"
+msgstr "  (premio de temporada)"
+
+msgid "  (seasonal event)"
+msgstr "  (evento de temporada)"
+
+msgid "%d / %d XP"
+msgstr "%d / %d XP"
+
+msgid "%d / %d completed"
+msgstr "%d / %d completados"
+
+msgid "%d / %d defeated"
+msgstr "%d / %d vencidos"
+
+msgid "%d / %d points to the next rank (+%d coins)"
+msgstr "%d / %d puntos para el siguiente rango (+%d monedas)"
+
+msgid "%d / %d unlocked"
+msgstr "%d / %d desbloqueados"
+
+msgid "%d coins"
+msgstr "%d monedas"
+
+msgid "%d days ago"
+msgstr "hace %d días"
+
+msgid "%d days left"
+msgstr "quedan %d días"
+
+msgid "%d min"
+msgstr "%d min"
+
+msgid "%d points"
+msgstr "%d puntos"
+
+msgid "%d s"
+msgstr "%d s"
+
+msgid "%s   %d / %d   (+%d coins)"
+msgstr "%s   %d / %d   (+%d monedas)"
+
+msgid "%s   claimed"
+msgstr "%s   cobrado"
+
+msgid "+%d PULSE"
+msgstr "+%d PULSO"
+
+msgid "+%d XP   LEVEL %d"
+msgstr "+%d XP   NIVEL %d"
+
+msgid "+%d more achievements"
+msgstr "+%d logros más"
+
+msgid "1,000 Points"
+msgstr "1.000 puntos"
+
+msgid "10,000 Points"
+msgstr "10.000 puntos"
+
+msgid "14 pulses. Chains refund pulses."
+msgstr "14 pulsos. Las cadenas devuelven pulsos."
+
+msgid "25,000 Points"
+msgstr "25.000 puntos"
+
+msgid "5,000 Points"
+msgstr "5.000 puntos"
+
+msgid "50,000 Points"
+msgstr "50.000 puntos"
+
+msgid "60 seconds. Chains add time."
+msgstr "60 segundos. Las cadenas dan tiempo."
+
+msgid "A daily reminder stays on this device and is off until you switch it on. Crash reports are off until you allow them. They contain the failing script line and a shortened message, the game version and the platform, and go to the game's server only if one is set up."
+msgstr "El recordatorio diario se queda en este dispositivo y está apagado hasta que lo actives. Los informes de errores están apagados hasta que los permitas. Contienen la línea de código que falló y un mensaje abreviado, la versión del juego y la plataforma, y solo se envían al servidor del juego si hay uno configurado."
+
+msgid "A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account."
+msgstr "No se puede volver a entrar en una cuenta de invitado. Sus datos en la nube quedan en el servidor. Para quitarlos, elimina la cuenta."
+
+msgid "A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard."
+msgstr "Una cuenta de invitado no necesita nombre ni correo. Al sincronizar, tu progreso se envía al servidor. Las puntuaciones enviadas y sus jugadas se guardan allí, y la puntuación se muestra en público. El servidor ve tu dirección IP, también al abrir una clasificación."
+
+msgid "A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard. An e-mail address is stored only if you add one to recover the account."
+msgstr "Una cuenta de invitado no necesita nombre ni correo. Al sincronizar, tu progreso se envía al servidor. Las puntuaciones enviadas y sus jugadas se guardan allí, y la puntuación se muestra en público. El servidor ve tu dirección IP, también al abrir una clasificación. Solo se guarda un correo si lo añades para recuperar la cuenta."
+
+msgid "A stone with a bomb clears the 3 by 3 area around it when it pops. Tap the glowing cell."
+msgstr "Una piedra con bomba despeja la zona de 3 por 3 a su alrededor al estallar. Toca la casilla que brilla."
+
+msgid "AGAIN"
+msgstr "OTRA VEZ"
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "Account restored. Sync to load your progress."
+msgstr "Cuenta recuperada. Sincroniza para cargar tu progreso."
+
+msgid "Achievement: %s"
+msgstr "Logro: %s"
+
+msgid "Add an e-mail to restore this account on another device."
+msgstr "Añade un correo para recuperar esta cuenta en otro dispositivo."
+
+msgid "Adds 1 to the chain multiplier of that pop."
+msgstr "Suma 1 al multiplicador de cadena de ese estallido."
+
+msgid "All are optional and off until you switch them on. The game works the same without them. You can change this later in Settings."
+msgstr "Todo es opcional y está apagado hasta que lo actives. El juego funciona igual sin ello. Puedes cambiarlo después en Ajustes."
+
+msgid "Already secured your account with an e-mail?"
+msgstr "¿Ya protegiste tu cuenta con un correo?"
+
+msgid "Anonymous statistics"
+msgstr "Estadísticas anónimas"
+
+msgid "Another device saved at the same time. Sync again."
+msgstr "Otro dispositivo guardó al mismo tiempo. Sincroniza de nuevo."
+
+msgid "Another online action is still running."
+msgstr "Todavía hay otra acción en línea en curso."
+
+msgid "Arrow left and right"
+msgstr "Flecha izquierda y derecha"
+
+msgid "Arrow stones clear a whole row or column. The cross doubles into a multiplier. The ring changes colour after every pulse. The magnet never moves and pulls a stone of its colour next to it. Special stones appear after your first pulses."
+msgstr "Las piedras de flecha despejan una fila o columna entera. La cruz sube el multiplicador. El anillo cambia de color tras cada pulso. El imán nunca se mueve y atrae una piedra de su color a su lado. Las piedras especiales aparecen después de tus primeros pulsos."
+
+msgid "Arrow up and down"
+msgstr "Flecha arriba y abajo"
+
+msgid "Aurora"
+msgstr "Aurora"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Autumn Harvest"
+msgstr "Cosecha de otoño"
+
+msgid "Average pulses per round"
+msgstr "Pulsos medios por partida"
+
+msgid "Average score"
+msgstr "Puntuación media"
+
+msgid "BEST %d"
+msgstr "RÉCORD %d"
+
+msgid "BEST CHAIN x%d"
+msgstr "MEJOR CADENA x%d"
+
+msgid "BOSS DEFEATED"
+msgstr "JEFE VENCIDO"
+
+msgid "BOSS EVENT"
+msgstr "EVENTO DE JEFE"
+
+msgid "BOSSES"
+msgstr "JEFES"
+
+msgid "Backgrounds"
+msgstr "Fondos"
+
+msgid "Beat %d points"
+msgstr "Supera %d puntos"
+
+msgid "Beat me on the same board with this duel code: %s"
+msgstr "Supérame en el mismo tablero con este código de duelo: %s"
+
+msgid "Best chain"
+msgstr "Mejor cadena"
+
+msgid "Best daily streak"
+msgstr "Mejor racha diaria"
+
+msgid "Best single pulse"
+msgstr "Mejor pulso"
+
+msgid "Blast Shards"
+msgstr "Esquirlas"
+
+msgid "Blossom"
+msgstr "Flores"
+
+msgid "Bolt Flare"
+msgstr "Bengala de rayo"
+
+msgid "Bomb"
+msgstr "Bomba"
+
+msgid "Bomb Week"
+msgstr "Semana de bombas"
+
+msgid "Bomb stones"
+msgstr "Piedras bomba"
+
+msgid "Boss"
+msgstr "Jefe"
+
+msgid "Bosses"
+msgstr "Jefes"
+
+msgid "Bosses defeated"
+msgstr "Jefes vencidos"
+
+msgid "Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code."
+msgstr "Hecho con Godot 4. Todos los sonidos se generan en el juego y todos los gráficos se dibujan por código."
+
+msgid "CHAIN x%d"
+msgstr "CADENA x%d"
+
+msgid "CHALLENGE %s"
+msgstr "RETO %s"
+
+msgid "CHALLENGE COMPLETE"
+msgstr "RETO SUPERADO"
+
+msgid "CHALLENGES"
+msgstr "RETOS"
+
+msgid "CLASSIC"
+msgstr "CLÁSICO"
+
+msgid "CONFIRM E-MAIL"
+msgstr "CONFIRMAR CORREO"
+
+msgid "Candy"
+msgstr "Caramelo"
+
+msgid "Chain Reaction"
+msgstr "Reacción en cadena"
+
+msgid "Chain preview"
+msgstr "Vista de cadena"
+
+msgid "Chain reactions"
+msgstr "Reacciones en cadena"
+
+msgid "Chains of %d"
+msgstr "Cadenas de %d"
+
+msgid "Chains of %d or more"
+msgstr "Cadenas de %d o más"
+
+msgid "Challenge"
+msgstr "Reto"
+
+msgid "Challenge Hunter"
+msgstr "Cazador de retos"
+
+msgid "Challenge Seeker"
+msgstr "Buscador de retos"
+
+msgid "Challenger"
+msgstr "Retador"
+
+msgid "Challenges"
+msgstr "Retos"
+
+msgid "Challenges won"
+msgstr "Retos superados"
+
+msgid "Changes colour after every pulse."
+msgstr "Cambia de color tras cada pulso."
+
+msgid "Chapter %d   %d / 30 stars"
+msgstr "Capítulo %d   %d / 30 estrellas"
+
+msgid "Chroma Frame"
+msgstr "Marco cromado"
+
+msgid "Claim %d season rewards"
+msgstr "Cobrar %d premios de temporada"
+
+msgid "Claim 1 season reward"
+msgstr "Cobrar 1 premio de temporada"
+
+msgid "Classic"
+msgstr "Clásico"
+
+msgid "Classic Glow"
+msgstr "Brillo clásico"
+
+msgid "Classic Pop"
+msgstr "Estallido clásico"
+
+msgid "Classic Ring"
+msgstr "Anillo clásico"
+
+msgid "Classic best"
+msgstr "Récord clásico"
+
+msgid "Clean Slate"
+msgstr "Tablero limpio"
+
+msgid "Clear the whole board"
+msgstr "Despeja todo el tablero"
+
+msgid "Clear the whole board for 500 bonus points. A pulse that moves nothing costs nothing. After each pulse new stones appear. The game ends when you have no pulses left or no pulse can move a stone."
+msgstr "Despeja todo el tablero para ganar 500 puntos extra. Un pulso que no mueve nada no cuesta nada. Tras cada pulso aparecen piedras nuevas. La partida termina cuando no quedan pulsos o ningún pulso puede mover una piedra."
+
+msgid "Clear the whole board."
+msgstr "Despeja todo el tablero."
+
+msgid "Clears its whole column when popped."
+msgstr "Despeja toda su columna al estallar."
+
+msgid "Clears its whole row when popped."
+msgstr "Despeja toda su fila al estallar."
+
+msgid "Code from the e-mail"
+msgstr "Código del correo"
+
+msgid "Coins: %d"
+msgstr "Monedas: %d"
+
+msgid "Colour themes"
+msgstr "Temas de color"
+
+msgid "Colour-blind mode"
+msgstr "Modo daltónico"
+
+msgid "Combo Master"
+msgstr "Maestro del combo"
+
+msgid "Combo effects"
+msgstr "Efectos de combo"
+
+msgid "Combo mastery"
+msgstr "Dominio del combo"
+
+msgid "Combo mastery: %s"
+msgstr "Dominio del combo: %s"
+
+msgid "Core Breaker"
+msgstr "Rompenúcleos"
+
+msgid "Cosmetics never change rules or score. Coins: %d"
+msgstr "La apariencia nunca cambia reglas ni puntos. Monedas: %d"
+
+msgid "Crash reports"
+msgstr "Informes de errores"
+
+msgid "Cross"
+msgstr "Cruz"
+
+msgid "Crystal"
+msgstr "Cristal"
+
+msgid "Cyan"
+msgstr "Turquesa"
+
+msgid "Cyan Ring"
+msgstr "Anillo turquesa"
+
+msgid "DAILY PULSE"
+msgstr "PULSO DIARIO"
+
+msgid "DAILY PULSE TODAY"
+msgstr "PULSO DIARIO DE HOY"
+
+msgid "DELETE ACCOUNT"
+msgstr "ELIMINAR CUENTA"
+
+msgid "DUEL"
+msgstr "DUELO"
+
+msgid "DUEL WON"
+msgstr "DUELO GANADO"
+
+msgid "Daily Player"
+msgstr "Jugador diario"
+
+msgid "Daily Pulse"
+msgstr "Pulso diario"
+
+msgid "Daily Pulse, last 7 days"
+msgstr "Pulso diario, últimos 7 días"
+
+msgid "Daily Pulses played"
+msgstr "Pulsos diarios jugados"
+
+msgid "Daily Streak"
+msgstr "Racha diaria"
+
+msgid "Daily quests"
+msgstr "Misiones diarias"
+
+msgid "Daily reminder"
+msgstr "Recordatorio diario"
+
+msgid "Daily reward claimed. Streak %d"
+msgstr "Premio diario cobrado. Racha %d"
+
+msgid "Daily reward: %d coins"
+msgstr "Premio diario: %d monedas"
+
+msgid "Daily streak"
+msgstr "Racha diaria"
+
+msgid "Dawn Burst"
+msgstr "Destello del alba"
+
+msgid "Dawn Crown"
+msgstr "Corona del alba"
+
+msgid "Dawn Dust"
+msgstr "Polvo del alba"
+
+msgid "Dawn Ring"
+msgstr "Anillo del alba"
+
+msgid "Dedicated"
+msgstr "Dedicado"
+
+msgid "Deep Tide"
+msgstr "Marea profunda"
+
+msgid "Demolition"
+msgstr "Demolición"
+
+msgid "Deutsch"
+msgstr "Deutsch"
+
+msgid "Devoted"
+msgstr "Devoto"
+
+msgid "Domino"
+msgstr "Dominó"
+
+msgid "Double Ring"
+msgstr "Anillo doble"
+
+msgid "Drifting Orbs"
+msgstr "Orbes flotantes"
+
+msgid "Duel"
+msgstr "Duelo"
+
+msgid "E-mail confirmed."
+msgstr "Correo confirmado."
+
+msgid "ENDLESS"
+msgstr "SIN FIN"
+
+msgid "EVENT COMPLETE"
+msgstr "EVENTO SUPERADO"
+
+msgid "EVENTS"
+msgstr "EVENTOS"
+
+msgid "Each popped cell pulls its direct neighbours in. New groups pop as the next chain level. A chain of 2 or 3 gives 1 pulse back, a chain of 4 or more gives 2."
+msgstr "Cada casilla estallada atrae a sus vecinas directas. Los grupos nuevos estallan como siguiente nivel de cadena. Una cadena de 2 o 3 devuelve 1 pulso, una de 4 o más devuelve 2."
+
+msgid "Ember"
+msgstr "Brasa"
+
+msgid "Ember Burst"
+msgstr "Destello de brasa"
+
+msgid "Ember Crown"
+msgstr "Corona de brasa"
+
+msgid "Ember Dust"
+msgstr "Polvo de brasa"
+
+msgid "Ember Night"
+msgstr "Noche de brasas"
+
+msgid "Ember Ring"
+msgstr "Anillo de brasa"
+
+msgid "Endless"
+msgstr "Sin fin"
+
+msgid "Endless Survivor"
+msgstr "Superviviente sin fin"
+
+msgid "Endless best"
+msgstr "Récord sin fin"
+
+msgid "English"
+msgstr "English"
+
+msgid "Enter a valid e-mail address."
+msgstr "Escribe un correo válido."
+
+msgid "Español"
+msgstr "Español"
+
+msgid "Event reward: %d coins"
+msgstr "Premio del evento: %d monedas"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "Every popped cell pulls its neighbours in. If that makes a new group, it pops too. Chains multiply points and give pulses back."
+msgstr "Cada casilla estallada atrae a sus vecinas. Si así se forma un grupo nuevo, también estalla. Las cadenas multiplican los puntos y devuelven pulsos."
+
+msgid "Exclusive look: %s"
+msgstr "Apariencia exclusiva: %s"
+
+msgid "FIGHT"
+msgstr "LUCHAR"
+
+msgid "FINISH ROUND"
+msgstr "TERMINAR PARTIDA"
+
+msgid "FREEZE"
+msgstr "HIELO"
+
+msgid "Few pulses, fast ramp. How long do you last?"
+msgstr "Pocos pulsos, subida rápida. ¿Cuánto aguantas?"
+
+msgid "Fire 1,000 pulses."
+msgstr "Lanza 1.000 pulsos."
+
+msgid "Fire 100 pulses."
+msgstr "Lanza 100 pulsos."
+
+msgid "Fire 150 pulses"
+msgstr "Lanza 150 pulsos"
+
+msgid "Fire 20 special stones"
+msgstr "Activa 20 piedras especiales"
+
+msgid "Fire 3 special stones"
+msgstr "Activa 3 piedras especiales"
+
+msgid "Fire 50 pulses in one Endless run."
+msgstr "Lanza 50 pulsos en una partida sin fin."
+
+msgid "Fire your first pulse."
+msgstr "Lanza tu primer pulso."
+
+msgid "First Combo"
+msgstr "Primer combo"
+
+msgid "First Pop"
+msgstr "Primer estallido"
+
+msgid "First Pulse"
+msgstr "Primer pulso"
+
+msgid "Five special boards with their own rules."
+msgstr "Cinco tableros especiales con sus propias reglas."
+
+msgid "Flat"
+msgstr "Plano"
+
+msgid "Français"
+msgstr "Français"
+
+msgid "Freeze"
+msgstr "Hielo"
+
+msgid "Freeze stones appear often."
+msgstr "Las piedras de hielo aparecen a menudo."
+
+msgid "Frost Burst"
+msgstr "Destello de escarcha"
+
+msgid "Frost Crown"
+msgstr "Corona de escarcha"
+
+msgid "Frost Days"
+msgstr "Días de escarcha"
+
+msgid "Frost Dust"
+msgstr "Polvo de escarcha"
+
+msgid "Frost Pulse"
+msgstr "Pulso helado"
+
+msgid "Frost Ring"
+msgstr "Anillo de escarcha"
+
+msgid "GAME OVER"
+msgstr "FIN DE LA PARTIDA"
+
+msgid "GREAT PULSE!"
+msgstr "¡GRAN PULSO!"
+
+msgid "Gives 1 pulse back and, in Time Attack, 3 seconds."
+msgstr "Devuelve 1 pulso y, en Contrarreloj, 3 segundos."
+
+msgid "Global leaderboards are not part of this version."
+msgstr "Las clasificaciones mundiales no forman parte de esta versión."
+
+msgid "Gold Ring"
+msgstr "Anillo dorado"
+
+msgid "Gravity"
+msgstr "Gravedad"
+
+msgid "Gravity stones appear often."
+msgstr "Las piedras de gravedad aparecen a menudo."
+
+msgid "Great pulses"
+msgstr "Grandes pulsos"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "HINT"
+msgstr "PISTA"
+
+msgid "HOW TO PLAY"
+msgstr "CÓMO JUGAR"
+
+msgid "Harvest Ring"
+msgstr "Anillo de cosecha"
+
+msgid "Having a problem or an idea?"
+msgstr "¿Un problema o una idea?"
+
+msgid "High Contrast"
+msgstr "Alto contraste"
+
+msgid "High contrast"
+msgstr "Alto contraste"
+
+msgid "Highest score"
+msgstr "Puntuación máxima"
+
+msgid "How to play"
+msgstr "Cómo jugar"
+
+msgid "Hundred Pulses"
+msgstr "Cien pulsos"
+
+msgid "INFO"
+msgstr "INFO"
+
+msgid "If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, and the game will stay fully playable without them."
+msgstr "Si más adelante se añaden funciones en línea (clasificaciones mundiales, guardado en la nube), serán opcionales, se describirán aquí antes de publicarse y el juego seguirá siendo jugable por completo sin ellas."
+
+msgid "If this address can receive one, the code is on its way."
+msgstr "Si esta dirección puede recibirlo, el código está en camino."
+
+msgid "LEVEL %d"
+msgstr "NIVEL %d"
+
+msgid "LEVEL UP!"
+msgstr "¡SUBES DE NIVEL!"
+
+msgid "LOOKS"
+msgstr "ASPECTO"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Large text"
+msgstr "Texto grande"
+
+msgid "Leaderboards"
+msgstr "Clasificaciones"
+
+msgid "Level %d"
+msgstr "Nivel %d"
+
+msgid "Loading..."
+msgstr "Cargando..."
+
+msgid "Long Wave"
+msgstr "Onda larga"
+
+msgid "Longest run"
+msgstr "Partida más larga"
+
+msgid "Looks"
+msgstr "Aspecto"
+
+msgid "MENU"
+msgstr "MENÚ"
+
+msgid "MULTIPLIER +1"
+msgstr "MULTIPLICADOR +1"
+
+msgid "Magnet"
+msgstr "Imán"
+
+msgid "Make a pulse first."
+msgstr "Lanza primero un pulso."
+
+msgid "Many bombs on the board."
+msgstr "Muchas bombas en el tablero."
+
+msgid "Many special stones, few pulses."
+msgstr "Muchas piedras especiales, pocos pulsos."
+
+msgid "Mirror Court"
+msgstr "Patio de espejos"
+
+msgid "Month of Pulses"
+msgstr "Mes de pulsos"
+
+msgid "More colours and stones the longer you last."
+msgstr "Cuanto más aguantas, más colores y piedras."
+
+msgid "More special stones"
+msgstr "Más piedras especiales"
+
+msgid "Move preview"
+msgstr "Vista de jugada"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Mute all sound"
+msgstr "Silenciar todo"
+
+msgid "NEW RECORD"
+msgstr "NUEVO RÉCORD"
+
+msgid "NEXT"
+msgstr "SIGUIENTE"
+
+msgid "NEXT BOSS"
+msgstr "SIGUIENTE JEFE"
+
+msgid "NEXT CHALLENGE"
+msgstr "SIGUIENTE RETO"
+
+msgid "NO MOVES LEFT"
+msgstr "SIN JUGADAS"
+
+msgid "NOT QUITE"
+msgstr "CASI"
+
+msgid "Name on the leaderboards"
+msgstr "Nombre en las clasificaciones"
+
+msgid "Name saved."
+msgstr "Nombre guardado."
+
+msgid "Neon"
+msgstr "Neón"
+
+msgid "Neon Dawn"
+msgstr "Alba de neón"
+
+msgid "Neon Grid"
+msgstr "Rejilla de neón"
+
+msgid "Never slides. Pulls a stone of its colour from 2 cells away next to it."
+msgstr "Nunca se desliza. Atrae a su lado una piedra de su color desde 2 casillas."
+
+msgid "New Daily and streak day at %s"
+msgstr "Nuevo Diario y día de racha a las %s"
+
+msgid "New look: %s"
+msgstr "Nueva apariencia: %s"
+
+msgid "No connection to the server. The game keeps working offline."
+msgstr "Sin conexión con el servidor. El juego sigue funcionando sin internet."
+
+msgid "No frame"
+msgstr "Sin marco"
+
+msgid "No pressure. Plenty of undo. Plays until no move is left."
+msgstr "Sin presión. Muchos deshacer. Se juega hasta que no quede jugada."
+
+msgid "No rank yet"
+msgstr "Sin rango todavía"
+
+msgid "No scores yet."
+msgstr "Aún no hay puntuaciones."
+
+msgid "No season rewards waiting"
+msgstr "No hay premios de temporada pendientes"
+
+msgid "No undo, no refunds, high score target."
+msgstr "Sin deshacer ni devoluciones, solo cuenta el récord."
+
+msgid "Not available at your age."
+msgstr "No disponible a tu edad."
+
+msgid "Nova"
+msgstr "Nova"
+
+msgid "Novas appear often."
+msgstr "Las novas aparecen a menudo."
+
+msgid "OFF"
+msgstr "NO"
+
+msgid "ON"
+msgstr "SÍ"
+
+msgid "ONLINE"
+msgstr "EN LÍNEA"
+
+msgid "Ocean"
+msgstr "Océano"
+
+msgid "One board for everyone, one try per day counts."
+msgstr "Un tablero para todos, cada día cuenta un intento."
+
+msgid "One tap. One pulse. A chain reaction."
+msgstr "Un toque. Un pulso. Una reacción en cadena."
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Online features are not set up. The game works fully offline."
+msgstr "Las funciones en línea no están configuradas. El juego funciona por completo sin internet."
+
+msgid "Only 3 colours and 10 pulses."
+msgstr "Solo 3 colores y 10 pulsos."
+
+msgid "Only 3 colours, but each pulse is precious."
+msgstr "Solo 3 colores, pero cada pulso vale oro."
+
+msgid "Orange"
+msgstr "Naranja"
+
+msgid "Over %d moves: no replay and no leaderboard entry"
+msgstr "Más de %d jugadas: sin repetición ni clasificación"
+
+msgid "Overload"
+msgstr "Sobrecarga"
+
+msgid "PASTE"
+msgstr "PEGAR"
+
+msgid "PAUSE"
+msgstr "PAUSA"
+
+msgid "PAUSED"
+msgstr "EN PAUSA"
+
+msgid "PERFECT CLEAR!"
+msgstr "¡TABLERO LIMPIO!"
+
+msgid "PLAY"
+msgstr "JUGAR"
+
+msgid "PLAY AGAIN"
+msgstr "JUGAR DE NUEVO"
+
+msgid "PLAY DUEL"
+msgstr "JUGAR DUELO"
+
+msgid "PLAY ON"
+msgstr "SEGUIR"
+
+msgid "PRACTICE RUN, FIRST TRY COUNTS"
+msgstr "PARTIDA DE PRÁCTICA, CUENTA EL PRIMER INTENTO"
+
+msgid "PROFILE"
+msgstr "PERFIL"
+
+msgid "PROGRESS"
+msgstr "PROGRESO"
+
+msgid "PULSE POP"
+msgstr "PULSE POP"
+
+msgid "PULSES %d"
+msgstr "PULSOS %d"
+
+msgid "Particles"
+msgstr "Partículas"
+
+msgid "Paste a duel code. You play the same board and try to beat the score. To make your own, finish a Classic, Endless or Survival round and share the result."
+msgstr "Pega un código de duelo. Juegas el mismo tablero e intentas superar la puntuación. Para crear el tuyo, termina una partida Clásica, Sin fin o Supervivencia y comparte el resultado."
+
+msgid "Perfect Challenge"
+msgstr "Retos perfectos"
+
+msgid "Perfect clears"
+msgstr "Tableros limpios"
+
+msgid "Pink"
+msgstr "Rosa"
+
+msgid "Pink Pulse"
+msgstr "Pulso rosa"
+
+msgid "Pixels"
+msgstr "Píxeles"
+
+msgid "Plain"
+msgstr "Liso"
+
+msgid "Play 10 rounds."
+msgstr "Juega 10 partidas."
+
+msgid "Play 15 rounds"
+msgstr "Juega 15 partidas"
+
+msgid "Play 2 rounds"
+msgstr "Juega 2 partidas"
+
+msgid "Play 200 rounds."
+msgstr "Juega 200 partidas."
+
+msgid "Play 50 rounds."
+msgstr "Juega 50 partidas."
+
+msgid "Play Daily Pulse"
+msgstr "Juega el Pulso diario"
+
+msgid "Play Daily Pulse 3 days in a row."
+msgstr "Juega el Pulso diario 3 días seguidos."
+
+msgid "Play Daily Pulse 30 days in a row."
+msgstr "Juega el Pulso diario 30 días seguidos."
+
+msgid "Play Daily Pulse 7 days in a row."
+msgstr "Juega el Pulso diario 7 días seguidos."
+
+msgid "Play Daily Pulse on 5 days"
+msgstr "Juega el Pulso diario en 5 días"
+
+msgid "Play Daily Pulse once."
+msgstr "Juega el Pulso diario una vez."
+
+msgid "Played offline, not for the leaderboard"
+msgstr "Jugada sin conexión, no cuenta para la clasificación"
+
+msgid "Pop %d stones (shape: %s), %d pulses to start"
+msgstr "Haz estallar %d piedras (forma: %s), empiezas con %d pulsos"
+
+msgid "Pop %d stones, %d pulses to start"
+msgstr "Haz estallar %d piedras, empiezas con %d pulsos"
+
+msgid "Pop 1,000 stones."
+msgstr "Haz estallar 1.000 piedras."
+
+msgid "Pop 100 stones."
+msgstr "Haz estallar 100 piedras."
+
+msgid "Pop 30 stones"
+msgstr "Haz estallar 30 piedras"
+
+msgid "Pop 300 stones"
+msgstr "Haz estallar 300 piedras"
+
+msgid "Pop 80 stones"
+msgstr "Haz estallar 80 piedras"
+
+msgid "Pop your first group."
+msgstr "Haz estallar tu primer grupo."
+
+msgid "Popper"
+msgstr "Reventador"
+
+msgid "Pops a diamond with radius 2 around it when it is part of a popped group."
+msgstr "Estalla un rombo de radio 2 a su alrededor cuando forma parte de un grupo que estalla."
+
+msgid "Pops the 3 x 3 area around it when it is part of a popped group."
+msgstr "Estalla la zona de 3 x 3 a su alrededor cuando forma parte de un grupo que estalla."
+
+msgid "Prism"
+msgstr "Prisma"
+
+msgid "Prisms appear often."
+msgstr "Los prismas aparecen a menudo."
+
+msgid "Privacy"
+msgstr "Privacidad"
+
+msgid "Privacy choices"
+msgstr "Opciones de privacidad"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Profile frames"
+msgstr "Marcos de perfil"
+
+msgid "Progress synced."
+msgstr "Progreso sincronizado."
+
+msgid "Progress: %d / %d"
+msgstr "Progreso: %d / %d"
+
+msgid "Pulls every stone within 2 cells towards the empty cells it leaves behind."
+msgstr "Atrae cada piedra a 2 casillas hacia los huecos que deja."
+
+msgid "Pulse Pop"
+msgstr "Pulse Pop"
+
+msgid "Pulse Pop %s: %d points, best chain x%d"
+msgstr "Pulse Pop %s: %d puntos, mejor cadena x%d"
+
+msgid "Pulse Pop Daily #%d: %d points, best chain x%d"
+msgstr "Pulso diario de Pulse Pop #%d: %d puntos, mejor cadena x%d"
+
+msgid "Pulse Pop is free to play. This version contains no purchases and no ads."
+msgstr "Pulse Pop es gratis. Esta versión no tiene compras ni anuncios."
+
+msgid "Pulse Pop works completely offline."
+msgstr "Pulse Pop funciona por completo sin internet."
+
+msgid "Pulse effects"
+msgstr "Efectos de pulso"
+
+msgid "Pulses %d   Popped %d   Best chain x%d"
+msgstr "Pulsos %d   Estalladas %d   Mejor cadena x%d"
+
+msgid "Pulses fired"
+msgstr "Pulsos lanzados"
+
+msgid "Pulses only reach 2 cells."
+msgstr "Los pulsos solo alcanzan 2 casillas."
+
+msgid "Pulses reach 6 cells."
+msgstr "Los pulsos alcanzan 6 casillas."
+
+msgid "Purchase history"
+msgstr "Historial de compras"
+
+msgid "Purple"
+msgstr "Morado"
+
+msgid "REPLAY"
+msgstr "REPETICIÓN"
+
+msgid "REPLAY TUTORIAL"
+msgstr "REPETIR TUTORIAL"
+
+msgid "REPORT"
+msgstr "DENUNCIAR"
+
+msgid "REPORTED"
+msgstr "DENUNCIADO"
+
+msgid "RESTART"
+msgstr "REINICIAR"
+
+msgid "RESTORE ACCOUNT"
+msgstr "RECUPERAR CUENTA"
+
+msgid "RESUME"
+msgstr "CONTINUAR"
+
+msgid "RESUME ROUND"
+msgstr "CONTINUAR PARTIDA"
+
+msgid "REWARDS"
+msgstr "PREMIOS"
+
+msgid "ROUND COMPLETE"
+msgstr "PARTIDA TERMINADA"
+
+msgid "Rainbow Text"
+msgstr "Texto arcoíris"
+
+msgid "Reach %d points, %d pulses to start"
+msgstr "Alcanza %d puntos, empiezas con %d pulsos"
+
+msgid "Reach player level 10."
+msgstr "Alcanza el nivel 10 de jugador."
+
+msgid "Reach player level 5."
+msgstr "Alcanza el nivel 5 de jugador."
+
+msgid "Really"
+msgstr "De verdad"
+
+msgid "Really delete everything? Tap again"
+msgstr "¿Borrar todo de verdad? Toca otra vez"
+
+msgid "Reduce motion"
+msgstr "Menos movimiento"
+
+msgid "Reduced effects (saves battery)"
+msgstr "Menos efectos (ahorra batería)"
+
+msgid "Regular"
+msgstr "Habitual"
+
+msgid "Remove ads"
+msgstr "Quitar anuncios"
+
+msgid "Replay finished"
+msgstr "Repetición terminada"
+
+msgid "Reset all progress"
+msgstr "Borrar todo el progreso"
+
+msgid "Result copied to clipboard"
+msgstr "Resultado copiado al portapapeles"
+
+msgid "Reward claimed"
+msgstr "Premio cobrado"
+
+msgid "Reward: %d coins"
+msgstr "Premio: %d monedas"
+
+msgid "Rewarded ads"
+msgstr "Anuncios con premio"
+
+msgid "Rewards"
+msgstr "Premios"
+
+msgid "Rewards you have reached are paid out when the season ends."
+msgstr "Los premios alcanzados se entregan al terminar la temporada."
+
+msgid "Ring"
+msgstr "Anillo"
+
+msgid "Ripple"
+msgstr "Onda"
+
+msgid "Rising Star"
+msgstr "Estrella en ascenso"
+
+msgid "Round"
+msgstr "Redondo"
+
+msgid "Rounds played"
+msgstr "Partidas jugadas"
+
+msgid "Royal Gold"
+msgstr "Oro real"
+
+msgid "SAVE AND LEAVE"
+msgstr "GUARDAR Y SALIR"
+
+msgid "SAVE CHOICE"
+msgstr "GUARDAR ELECCIÓN"
+
+msgid "SAVE NAME"
+msgstr "GUARDAR NOMBRE"
+
+msgid "SCORES"
+msgstr "PUNTUACIONES"
+
+msgid "SEASONAL EVENT"
+msgstr "EVENTO DE TEMPORADA"
+
+msgid "SEND CODE"
+msgstr "ENVIAR CÓDIGO"
+
+msgid "SETTINGS"
+msgstr "AJUSTES"
+
+msgid "SHARE RESULT"
+msgstr "COMPARTIR RESULTADO"
+
+msgid "SIGN IN AS GUEST"
+msgstr "ENTRAR COMO INVITADO"
+
+msgid "SIGN OUT"
+msgstr "CERRAR SESIÓN"
+
+msgid "SKIP"
+msgstr "SALTAR"
+
+msgid "STAGE %d"
+msgstr "FASE %d"
+
+msgid "START PLAYING"
+msgstr "EMPEZAR A JUGAR"
+
+msgid "STEP"
+msgstr "PASO"
+
+msgid "SUBMIT SCORE"
+msgstr "ENVIAR PUNTOS"
+
+msgid "SURVIVAL"
+msgstr "SUPERVIVENCIA"
+
+msgid "SYNC PROGRESS"
+msgstr "SINCRONIZAR PROGRESO"
+
+msgid "Same board for everyone today"
+msgstr "Hoy el mismo tablero para todos"
+
+msgid "Saved, but not shown on leaderboards"
+msgstr "Guardado, pero no aparece en las clasificaciones"
+
+msgid "Score 1,000 in one round"
+msgstr "Consigue 1.000 en una partida"
+
+msgid "Score 1,000 points in one run."
+msgstr "Consigue 1.000 puntos en una partida."
+
+msgid "Score 10,000 points in one run."
+msgstr "Consigue 10.000 puntos en una partida."
+
+msgid "Score 2,000 in one round"
+msgstr "Consigue 2.000 en una partida"
+
+msgid "Score 2,000 points in Time Attack."
+msgstr "Consigue 2.000 puntos en Contrarreloj."
+
+msgid "Score 25,000 points in one run."
+msgstr "Consigue 25.000 puntos en una partida."
+
+msgid "Score 3,000 in one round"
+msgstr "Consigue 3.000 en una partida"
+
+msgid "Score 5,000 points in one run."
+msgstr "Consigue 5.000 puntos en una partida."
+
+msgid "Score 50,000 points in one run."
+msgstr "Consigue 50.000 puntos en una partida."
+
+msgid "Score 500 in one round"
+msgstr "Consigue 500 en una partida"
+
+msgid "Score as much as you can in 60 seconds"
+msgstr "Haz todos los puntos que puedas en 60 segundos"
+
+msgid "Score submitted"
+msgstr "Puntuación enviada"
+
+msgid "Scores"
+msgstr "Puntuaciones"
+
+msgid "Season pass (cosmetic track)"
+msgstr "Pase de temporada (línea cosmética)"
+
+msgid "Season pass active."
+msgstr "Pase de temporada activo."
+
+msgid "Season pass, tier %d: %s"
+msgstr "Pase de temporada, nivel %d: %s"
+
+msgid "Season rewards"
+msgstr "Premios de temporada"
+
+msgid "Season: %s (%d days left)"
+msgstr "Temporada: %s (quedan %d días)"
+
+msgid "Send a pulse"
+msgstr "Envía un pulso"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Shockwave"
+msgstr "Onda expansiva"
+
+msgid "Shop"
+msgstr "Tienda"
+
+msgid "Sign in first."
+msgstr "Inicia sesión primero."
+
+msgid "Signed in as guest."
+msgstr "Has entrado como invitado."
+
+msgid "Signed in."
+msgstr "Sesión iniciada."
+
+msgid "Signed out on this device. The server was not reached."
+msgstr "Sesión cerrada en este dispositivo. No se pudo contactar con el servidor."
+
+msgid "Signed out."
+msgstr "Sesión cerrada."
+
+msgid "Skips the next spawn of new stones. Up to 2 freezes can be stored."
+msgstr "Salta la siguiente aparición de piedras. Se pueden guardar hasta 2 cargas de hielo."
+
+msgid "Snowfall Ring"
+msgstr "Anillo de nieve"
+
+msgid "Sound effects"
+msgstr "Efectos de sonido"
+
+msgid "Spark"
+msgstr "Chispa"
+
+msgid "Spark Burst"
+msgstr "Chispazo"
+
+msgid "Special stones"
+msgstr "Piedras especiales"
+
+msgid "Special stones fired"
+msgstr "Piedras especiales activadas"
+
+msgid "Speed Demon"
+msgstr "Demonio de la velocidad"
+
+msgid "Spring Bloom"
+msgstr "Flor de primavera"
+
+msgid "Stardust"
+msgstr "Polvo estelar"
+
+msgid "Starfield"
+msgstr "Campo de estrellas"
+
+msgid "Stone Garden"
+msgstr "Jardín de piedra"
+
+msgid "Stone skins"
+msgstr "Aspecto de las piedras"
+
+msgid "Stones popped"
+msgstr "Piedras estalladas"
+
+msgid "Stones spawn fast: 5 per pulse."
+msgstr "Las piedras llegan rápido: 5 por pulso."
+
+msgid "Storm"
+msgstr "Tormenta"
+
+msgid "Storm Front"
+msgstr "Frente de tormenta"
+
+msgid "Streak freezes: %d (one is earned every 7 days, it covers one missed day)"
+msgstr "Protecciones de racha: %d (se gana una cada 7 días y cubre un día perdido)"
+
+msgid "Summer Heat"
+msgstr "Calor de verano"
+
+msgid "Sunburst"
+msgstr "Rayo de sol"
+
+msgid "Sunset"
+msgstr "Atardecer"
+
+msgid "Supernova"
+msgstr "Supernova"
+
+msgid "Support"
+msgstr "Soporte"
+
+msgid "Surge"
+msgstr "Oleada"
+
+msgid "Survival"
+msgstr "Supervivencia"
+
+msgid "Survival best"
+msgstr "Récord de supervivencia"
+
+msgid "TAP THE GLOWING CELL"
+msgstr "TOCA LA CASILLA QUE BRILLA"
+
+msgid "TIME ATTACK"
+msgstr "CONTRARRELOJ"
+
+msgid "TIME STONE"
+msgstr "PIEDRA DE TIEMPO"
+
+msgid "TIME UP"
+msgstr "TIEMPO AGOTADO"
+
+msgid "TROPHIES"
+msgstr "TROFEOS"
+
+msgid "TRY AGAIN"
+msgstr "INTENTAR OTRA VEZ"
+
+msgid "Takes the colour of the group it touches, so it always joins the next pop."
+msgstr "Toma el color del grupo que toca, así que siempre se une al siguiente estallido."
+
+msgid "Tap a cell to send out a pulse. Every stone within reach slides towards the cell until it hits another stone. Three or more connected stones of the same colour pop. Popped cells pull their neighbours in, which can start the next chain. Chains multiply your points and refund pulses."
+msgstr "Toca una casilla para enviar un pulso. Cada piedra al alcance se desliza hacia la casilla hasta chocar con otra. Tres o más piedras conectadas del mismo color estallan. Las casillas estalladas atraen a sus vecinas, lo que puede iniciar la siguiente cadena. Las cadenas multiplican tus puntos y devuelven pulsos."
+
+msgid "Tap a cell. A pulse runs from it in four directions, 4 cells far. Every stone it reaches slides towards the cell until it meets another stone."
+msgstr "Toca una casilla. Desde ella sale un pulso en cuatro direcciones, con un alcance de 4 casillas. Cada piedra alcanzada se desliza hacia la casilla hasta encontrar otra."
+
+msgid "Tap a cell. Stones within reach slide towards it."
+msgstr "Toca una casilla. Las piedras al alcance se deslizan hacia ella."
+
+msgid "Tap again to buy for %d coins"
+msgstr "Toca otra vez para comprar por %d monedas"
+
+msgid "Tap again to delete the account"
+msgstr "Toca otra vez para eliminar la cuenta"
+
+msgid "Tap again to sign out"
+msgstr "Toca otra vez para cerrar sesión"
+
+msgid "Tap the glowing cell."
+msgstr "Toca la casilla que brilla."
+
+msgid "Tap the glowing empty cell. Stones in line with it slide towards it. Three connected stones of one colour pop."
+msgstr "Toca la casilla vacía que brilla. Las piedras en línea con ella se deslizan hacia allí. Tres piedras conectadas de un color estallan."
+
+msgid "Target not reached"
+msgstr "Objetivo no alcanzado"
+
+msgid "Target: %d points"
+msgstr "Objetivo: %d puntos"
+
+msgid "That code is from another version of the game. Update both."
+msgstr "Ese código es de otra versión del juego. Actualizad los dos."
+
+msgid "That code is wrong or has expired."
+msgstr "El código es incorrecto o ha caducado."
+
+msgid "That is not a valid duel code."
+msgstr "Ese código de duelo no es válido."
+
+msgid "That pulse moves nothing. It costs no pulse."
+msgstr "Ese pulso no mueve nada. No cuesta ningún pulso."
+
+msgid "The Last Pulse"
+msgstr "El último pulso"
+
+msgid "The Narrow Wave"
+msgstr "La onda estrecha"
+
+msgid "The account was deleted."
+msgstr "La cuenta se ha eliminado."
+
+msgid "The account was not deleted."
+msgstr "La cuenta no se ha eliminado."
+
+msgid "The cloud save is from a newer version. Update the game first."
+msgstr "El guardado en la nube es de una versión más nueva. Actualiza antes el juego."
+
+msgid "The season pass cannot be bought in this version."
+msgstr "El pase de temporada no se puede comprar en esta versión."
+
+msgid "The server did not answer in time."
+msgstr "El servidor no respondió a tiempo."
+
+msgid "The server does not know this round. It cannot be submitted."
+msgstr "El servidor no conoce esta partida. No se puede enviar."
+
+msgid "The server has a problem. Try again later."
+msgstr "El servidor tiene un problema. Inténtalo más tarde."
+
+msgid "The server refused the request."
+msgstr "El servidor ha rechazado la solicitud."
+
+msgid "The session has ended, so the account was not deleted. Contact support."
+msgstr "La sesión ha terminado, así que la cuenta no se ha eliminado. Contacta con soporte."
+
+msgid "The support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub."
+msgstr "El editor añadirá el contacto de soporte para la versión de tienda antes de publicar el juego. Hasta entonces, comunica los problemas en el gestor de incidencias del proyecto en GitHub."
+
+msgid "This Daily Pulse board is over."
+msgstr "Este tablero del Pulso diario ha terminado."
+
+msgid "This e-mail belongs to another account. Sign out and restore that account instead."
+msgstr "Este correo pertenece a otra cuenta. Cierra sesión y recupera esa cuenta."
+
+msgid "This removes the account, its cloud save and its leaderboard entries. Progress on this device stays."
+msgstr "Esto elimina la cuenta, su guardado en la nube y sus entradas en las clasificaciones. El progreso de este dispositivo se conserva."
+
+msgid "This run was already submitted."
+msgstr "Esta partida ya se envió."
+
+msgid "This save is from a newer version. Update the game, until then nothing is stored."
+msgstr "Este guardado es de una versión más nueva. Actualiza el juego, hasta entonces no se guarda nada."
+
+msgid "This season"
+msgstr "Esta temporada"
+
+msgid "This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access."
+msgstr "Esta versión no recoge, transmite ni comparte datos personales. No tiene cuentas, analíticas, anuncios ni acceso a la red."
+
+msgid "This week"
+msgstr "Esta semana"
+
+msgid "Thousand Pulses"
+msgstr "Mil pulsos"
+
+msgid "Three Colours"
+msgstr "Tres colores"
+
+msgid "Three or more connected stones of the same colour pop. Score is 10 x n x (n - 2) x chain level for n stones."
+msgstr "Tres o más piedras conectadas del mismo color estallan. La puntuación es 10 x n x (n - 2) x nivel de cadena para n piedras."
+
+msgid "Tide Burst"
+msgstr "Destello de marea"
+
+msgid "Tide Crown"
+msgstr "Corona de marea"
+
+msgid "Tide Dust"
+msgstr "Polvo de marea"
+
+msgid "Tide Ring"
+msgstr "Anillo de marea"
+
+msgid "Tier %d of %d. Rewards are cosmetic and coins only."
+msgstr "Nivel %d de %d. Los premios son solo cosméticos y monedas."
+
+msgid "Tier %d: %s"
+msgstr "Nivel %d: %s"
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "Time Attack"
+msgstr "Contrarreloj"
+
+msgid "Time Attack best"
+msgstr "Récord contrarreloj"
+
+msgid "Time and freeze stones appear often."
+msgstr "Las piedras de tiempo y hielo aparecen a menudo."
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Today's Daily Pulse is waiting."
+msgstr "El Pulso diario de hoy te espera."
+
+msgid "Today's Daily Pulse score was already submitted."
+msgstr "La puntuación del Pulso diario de hoy ya se envió."
+
+msgid "Too many requests. Wait a minute and try again."
+msgstr "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+
+msgid "Total play time"
+msgstr "Tiempo total de juego"
+
+msgid "Trigger a chain of %d, %d pulses to start"
+msgstr "Provoca una cadena de %d, empiezas con %d pulsos"
+
+msgid "Trigger a chain of 2"
+msgstr "Provoca una cadena de 2"
+
+msgid "Trigger a chain of 2."
+msgstr "Provoca una cadena de 2."
+
+msgid "Trigger a chain of 3"
+msgstr "Provoca una cadena de 3"
+
+msgid "Trigger a chain of 3."
+msgstr "Provoca una cadena de 3."
+
+msgid "Trigger a chain of 4"
+msgstr "Provoca una cadena de 4"
+
+msgid "Trigger a chain of 4."
+msgstr "Provoca una cadena de 4."
+
+msgid "Trigger a chain of 5"
+msgstr "Provoca una cadena de 5"
+
+msgid "Trigger a chain of 5."
+msgstr "Provoca una cadena de 5."
+
+msgid "Trigger a chain of 7."
+msgstr "Provoca una cadena de 7."
+
+msgid "Trophies"
+msgstr "Trofeos"
+
+msgid "UNDO (%d)"
+msgstr "DESHACER (%d)"
+
+msgid "UNDO FOR AD"
+msgstr "DESHACER CON ANUNCIO"
+
+msgid "Undone"
+msgstr "Deshecho"
+
+msgid "Update the game to submit scores."
+msgstr "Actualiza el juego para enviar puntuaciones."
+
+msgid "Use 2 to 20 letters, digits, spaces, dots, underscores or hyphens."
+msgstr "Usa de 2 a 20 letras, cifras, espacios, puntos, guiones bajos o guiones."
+
+msgid "Vault Frame"
+msgstr "Marco de cámara acorazada"
+
+msgid "Veteran"
+msgstr "Veterano"
+
+msgid "Vibration"
+msgstr "Vibración"
+
+msgid "WATCH BEST RUN"
+msgstr "VER MEJOR PARTIDA"
+
+msgid "WEEKLY EVENT"
+msgstr "EVENTO SEMANAL"
+
+msgid "Week of Pulses"
+msgstr "Semana de pulsos"
+
+msgid "Weekly quests"
+msgstr "Misiones semanales"
+
+msgid "Well done."
+msgstr "Bien hecho."
+
+msgid "When reporting, mention your device, OS version and what you did right before the problem happened."
+msgstr "Al informar, indica tu dispositivo, la versión del sistema y qué hiciste justo antes del problema."
+
+msgid "Win 10 challenges."
+msgstr "Supera 10 retos."
+
+msgid "Win 25 challenges."
+msgstr "Supera 25 retos."
+
+msgid "Win 3 challenges"
+msgstr "Supera 3 retos"
+
+msgid "Win 50 challenges."
+msgstr "Supera 50 retos."
+
+msgid "Win a challenge."
+msgstr "Supera un reto."
+
+msgid "Winter Lights"
+msgstr "Luces de invierno"
+
+msgid "Without a confirmed e-mail you cannot sign in to this account again. To remove its data, delete the account."
+msgstr "Sin un correo confirmado no podrás volver a entrar en esta cuenta. Para quitar sus datos, elimina la cuenta."
+
+msgid "Working..."
+msgstr "Un momento..."
+
+msgid "Year of birth"
+msgstr "Año de nacimiento"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "You have a limited number of pulses. Chains give some back. Undo takes back your last pulse. Hint shows a good move. Pulses that move nothing cost nothing. Open How to play any time from the menu."
+msgstr "Tienes un número limitado de pulsos. Las cadenas devuelven algunos. Deshacer anula tu último pulso. La pista muestra una buena jugada. Los pulsos que no mueven nada no cuestan nada. Puedes abrir Cómo jugar desde el menú cuando quieras."
+
+msgid "Your earlier score stays on the board"
+msgstr "Tu puntuación anterior se mantiene en la lista"
+
+msgid "Your guest session has ended. Sign in again to start a new one."
+msgstr "Tu sesión de invitado ha terminado. Vuelve a entrar para empezar otra."
+
+msgid "Your personal bests on this device"
+msgstr "Tus récords en este dispositivo"
+
+msgid "Your progress (scores, statistics, settings) is stored in one file on this device. You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game."
+msgstr "Tu progreso (puntuaciones, estadísticas, ajustes) se guarda en un archivo en este dispositivo. Puedes borrarlo cuando quieras con 'Borrar todo el progreso' en Ajustes o desinstalando el juego."
+
+msgid "Your progress changed during the sync. Sync again."
+msgstr "Tu progreso cambió durante la sincronización. Sincroniza otra vez."
+
+msgid "Your tools"
+msgstr "Tus herramientas"
+
+msgid "ZEN"
+msgstr "ZEN"
+
+msgid "Zen"
+msgstr "Zen"
+
+msgid "Zen best"
+msgstr "Récord zen"
+
+msgid "circle"
+msgstr "círculo"
+
+msgid "diamond"
+msgstr "rombo"
+
+msgid "hexagon"
+msgstr "hexágono"
+
+msgid "one tap. one pulse. a chain reaction."
+msgstr "un toque. un pulso. una reacción en cadena."
+
+msgid "square"
+msgstr "cuadrado"
+
+msgid "star"
+msgstr "estrella"
+
+msgid "triangle"
+msgstr "triángulo"

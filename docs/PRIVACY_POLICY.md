@@ -37,6 +37,11 @@ that you switched on yourself (for example Android Auto Backup or iCloud device 
 The current version asks for no permissions that give access to personal data (no contacts, location, camera, microphone, photos or storage outside the app).
 Vibration, if you leave it on, only uses the device's vibration motor.
 
+On Android the game declares two more permissions for the daily reminder, which is off until you switch it on in Settings:
+notifications (asked at that moment) and starting after a reboot, so that the reminder is planned again. The reminder is created on your
+device and sends nothing. Sharing a result opens the share menu of your system; you choose the receiving app.
+The request for a store rating uses the rating dialog of Google Play.
+
 ## 4. Children
 
 The game contains no violence, chat, ads or purchases in this version and does not collect data. It is not designed specifically
@@ -61,7 +66,7 @@ A feature will be described here and in the store listing before it is released,
 | Rewarded ads | advertising id (if you allow it), IP address, device and app info processed by the ad network; approximate location derived from the IP address | show an optional ad in exchange for an in-game reward | Art. 6(1)(a) consent, asked together with the age before the first ad, players under 16 get no ads, withdrawable in Settings | advertising network `<publisher must fill in>` | according to the ad network's policy, link to be inserted |
 | Purchases (for example "remove ads" or a cosmetic pass) | purchase receipt, product id, transaction id | unlock what you bought, prevent fraud, restore purchases | Art. 6(1)(b); Art. 6(1)(f) for fraud prevention | Apple or Google as store operator; our verification server | as long as needed for legal bookkeeping duties (up to 10 years in some countries) |
 | Optional analytics | pseudonymous events from an allow-list (game mode, score, number of pulses, chain length, duration, tutorial finished, level result, special stone used). No user id, device id or free text | improve balance and find bugs | Art. 6(1)(a) consent, off by default, switchable in Settings | analytics endpoint `<publisher must fill in>` | `<publisher must fill in>`, suggested 12 months |
-| Crash or error reports (if added) | device model, OS version, app version, stack trace | fix crashes | Art. 6(1)(f) legitimate interest, or consent if the report contains an identifier | `<publisher must fill in>` | `<publisher must fill in>` |
+| Crash reports (error messages of the game) | script or engine file, line, function, shortened message with quoted values and file paths removed, count, app version, platform; no user or device id; IP address as with any request | fix crashes | Art. 6(1)(a) consent with age question, off by default, players under 16 get none, withdrawable in Settings | hosting provider of the backend | 90 days |
 
 ### 6.1 Guest account, cloud save and leaderboards in detail
 
@@ -117,6 +122,11 @@ bestimmen deine Geräteeinstellungen, nicht das Spiel.
 
 Die aktuelle Version fragt keine Berechtigungen an, die Zugriff auf personenbezogene Daten geben (keine Kontakte, kein Standort, keine Kamera, kein Mikrofon, keine Fotos,
 kein Speicher außerhalb der App). Die Vibration nutzt, wenn du sie eingeschaltet lässt, nur den Vibrationsmotor des Geräts.
+
+Unter Android meldet das Spiel zwei weitere Berechtigungen für die tägliche Erinnerung an, die ausgeschaltet ist, bis du sie in den Einstellungen
+einschaltest: Benachrichtigungen (Abfrage in diesem Moment) und Start nach einem Neustart, damit die Erinnerung wieder geplant wird. Die
+Erinnerung entsteht auf deinem Gerät und versendet nichts. „Ergebnis teilen“ öffnet das Teilen-Menü deines Systems, die Empfänger-App wählst du.
+Die Bitte um eine Bewertung nutzt den Bewertungsdialog von Google Play.
 
 ## 4. Kinder
 

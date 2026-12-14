@@ -106,3 +106,38 @@ func run(t: Object) -> void:
 		var tr_f := _de(f)
 		t.check(tr_f != f or f in ["LEVEL %d"], "format string translated: " + f)
 	TranslationServer.set_locale("en")
+	_languages(t)
+
+
+## msgid -> msgstr of a .po file as tools/make_po.py writes it (one line each).
+func _po(language: String) -> Dictionary:
+	var out := {}
+	var id := ""
+	for line in FileAccess.get_file_as_string("res://locales/%s.po" % language).split("\n"):
+		if line.begins_with("msgid "):
+			id = line.substr(7, line.length() - 8)
+		elif line.begins_with("msgstr ") and id != "":
+			out[id] = line.substr(8, line.length() - 9)
+	return out
+
+
+func _languages(t: Object) -> void:
+	var rx := RegEx.create_from_string("%%|%[0-9]*[sd]")
+	var marks := func(s: String) -> Array: return rx.search_all(s).map(
+		func(m: RegExMatch) -> String: return m.get_string()
+	)
+	var german := _po("de")
+	for language in ["de", "es", "fr"]:
+		t.check(language in Loc.LANGUAGES, language + " can be chosen")
+		var table := _po(language)
+		var missing: Array = german.keys().filter(func(k: String) -> bool: return table.get(k, "") == "")
+		t.check(missing.is_empty(), "%s is complete (missing: %s)" % [language, str(missing.slice(0, 3))])
+		var broken: Array = table.keys().filter(
+			func(k: String) -> bool: return marks.call(k) != marks.call(table[k])
+		)
+		t.check(broken.is_empty(), "%s keeps placeholders (%s)" % [language, str(broken.slice(0, 3))])
+	TranslationServer.set_locale("es")
+	t.check(TranslationServer.translate("PLAY") == "JUGAR", "spanish loads")
+	TranslationServer.set_locale("fr")
+	t.check(TranslationServer.translate("PLAY") == "JOUER", "french loads")
+	TranslationServer.set_locale("en")

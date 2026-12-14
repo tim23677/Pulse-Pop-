@@ -107,7 +107,7 @@ static func build(main: Control) -> Control:
 		row_more.add_child(b)
 	root.add_child(row_more)
 	var row2 := UIKit.hbox(16)
-	for entry in [["EVENTS", "events"], ["PROGRESS", "progress"]]:
+	for entry in [["EVENTS", "events"], ["DUEL", "duel"], ["PROGRESS", "progress"]]:
 		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.85), 100, 34, main.show_screen.bind(entry[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row2.add_child(b)

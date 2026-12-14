@@ -19,6 +19,8 @@ static func build(s: GameScreen) -> void:
 		title_text = Loc.t("CHALLENGE %s") % s.opts.get("level", "")
 	elif s.mode == "boss" or s.mode == "event":
 		title_text = Loc.t(String(s.level_def["name"])).to_upper()
+	if s.opts.has("duel_seed"):
+		title_text = Loc.t("DUEL") + ": " + title_text
 	var title := UIKit.lbl(title_text, 40, Color(1, 1, 1, 0.8))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -94,6 +96,8 @@ static func build(s: GameScreen) -> void:
 		s.goal_label.text = Loc.t("Score as much as you can in 60 seconds")
 	elif s.mode == "daily":
 		s.goal_label.text = Loc.t("Same board for everyone today")
+	elif s.opts.has("duel_target"):
+		s.goal_label.text = Loc.t("Beat %d points") % int(s.opts["duel_target"])
 	else:
 		s.goal_label.text = Loc.t("Tap a cell. Stones within reach slide towards it.")
 	update(s, false)

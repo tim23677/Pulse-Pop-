@@ -133,6 +133,10 @@ if [ -f "$REPO_ROOT/project.godot" ]; then
   fi
 fi
 
+if [ -f "$REPO_ROOT/android/build/build.gradle" ]; then
+  "$REPO_ROOT/tools/install_native.sh"
+fi
+
 log "done"
 cat <<EOF
 SDK:        $SDK_ROOT

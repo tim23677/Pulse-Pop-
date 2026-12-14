@@ -16,13 +16,16 @@ static func asked(settings: Dictionary) -> bool:
 	return String(settings.get("age_group", "")) != ""
 
 
-static func answer(settings: Dictionary, birth_year: int, now_year: int, ads: bool, analytics: bool) -> void:
+static func answer(
+	settings: Dictionary, birth_year: int, now_year: int, ads: bool, analytics: bool, crashes := false
+) -> void:
 	# only the year is known, so the birthday may still be ahead
 	if String(settings.get("age_group", "")) != "minor":
 		settings["age_group"] = "adult" if now_year - birth_year > MIN_AGE else "minor"
 	var adult := String(settings["age_group"]) == "adult"
 	settings["ads_consent"] = ads and adult
 	settings["analytics_consent"] = analytics and adult
+	settings["crash_consent"] = crashes and adult
 
 
 static func ads_allowed(settings: Dictionary) -> bool:
@@ -31,3 +34,7 @@ static func ads_allowed(settings: Dictionary) -> bool:
 
 static func analytics_allowed(settings: Dictionary) -> bool:
 	return String(settings.get("age_group", "")) == "adult" and bool(settings.get("analytics_consent", false))
+
+
+static func crash_allowed(settings: Dictionary) -> bool:
+	return String(settings.get("age_group", "")) == "adult" and bool(settings.get("crash_consent", false))

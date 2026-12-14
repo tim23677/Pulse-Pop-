@@ -1,0 +1,565 @@
+# English (message id, escaped as in the .po file)	Spanish	French
+   best %d	   récord %d	   record %d
+   streak %d	   racha %d	   série %d
+  (%d coins)	  (%d monedas)	  (%d pièces)
+  (boss trophy)	  (trofeo de jefe)	  (trophée de boss)
+  (equipped)	  (en uso)	  (équipé)
+  (level %d)	  (nivel %d)	  (niveau %d)
+  (season pass)	  (pase de temporada)	  (passe de saison)
+  (season reward)	  (premio de temporada)	  (récompense de saison)
+  (seasonal event)	  (evento de temporada)	  (événement saisonnier)
+%d / %d XP	%d / %d XP	%d / %d XP
+%d / %d completed	%d / %d completados	%d / %d réussis
+%d / %d defeated	%d / %d vencidos	%d / %d vaincus
+%d / %d points to the next rank (+%d coins)	%d / %d puntos para el siguiente rango (+%d monedas)	%d / %d points pour le rang suivant (+%d pièces)
+%d / %d unlocked	%d / %d desbloqueados	%d / %d débloqués
+%d coins	%d monedas	%d pièces
+%d days ago	hace %d días	il y a %d jours
+%d days left	quedan %d días	encore %d jours
+%d min	%d min	%d min
+%d points	%d puntos	%d points
+%d s	%d s	%d s
+%s   %d / %d   (+%d coins)	%s   %d / %d   (+%d monedas)	%s   %d / %d   (+%d pièces)
+%s   claimed	%s   cobrado	%s   obtenu
++%d PULSE	+%d PULSO	+%d IMPULSION
++%d XP   LEVEL %d	+%d XP   NIVEL %d	+%d XP   NIVEAU %d
++%d more achievements	+%d logros más	+%d autres succès
+1,000 Points	1.000 puntos	1 000 points
+10,000 Points	10.000 puntos	10 000 points
+14 pulses. Chains refund pulses.	14 pulsos. Las cadenas devuelven pulsos.	14 impulsions. Les chaînes en rendent.
+25,000 Points	25.000 puntos	25 000 points
+5,000 Points	5.000 puntos	5 000 points
+50,000 Points	50.000 puntos	50 000 points
+60 seconds. Chains add time.	60 segundos. Las cadenas dan tiempo.	60 secondes. Les chaînes ajoutent du temps.
+A daily reminder stays on this device and is off until you switch it on. Crash reports are off until you allow them. They contain the failing script line and a shortened message, the game version and the platform, and go to the game's server only if one is set up.	El recordatorio diario se queda en este dispositivo y está apagado hasta que lo actives. Los informes de errores están apagados hasta que los permitas. Contienen la línea de código que falló y un mensaje abreviado, la versión del juego y la plataforma, y solo se envían al servidor del juego si hay uno configurado.	Le rappel quotidien reste sur cet appareil et est désactivé tant que vous ne l'activez pas. Les rapports d'erreur sont désactivés tant que vous ne les autorisez pas. Ils contiennent la ligne de script fautive et un message abrégé, la version du jeu et la plateforme, et ne sont envoyés au serveur du jeu que s'il y en a un.
+A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account.	No se puede volver a entrar en una cuenta de invitado. Sus datos en la nube quedan en el servidor. Para quitarlos, elimina la cuenta.	Il est impossible de se reconnecter à un compte invité. Ses données en ligne restent sur le serveur. Pour les retirer, supprimez le compte.
+A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard.	Una cuenta de invitado no necesita nombre ni correo. Al sincronizar, tu progreso se envía al servidor. Las puntuaciones enviadas y sus jugadas se guardan allí, y la puntuación se muestra en público. El servidor ve tu dirección IP, también al abrir una clasificación.	Un compte invité ne demande ni nom ni e-mail. La synchronisation envoie votre progression au serveur. Un score envoyé et ses coups y sont enregistrés, et le score est affiché publiquement. Le serveur voit votre adresse IP, même quand vous ouvrez un classement.
+A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard. An e-mail address is stored only if you add one to recover the account.	Una cuenta de invitado no necesita nombre ni correo. Al sincronizar, tu progreso se envía al servidor. Las puntuaciones enviadas y sus jugadas se guardan allí, y la puntuación se muestra en público. El servidor ve tu dirección IP, también al abrir una clasificación. Solo se guarda un correo si lo añades para recuperar la cuenta.	Un compte invité ne demande ni nom ni e-mail. La synchronisation envoie votre progression au serveur. Un score envoyé et ses coups y sont enregistrés, et le score est affiché publiquement. Le serveur voit votre adresse IP, même quand vous ouvrez un classement. Une adresse e-mail n'est enregistrée que si vous l'ajoutez pour récupérer le compte.
+A stone with a bomb clears the 3 by 3 area around it when it pops. Tap the glowing cell.	Una piedra con bomba despeja la zona de 3 por 3 a su alrededor al estallar. Toca la casilla que brilla.	Une pierre à bombe vide la zone de 3 sur 3 autour d'elle quand elle éclate. Touchez la case lumineuse.
+AGAIN	OTRA VEZ	ENCORE
+About	Acerca de	À propos
+Account restored. Sync to load your progress.	Cuenta recuperada. Sincroniza para cargar tu progreso.	Compte restauré. Synchronisez pour charger votre progression.
+Achievement: %s	Logro: %s	Succès : %s
+Add an e-mail to restore this account on another device.	Añade un correo para recuperar esta cuenta en otro dispositivo.	Ajoutez un e-mail pour retrouver ce compte sur un autre appareil.
+Adds 1 to the chain multiplier of that pop.	Suma 1 al multiplicador de cadena de ese estallido.	Ajoute 1 au multiplicateur de chaîne de cet éclatement.
+All are optional and off until you switch them on. The game works the same without them. You can change this later in Settings.	Todo es opcional y está apagado hasta que lo actives. El juego funciona igual sin ello. Puedes cambiarlo después en Ajustes.	Tout est facultatif et désactivé tant que vous ne l'activez pas. Le jeu fonctionne pareil sans. Vous pourrez le changer dans les réglages.
+Already secured your account with an e-mail?	¿Ya protegiste tu cuenta con un correo?	Votre compte est déjà lié à un e-mail ?
+Anonymous statistics	Estadísticas anónimas	Statistiques anonymes
+Another device saved at the same time. Sync again.	Otro dispositivo guardó al mismo tiempo. Sincroniza de nuevo.	Un autre appareil a enregistré en même temps. Synchronisez à nouveau.
+Another online action is still running.	Todavía hay otra acción en línea en curso.	Une autre action en ligne est encore en cours.
+Arrow left and right	Flecha izquierda y derecha	Flèche gauche et droite
+Arrow stones clear a whole row or column. The cross doubles into a multiplier. The ring changes colour after every pulse. The magnet never moves and pulls a stone of its colour next to it. Special stones appear after your first pulses.	Las piedras de flecha despejan una fila o columna entera. La cruz sube el multiplicador. El anillo cambia de color tras cada pulso. El imán nunca se mueve y atrae una piedra de su color a su lado. Las piedras especiales aparecen después de tus primeros pulsos.	Les pierres à flèche vident toute une ligne ou colonne. La croix augmente le multiplicateur. L'anneau change de couleur après chaque impulsion. L'aimant ne bouge jamais et attire à côté de lui une pierre de sa couleur. Les pierres spéciales apparaissent après vos premières impulsions.
+Arrow up and down	Flecha arriba y abajo	Flèche haut et bas
+Aurora	Aurora	Aurore
+Automatic	Automático	Automatique
+Autumn Harvest	Cosecha de otoño	Moisson d'automne
+Average pulses per round	Pulsos medios por partida	Impulsions par partie (moyenne)
+Average score	Puntuación media	Score moyen
+BEST %d	RÉCORD %d	RECORD %d
+BEST CHAIN x%d	MEJOR CADENA x%d	MEILLEURE CHAÎNE x%d
+BOSS DEFEATED	JEFE VENCIDO	BOSS VAINCU
+BOSS EVENT	EVENTO DE JEFE	ÉVÉNEMENT BOSS
+BOSSES	JEFES	BOSS
+Backgrounds	Fondos	Arrière-plans
+Beat %d points	Supera %d puntos	Dépassez %d points
+Beat me on the same board with this duel code: %s	Supérame en el mismo tablero con este código de duelo: %s	Battez-moi sur le même plateau avec ce code de duel : %s
+Best chain	Mejor cadena	Meilleure chaîne
+Best daily streak	Mejor racha diaria	Meilleure série quotidienne
+Best single pulse	Mejor pulso	Meilleure impulsion
+Blast Shards	Esquirlas	Éclats d'explosion
+Blossom	Flores	Fleurs
+Bolt Flare	Bengala de rayo	Éclair vif
+Bomb	Bomba	Bombe
+Bomb Week	Semana de bombas	Semaine des bombes
+Bomb stones	Piedras bomba	Pierres à bombe
+Boss	Jefe	Boss
+Bosses	Jefes	Boss
+Bosses defeated	Jefes vencidos	Boss vaincus
+Built with Godot 4. All sounds are synthesised in the game, all graphics are drawn in code.	Hecho con Godot 4. Todos los sonidos se generan en el juego y todos los gráficos se dibujan por código.	Réalisé avec Godot 4. Tous les sons sont synthétisés dans le jeu, tous les graphismes sont dessinés par le code.
+CHAIN x%d	CADENA x%d	CHAÎNE x%d
+CHALLENGE %s	RETO %s	DÉFI %s
+CHALLENGE COMPLETE	RETO SUPERADO	DÉFI RÉUSSI
+CHALLENGES	RETOS	DÉFIS
+CLASSIC	CLÁSICO	CLASSIQUE
+CONFIRM E-MAIL	CONFIRMAR CORREO	CONFIRMER L'E-MAIL
+Candy	Caramelo	Bonbon
+Chain Reaction	Reacción en cadena	Réaction en chaîne
+Chain preview	Vista de cadena	Aperçu des chaînes
+Chain reactions	Reacciones en cadena	Réactions en chaîne
+Chains of %d	Cadenas de %d	Chaînes de %d
+Chains of %d or more	Cadenas de %d o más	Chaînes de %d ou plus
+Challenge	Reto	Défi
+Challenge Hunter	Cazador de retos	Chasseur de défis
+Challenge Seeker	Buscador de retos	Chercheur de défis
+Challenger	Retador	Challenger
+Challenges	Retos	Défis
+Challenges won	Retos superados	Défis réussis
+Changes colour after every pulse.	Cambia de color tras cada pulso.	Change de couleur après chaque impulsion.
+Chapter %d   %d / 30 stars	Capítulo %d   %d / 30 estrellas	Chapitre %d   %d / 30 étoiles
+Chroma Frame	Marco cromado	Cadre chromé
+Claim %d season rewards	Cobrar %d premios de temporada	Obtenir %d récompenses de saison
+Claim 1 season reward	Cobrar 1 premio de temporada	Obtenir 1 récompense de saison
+Classic	Clásico	Classique
+Classic Glow	Brillo clásico	Éclat classique
+Classic Pop	Estallido clásico	Éclatement classique
+Classic Ring	Anillo clásico	Anneau classique
+Classic best	Récord clásico	Record classique
+Clean Slate	Tablero limpio	Plateau net
+Clear the whole board	Despeja todo el tablero	Videz tout le plateau
+Clear the whole board for 500 bonus points. A pulse that moves nothing costs nothing. After each pulse new stones appear. The game ends when you have no pulses left or no pulse can move a stone.	Despeja todo el tablero para ganar 500 puntos extra. Un pulso que no mueve nada no cuesta nada. Tras cada pulso aparecen piedras nuevas. La partida termina cuando no quedan pulsos o ningún pulso puede mover una piedra.	Videz tout le plateau pour 500 points de bonus. Une impulsion qui ne déplace rien ne coûte rien. Après chaque impulsion, de nouvelles pierres apparaissent. La partie se termine quand vous n'avez plus d'impulsions ou qu'aucune ne peut déplacer une pierre.
+Clear the whole board.	Despeja todo el tablero.	Videz tout le plateau.
+Clears its whole column when popped.	Despeja toda su columna al estallar.	Vide toute sa colonne en éclatant.
+Clears its whole row when popped.	Despeja toda su fila al estallar.	Vide toute sa ligne en éclatant.
+Code from the e-mail	Código del correo	Code reçu par e-mail
+Coins: %d	Monedas: %d	Pièces : %d
+Colour themes	Temas de color	Thèmes de couleur
+Colour-blind mode	Modo daltónico	Mode daltonien
+Combo Master	Maestro del combo	Maître des combos
+Combo effects	Efectos de combo	Effets de combo
+Combo mastery	Dominio del combo	Maîtrise des combos
+Combo mastery: %s	Dominio del combo: %s	Maîtrise des combos : %s
+Core Breaker	Rompenúcleos	Brise-noyau
+Cosmetics never change rules or score. Coins: %d	La apariencia nunca cambia reglas ni puntos. Monedas: %d	L'apparence ne change jamais les règles ni le score. Pièces : %d
+Crash reports	Informes de errores	Rapports d'erreur
+Cross	Cruz	Croix
+Crystal	Cristal	Cristal
+Cyan	Turquesa	Turquoise
+Cyan Ring	Anillo turquesa	Anneau turquoise
+DAILY PULSE	PULSO DIARIO	DÉFI DU JOUR
+DAILY PULSE TODAY	PULSO DIARIO DE HOY	DÉFI DU JOUR
+DELETE ACCOUNT	ELIMINAR CUENTA	SUPPRIMER LE COMPTE
+DUEL	DUELO	DUEL
+DUEL WON	DUELO GANADO	DUEL GAGNÉ
+Daily Player	Jugador diario	Joueur du jour
+Daily Pulse	Pulso diario	Défi du jour
+Daily Pulse, last 7 days	Pulso diario, últimos 7 días	Défi du jour, 7 derniers jours
+Daily Pulses played	Pulsos diarios jugados	Défis du jour joués
+Daily Streak	Racha diaria	Série quotidienne
+Daily quests	Misiones diarias	Quêtes du jour
+Daily reminder	Recordatorio diario	Rappel quotidien
+Daily reward claimed. Streak %d	Premio diario cobrado. Racha %d	Récompense du jour obtenue. Série %d
+Daily reward: %d coins	Premio diario: %d monedas	Récompense du jour : %d pièces
+Daily streak	Racha diaria	Série quotidienne
+Dawn Burst	Destello del alba	Éclat de l'aube
+Dawn Crown	Corona del alba	Couronne de l'aube
+Dawn Dust	Polvo del alba	Poussière de l'aube
+Dawn Ring	Anillo del alba	Anneau de l'aube
+Dedicated	Dedicado	Assidu
+Deep Tide	Marea profunda	Marée profonde
+Demolition	Demolición	Démolition
+Deutsch	Deutsch	Deutsch
+Devoted	Devoto	Dévoué
+Domino	Dominó	Domino
+Double Ring	Anillo doble	Double anneau
+Drifting Orbs	Orbes flotantes	Orbes flottants
+Duel	Duelo	Duel
+E-mail confirmed.	Correo confirmado.	E-mail confirmé.
+ENDLESS	SIN FIN	SANS FIN
+EVENT COMPLETE	EVENTO SUPERADO	ÉVÉNEMENT RÉUSSI
+EVENTS	EVENTOS	ÉVÉNEMENTS
+Each popped cell pulls its direct neighbours in. New groups pop as the next chain level. A chain of 2 or 3 gives 1 pulse back, a chain of 4 or more gives 2.	Cada casilla estallada atrae a sus vecinas directas. Los grupos nuevos estallan como siguiente nivel de cadena. Una cadena de 2 o 3 devuelve 1 pulso, una de 4 o más devuelve 2.	Chaque case éclatée attire ses voisines directes. Les nouveaux groupes éclatent au niveau de chaîne suivant. Une chaîne de 2 ou 3 rend 1 impulsion, une chaîne de 4 ou plus en rend 2.
+Ember	Brasa	Braise
+Ember Burst	Destello de brasa	Éclat de braise
+Ember Crown	Corona de brasa	Couronne de braise
+Ember Dust	Polvo de brasa	Poussière de braise
+Ember Night	Noche de brasas	Nuit de braise
+Ember Ring	Anillo de brasa	Anneau de braise
+Endless	Sin fin	Sans fin
+Endless Survivor	Superviviente sin fin	Survivant sans fin
+Endless best	Récord sin fin	Record sans fin
+English	English	English
+Enter a valid e-mail address.	Escribe un correo válido.	Saisissez une adresse e-mail valide.
+Español	Español	Español
+Event reward: %d coins	Premio del evento: %d monedas	Récompense d'événement : %d pièces
+Events	Eventos	Événements
+Every popped cell pulls its neighbours in. If that makes a new group, it pops too. Chains multiply points and give pulses back.	Cada casilla estallada atrae a sus vecinas. Si así se forma un grupo nuevo, también estalla. Las cadenas multiplican los puntos y devuelven pulsos.	Chaque case éclatée attire ses voisines. Si cela forme un nouveau groupe, il éclate aussi. Les chaînes multiplient les points et rendent des impulsions.
+Exclusive look: %s	Apariencia exclusiva: %s	Apparence exclusive : %s
+FIGHT	LUCHAR	COMBATTRE
+FINISH ROUND	TERMINAR PARTIDA	FINIR LA PARTIE
+FREEZE	HIELO	GEL
+Few pulses, fast ramp. How long do you last?	Pocos pulsos, subida rápida. ¿Cuánto aguantas?	Peu d'impulsions, montée rapide. Combien de temps tiendrez-vous ?
+Fire 1,000 pulses.	Lanza 1.000 pulsos.	Lancez 1 000 impulsions.
+Fire 100 pulses.	Lanza 100 pulsos.	Lancez 100 impulsions.
+Fire 150 pulses	Lanza 150 pulsos	Lancez 150 impulsions
+Fire 20 special stones	Activa 20 piedras especiales	Déclenchez 20 pierres spéciales
+Fire 3 special stones	Activa 3 piedras especiales	Déclenchez 3 pierres spéciales
+Fire 50 pulses in one Endless run.	Lanza 50 pulsos en una partida sin fin.	Lancez 50 impulsions dans une partie sans fin.
+Fire your first pulse.	Lanza tu primer pulso.	Lancez votre première impulsion.
+First Combo	Primer combo	Premier combo
+First Pop	Primer estallido	Premier éclatement
+First Pulse	Primer pulso	Première impulsion
+Five special boards with their own rules.	Cinco tableros especiales con sus propias reglas.	Cinq plateaux spéciaux avec leurs propres règles.
+Flat	Plano	Plat
+Français	Français	Français
+Freeze	Hielo	Gel
+Freeze stones appear often.	Las piedras de hielo aparecen a menudo.	Les pierres de gel apparaissent souvent.
+Frost Burst	Destello de escarcha	Éclat de givre
+Frost Crown	Corona de escarcha	Couronne de givre
+Frost Days	Días de escarcha	Jours de givre
+Frost Dust	Polvo de escarcha	Poussière de givre
+Frost Pulse	Pulso helado	Impulsion givrée
+Frost Ring	Anillo de escarcha	Anneau de givre
+GAME OVER	FIN DE LA PARTIDA	PARTIE TERMINÉE
+GREAT PULSE!	¡GRAN PULSO!	SUPER IMPULSION !
+Gives 1 pulse back and, in Time Attack, 3 seconds.	Devuelve 1 pulso y, en Contrarreloj, 3 segundos.	Rend 1 impulsion et, en Contre-la-montre, 3 secondes.
+Global leaderboards are not part of this version.	Las clasificaciones mundiales no forman parte de esta versión.	Les classements mondiaux ne font pas partie de cette version.
+Gold Ring	Anillo dorado	Anneau d'or
+Gravity	Gravedad	Gravité
+Gravity stones appear often.	Las piedras de gravedad aparecen a menudo.	Les pierres de gravité apparaissent souvent.
+Great pulses	Grandes pulsos	Super impulsions
+Green	Verde	Vert
+HINT	PISTA	INDICE
+HOW TO PLAY	CÓMO JUGAR	COMMENT JOUER
+Harvest Ring	Anillo de cosecha	Anneau des moissons
+Having a problem or an idea?	¿Un problema o una idea?	Un problème ou une idée ?
+High Contrast	Alto contraste	Contraste élevé
+High contrast	Alto contraste	Contraste élevé
+Highest score	Puntuación máxima	Meilleur score
+How to play	Cómo jugar	Comment jouer
+Hundred Pulses	Cien pulsos	Cent impulsions
+INFO	INFO	INFOS
+If online features (global leaderboards, cloud saves) are added later, they will be optional, will be described here before release, and the game will stay fully playable without them.	Si más adelante se añaden funciones en línea (clasificaciones mundiales, guardado en la nube), serán opcionales, se describirán aquí antes de publicarse y el juego seguirá siendo jugable por completo sin ellas.	Si des fonctions en ligne (classements mondiaux, sauvegarde en ligne) sont ajoutées plus tard, elles seront facultatives, décrites ici avant leur sortie, et le jeu restera entièrement jouable sans elles.
+If this address can receive one, the code is on its way.	Si esta dirección puede recibirlo, el código está en camino.	Si cette adresse peut le recevoir, le code est en route.
+LEVEL %d	NIVEL %d	NIVEAU %d
+LEVEL UP!	¡SUBES DE NIVEL!	NIVEAU SUPÉRIEUR !
+LOOKS	ASPECTO	APPARENCE
+Language	Idioma	Langue
+Large text	Texto grande	Grand texte
+Leaderboards	Clasificaciones	Classements
+Level %d	Nivel %d	Niveau %d
+Loading...	Cargando...	Chargement...
+Long Wave	Onda larga	Onde longue
+Longest run	Partida más larga	Plus longue partie
+Looks	Aspecto	Apparence
+MENU	MENÚ	MENU
+MULTIPLIER +1	MULTIPLICADOR +1	MULTIPLICATEUR +1
+Magnet	Imán	Aimant
+Make a pulse first.	Lanza primero un pulso.	Lancez d'abord une impulsion.
+Many bombs on the board.	Muchas bombas en el tablero.	Beaucoup de bombes sur le plateau.
+Many special stones, few pulses.	Muchas piedras especiales, pocos pulsos.	Beaucoup de pierres spéciales, peu d'impulsions.
+Mirror Court	Patio de espejos	Cour des miroirs
+Month of Pulses	Mes de pulsos	Mois d'impulsions
+More colours and stones the longer you last.	Cuanto más aguantas, más colores y piedras.	Plus vous tenez, plus il y a de couleurs et de pierres.
+More special stones	Más piedras especiales	Autres pierres spéciales
+Move preview	Vista de jugada	Aperçu du coup
+Music	Música	Musique
+Mute all sound	Silenciar todo	Couper tous les sons
+NEW RECORD	NUEVO RÉCORD	NOUVEAU RECORD
+NEXT	SIGUIENTE	SUIVANT
+NEXT BOSS	SIGUIENTE JEFE	BOSS SUIVANT
+NEXT CHALLENGE	SIGUIENTE RETO	DÉFI SUIVANT
+NO MOVES LEFT	SIN JUGADAS	PLUS DE COUPS
+NOT QUITE	CASI	PRESQUE
+Name on the leaderboards	Nombre en las clasificaciones	Nom dans les classements
+Name saved.	Nombre guardado.	Nom enregistré.
+Neon	Neón	Néon
+Neon Dawn	Alba de neón	Aube néon
+Neon Grid	Rejilla de neón	Grille néon
+Never slides. Pulls a stone of its colour from 2 cells away next to it.	Nunca se desliza. Atrae a su lado una piedra de su color desde 2 casillas.	Ne glisse jamais. Attire à côté de lui une pierre de sa couleur située à 2 cases.
+New Daily and streak day at %s	Nuevo Diario y día de racha a las %s	Nouveau défi et jour de série à %s
+New look: %s	Nueva apariencia: %s	Nouvelle apparence : %s
+No connection to the server. The game keeps working offline.	Sin conexión con el servidor. El juego sigue funcionando sin internet.	Pas de connexion au serveur. Le jeu continue de fonctionner hors ligne.
+No frame	Sin marco	Sans cadre
+No pressure. Plenty of undo. Plays until no move is left.	Sin presión. Muchos deshacer. Se juega hasta que no quede jugada.	Sans pression. Beaucoup d'annulations. On joue jusqu'au dernier coup possible.
+No rank yet	Sin rango todavía	Pas encore de rang
+No scores yet.	Aún no hay puntuaciones.	Pas encore de scores.
+No season rewards waiting	No hay premios de temporada pendientes	Aucune récompense de saison en attente
+No undo, no refunds, high score target.	Sin deshacer ni devoluciones, solo cuenta el récord.	Ni annulation ni retour d'impulsion, seul le record compte.
+Not available at your age.	No disponible a tu edad.	Non disponible à votre âge.
+Nova	Nova	Nova
+Novas appear often.	Las novas aparecen a menudo.	Les novas apparaissent souvent.
+OFF	NO	NON
+ON	SÍ	OUI
+ONLINE	EN LÍNEA	EN LIGNE
+Ocean	Océano	Océan
+One board for everyone, one try per day counts.	Un tablero para todos, cada día cuenta un intento.	Un plateau pour tous, un seul essai compte par jour.
+One tap. One pulse. A chain reaction.	Un toque. Un pulso. Una reacción en cadena.	Un toucher. Une impulsion. Une réaction en chaîne.
+Online	En línea	En ligne
+Online features are not set up. The game works fully offline.	Las funciones en línea no están configuradas. El juego funciona por completo sin internet.	Les fonctions en ligne ne sont pas configurées. Le jeu fonctionne entièrement hors ligne.
+Only 3 colours and 10 pulses.	Solo 3 colores y 10 pulsos.	Seulement 3 couleurs et 10 impulsions.
+Only 3 colours, but each pulse is precious.	Solo 3 colores, pero cada pulso vale oro.	Seulement 3 couleurs, mais chaque impulsion est précieuse.
+Orange	Naranja	Orange
+Over %d moves: no replay and no leaderboard entry	Más de %d jugadas: sin repetición ni clasificación	Plus de %d coups : ni rediffusion ni classement
+Overload	Sobrecarga	Surcharge
+PASTE	PEGAR	COLLER
+PAUSE	PAUSA	PAUSE
+PAUSED	EN PAUSA	EN PAUSE
+PERFECT CLEAR!	¡TABLERO LIMPIO!	PLATEAU VIDÉ !
+PLAY	JUGAR	JOUER
+PLAY AGAIN	JUGAR DE NUEVO	REJOUER
+PLAY DUEL	JUGAR DUELO	JOUER LE DUEL
+PLAY ON	SEGUIR	CONTINUER
+PRACTICE RUN, FIRST TRY COUNTS	PARTIDA DE PRÁCTICA, CUENTA EL PRIMER INTENTO	ENTRAÎNEMENT, SEUL LE PREMIER ESSAI COMPTE
+PROFILE	PERFIL	PROFIL
+PROGRESS	PROGRESO	PROGRESSION
+PULSE POP	PULSE POP	PULSE POP
+PULSES %d	PULSOS %d	IMPULSIONS %d
+Particles	Partículas	Particules
+Paste a duel code. You play the same board and try to beat the score. To make your own, finish a Classic, Endless or Survival round and share the result.	Pega un código de duelo. Juegas el mismo tablero e intentas superar la puntuación. Para crear el tuyo, termina una partida Clásica, Sin fin o Supervivencia y comparte el resultado.	Collez un code de duel. Vous jouez le même plateau et tentez de battre le score. Pour créer le vôtre, terminez une partie Classique, Sans fin ou Survie et partagez le résultat.
+Perfect Challenge	Retos perfectos	Défis parfaits
+Perfect clears	Tableros limpios	Plateaux vidés
+Pink	Rosa	Rose
+Pink Pulse	Pulso rosa	Impulsion rose
+Pixels	Píxeles	Pixels
+Plain	Liso	Uni
+Play 10 rounds.	Juega 10 partidas.	Jouez 10 parties.
+Play 15 rounds	Juega 15 partidas	Jouez 15 parties
+Play 2 rounds	Juega 2 partidas	Jouez 2 parties
+Play 200 rounds.	Juega 200 partidas.	Jouez 200 parties.
+Play 50 rounds.	Juega 50 partidas.	Jouez 50 parties.
+Play Daily Pulse	Juega el Pulso diario	Jouez le défi du jour
+Play Daily Pulse 3 days in a row.	Juega el Pulso diario 3 días seguidos.	Jouez le défi du jour 3 jours de suite.
+Play Daily Pulse 30 days in a row.	Juega el Pulso diario 30 días seguidos.	Jouez le défi du jour 30 jours de suite.
+Play Daily Pulse 7 days in a row.	Juega el Pulso diario 7 días seguidos.	Jouez le défi du jour 7 jours de suite.
+Play Daily Pulse on 5 days	Juega el Pulso diario en 5 días	Jouez le défi du jour 5 jours
+Play Daily Pulse once.	Juega el Pulso diario una vez.	Jouez une fois le défi du jour.
+Played offline, not for the leaderboard	Jugada sin conexión, no cuenta para la clasificación	Jouée hors ligne, non comptée au classement
+Pop %d stones (shape: %s), %d pulses to start	Haz estallar %d piedras (forma: %s), empiezas con %d pulsos	Faites éclater %d pierres (forme : %s), départ avec %d impulsions
+Pop %d stones, %d pulses to start	Haz estallar %d piedras, empiezas con %d pulsos	Faites éclater %d pierres, départ avec %d impulsions
+Pop 1,000 stones.	Haz estallar 1.000 piedras.	Faites éclater 1 000 pierres.
+Pop 100 stones.	Haz estallar 100 piedras.	Faites éclater 100 pierres.
+Pop 30 stones	Haz estallar 30 piedras	Faites éclater 30 pierres
+Pop 300 stones	Haz estallar 300 piedras	Faites éclater 300 pierres
+Pop 80 stones	Haz estallar 80 piedras	Faites éclater 80 pierres
+Pop your first group.	Haz estallar tu primer grupo.	Faites éclater votre premier groupe.
+Popper	Reventador	Éclateur
+Pops a diamond with radius 2 around it when it is part of a popped group.	Estalla un rombo de radio 2 a su alrededor cuando forma parte de un grupo que estalla.	Fait éclater un losange de rayon 2 autour d'elle quand elle fait partie d'un groupe éclaté.
+Pops the 3 x 3 area around it when it is part of a popped group.	Estalla la zona de 3 x 3 a su alrededor cuando forma parte de un grupo que estalla.	Fait éclater la zone de 3 x 3 autour d'elle quand elle fait partie d'un groupe éclaté.
+Prism	Prisma	Prisme
+Prisms appear often.	Los prismas aparecen a menudo.	Les prismes apparaissent souvent.
+Privacy	Privacidad	Confidentialité
+Privacy choices	Opciones de privacidad	Choix de confidentialité
+Profile	Perfil	Profil
+Profile frames	Marcos de perfil	Cadres de profil
+Progress synced.	Progreso sincronizado.	Progression synchronisée.
+Progress: %d / %d	Progreso: %d / %d	Progression : %d / %d
+Pulls every stone within 2 cells towards the empty cells it leaves behind.	Atrae cada piedra a 2 casillas hacia los huecos que deja.	Attire chaque pierre à 2 cases vers les places vides qu'elle laisse.
+Pulse Pop	Pulse Pop	Pulse Pop
+Pulse Pop %s: %d points, best chain x%d	Pulse Pop %s: %d puntos, mejor cadena x%d	Pulse Pop %s : %d points, meilleure chaîne x%d
+Pulse Pop Daily #%d: %d points, best chain x%d	Pulso diario de Pulse Pop #%d: %d puntos, mejor cadena x%d	Défi du jour Pulse Pop #%d : %d points, meilleure chaîne x%d
+Pulse Pop is free to play. This version contains no purchases and no ads.	Pulse Pop es gratis. Esta versión no tiene compras ni anuncios.	Pulse Pop est gratuit. Cette version ne contient ni achats ni publicités.
+Pulse Pop works completely offline.	Pulse Pop funciona por completo sin internet.	Pulse Pop fonctionne entièrement hors ligne.
+Pulse effects	Efectos de pulso	Effets d'impulsion
+Pulses %d   Popped %d   Best chain x%d	Pulsos %d   Estalladas %d   Mejor cadena x%d	Impulsions %d   Éclatées %d   Meilleure chaîne x%d
+Pulses fired	Pulsos lanzados	Impulsions lancées
+Pulses only reach 2 cells.	Los pulsos solo alcanzan 2 casillas.	Les impulsions ne portent qu'à 2 cases.
+Pulses reach 6 cells.	Los pulsos alcanzan 6 casillas.	Les impulsions portent à 6 cases.
+Purchase history	Historial de compras	Historique des achats
+Purple	Morado	Violet
+REPLAY	REPETICIÓN	REDIFFUSION
+REPLAY TUTORIAL	REPETIR TUTORIAL	REVOIR LE TUTORIEL
+REPORT	DENUNCIAR	SIGNALER
+REPORTED	DENUNCIADO	SIGNALÉ
+RESTART	REINICIAR	RECOMMENCER
+RESTORE ACCOUNT	RECUPERAR CUENTA	RESTAURER LE COMPTE
+RESUME	CONTINUAR	REPRENDRE
+RESUME ROUND	CONTINUAR PARTIDA	REPRENDRE LA PARTIE
+REWARDS	PREMIOS	RÉCOMPENSES
+ROUND COMPLETE	PARTIDA TERMINADA	PARTIE FINIE
+Rainbow Text	Texto arcoíris	Texte arc-en-ciel
+Reach %d points, %d pulses to start	Alcanza %d puntos, empiezas con %d pulsos	Atteignez %d points, départ avec %d impulsions
+Reach player level 10.	Alcanza el nivel 10 de jugador.	Atteignez le niveau 10.
+Reach player level 5.	Alcanza el nivel 5 de jugador.	Atteignez le niveau 5.
+Really	De verdad	Vraiment
+Really delete everything? Tap again	¿Borrar todo de verdad? Toca otra vez	Vraiment tout effacer ? Touchez encore
+Reduce motion	Menos movimiento	Réduire les animations
+Reduced effects (saves battery)	Menos efectos (ahorra batería)	Moins d'effets (économise la batterie)
+Regular	Habitual	Habitué
+Remove ads	Quitar anuncios	Supprimer les publicités
+Replay finished	Repetición terminada	Rediffusion terminée
+Reset all progress	Borrar todo el progreso	Effacer toute la progression
+Result copied to clipboard	Resultado copiado al portapapeles	Résultat copié dans le presse-papiers
+Reward claimed	Premio cobrado	Récompense obtenue
+Reward: %d coins	Premio: %d monedas	Récompense : %d pièces
+Rewarded ads	Anuncios con premio	Publicités récompensées
+Rewards	Premios	Récompenses
+Rewards you have reached are paid out when the season ends.	Los premios alcanzados se entregan al terminar la temporada.	Les récompenses atteintes sont versées à la fin de la saison.
+Ring	Anillo	Anneau
+Ripple	Onda	Ondulation
+Rising Star	Estrella en ascenso	Étoile montante
+Round	Redondo	Rond
+Rounds played	Partidas jugadas	Parties jouées
+Royal Gold	Oro real	Or royal
+SAVE AND LEAVE	GUARDAR Y SALIR	ENREGISTRER ET QUITTER
+SAVE CHOICE	GUARDAR ELECCIÓN	ENREGISTRER LE CHOIX
+SAVE NAME	GUARDAR NOMBRE	ENREGISTRER LE NOM
+SCORES	PUNTUACIONES	SCORES
+SEASONAL EVENT	EVENTO DE TEMPORADA	ÉVÉNEMENT SAISONNIER
+SEND CODE	ENVIAR CÓDIGO	ENVOYER LE CODE
+SETTINGS	AJUSTES	RÉGLAGES
+SHARE RESULT	COMPARTIR RESULTADO	PARTAGER LE RÉSULTAT
+SIGN IN AS GUEST	ENTRAR COMO INVITADO	CONNEXION INVITÉ
+SIGN OUT	CERRAR SESIÓN	SE DÉCONNECTER
+SKIP	SALTAR	PASSER
+STAGE %d	FASE %d	PALIER %d
+START PLAYING	EMPEZAR A JUGAR	COMMENCER
+STEP	PASO	ÉTAPE
+SUBMIT SCORE	ENVIAR PUNTOS	ENVOYER LE SCORE
+SURVIVAL	SUPERVIVENCIA	SURVIE
+SYNC PROGRESS	SINCRONIZAR PROGRESO	SYNCHRONISER
+Same board for everyone today	Hoy el mismo tablero para todos	Le même plateau pour tous aujourd'hui
+Saved, but not shown on leaderboards	Guardado, pero no aparece en las clasificaciones	Enregistré, mais absent des classements
+Score 1,000 in one round	Consigue 1.000 en una partida	Faites 1 000 en une partie
+Score 1,000 points in one run.	Consigue 1.000 puntos en una partida.	Faites 1 000 points en une partie.
+Score 10,000 points in one run.	Consigue 10.000 puntos en una partida.	Faites 10 000 points en une partie.
+Score 2,000 in one round	Consigue 2.000 en una partida	Faites 2 000 en une partie
+Score 2,000 points in Time Attack.	Consigue 2.000 puntos en Contrarreloj.	Faites 2 000 points en Contre-la-montre.
+Score 25,000 points in one run.	Consigue 25.000 puntos en una partida.	Faites 25 000 points en une partie.
+Score 3,000 in one round	Consigue 3.000 en una partida	Faites 3 000 en une partie
+Score 5,000 points in one run.	Consigue 5.000 puntos en una partida.	Faites 5 000 points en une partie.
+Score 50,000 points in one run.	Consigue 50.000 puntos en una partida.	Faites 50 000 points en une partie.
+Score 500 in one round	Consigue 500 en una partida	Faites 500 en une partie
+Score as much as you can in 60 seconds	Haz todos los puntos que puedas en 60 segundos	Marquez un maximum de points en 60 secondes
+Score submitted	Puntuación enviada	Score envoyé
+Scores	Puntuaciones	Scores
+Season pass (cosmetic track)	Pase de temporada (línea cosmética)	Passe de saison (piste cosmétique)
+Season pass active.	Pase de temporada activo.	Passe de saison actif.
+Season pass, tier %d: %s	Pase de temporada, nivel %d: %s	Passe de saison, palier %d : %s
+Season rewards	Premios de temporada	Récompenses de saison
+Season: %s (%d days left)	Temporada: %s (quedan %d días)	Saison : %s (encore %d jours)
+Send a pulse	Envía un pulso	Envoyer une impulsion
+Settings	Ajustes	Réglages
+Shockwave	Onda expansiva	Onde de choc
+Shop	Tienda	Boutique
+Sign in first.	Inicia sesión primero.	Connectez-vous d'abord.
+Signed in as guest.	Has entrado como invitado.	Connecté en tant qu'invité.
+Signed in.	Sesión iniciada.	Connecté.
+Signed out on this device. The server was not reached.	Sesión cerrada en este dispositivo. No se pudo contactar con el servidor.	Déconnecté sur cet appareil. Le serveur n'a pas été joint.
+Signed out.	Sesión cerrada.	Déconnecté.
+Skips the next spawn of new stones. Up to 2 freezes can be stored.	Salta la siguiente aparición de piedras. Se pueden guardar hasta 2 cargas de hielo.	Saute la prochaine arrivée de pierres. On peut garder jusqu'à 2 gels.
+Snowfall Ring	Anillo de nieve	Anneau de neige
+Sound effects	Efectos de sonido	Effets sonores
+Spark	Chispa	Étincelle
+Spark Burst	Chispazo	Gerbe d'étincelles
+Special stones	Piedras especiales	Pierres spéciales
+Special stones fired	Piedras especiales activadas	Pierres spéciales déclenchées
+Speed Demon	Demonio de la velocidad	Démon de vitesse
+Spring Bloom	Flor de primavera	Éclosion du printemps
+Stardust	Polvo estelar	Poussière d'étoiles
+Starfield	Campo de estrellas	Champ d'étoiles
+Stone Garden	Jardín de piedra	Jardin de pierres
+Stone skins	Aspecto de las piedras	Styles de pierres
+Stones popped	Piedras estalladas	Pierres éclatées
+Stones spawn fast: 5 per pulse.	Las piedras llegan rápido: 5 por pulso.	Les pierres arrivent vite : 5 par impulsion.
+Storm	Tormenta	Tempête
+Storm Front	Frente de tormenta	Front d'orage
+Streak freezes: %d (one is earned every 7 days, it covers one missed day)	Protecciones de racha: %d (se gana una cada 7 días y cubre un día perdido)	Protections de série : %d (une tous les 7 jours, elle couvre un jour manqué)
+Summer Heat	Calor de verano	Chaleur d'été
+Sunburst	Rayo de sol	Rayon de soleil
+Sunset	Atardecer	Coucher de soleil
+Supernova	Supernova	Supernova
+Support	Soporte	Assistance
+Surge	Oleada	Déferlante
+Survival	Supervivencia	Survie
+Survival best	Récord de supervivencia	Record de survie
+TAP THE GLOWING CELL	TOCA LA CASILLA QUE BRILLA	TOUCHEZ LA CASE LUMINEUSE
+TIME ATTACK	CONTRARRELOJ	CONTRE-LA-MONTRE
+TIME STONE	PIEDRA DE TIEMPO	PIERRE DU TEMPS
+TIME UP	TIEMPO AGOTADO	TEMPS ÉCOULÉ
+TROPHIES	TROFEOS	TROPHÉES
+TRY AGAIN	INTENTAR OTRA VEZ	RÉESSAYER
+Takes the colour of the group it touches, so it always joins the next pop.	Toma el color del grupo que toca, así que siempre se une al siguiente estallido.	Prend la couleur du groupe qu'elle touche et rejoint toujours le prochain éclatement.
+Tap a cell to send out a pulse. Every stone within reach slides towards the cell until it hits another stone. Three or more connected stones of the same colour pop. Popped cells pull their neighbours in, which can start the next chain. Chains multiply your points and refund pulses.	Toca una casilla para enviar un pulso. Cada piedra al alcance se desliza hacia la casilla hasta chocar con otra. Tres o más piedras conectadas del mismo color estallan. Las casillas estalladas atraen a sus vecinas, lo que puede iniciar la siguiente cadena. Las cadenas multiplican tus puntos y devuelven pulsos.	Touchez une case pour envoyer une impulsion. Chaque pierre à portée glisse vers la case jusqu'à en rencontrer une autre. Trois pierres reliées ou plus de la même couleur éclatent. Les cases éclatées attirent leurs voisines, ce qui peut lancer la chaîne suivante. Les chaînes multiplient vos points et rendent des impulsions.
+Tap a cell. A pulse runs from it in four directions, 4 cells far. Every stone it reaches slides towards the cell until it meets another stone.	Toca una casilla. Desde ella sale un pulso en cuatro direcciones, con un alcance de 4 casillas. Cada piedra alcanzada se desliza hacia la casilla hasta encontrar otra.	Touchez une case. Une impulsion en part dans quatre directions, sur 4 cases. Chaque pierre atteinte glisse vers la case jusqu'à en rencontrer une autre.
+Tap a cell. Stones within reach slide towards it.	Toca una casilla. Las piedras al alcance se deslizan hacia ella.	Touchez une case. Les pierres à portée glissent vers elle.
+Tap again to buy for %d coins	Toca otra vez para comprar por %d monedas	Touchez encore pour acheter (%d pièces)
+Tap again to delete the account	Toca otra vez para eliminar la cuenta	Touchez encore pour supprimer le compte
+Tap again to sign out	Toca otra vez para cerrar sesión	Touchez encore pour vous déconnecter
+Tap the glowing cell.	Toca la casilla que brilla.	Touchez la case lumineuse.
+Tap the glowing empty cell. Stones in line with it slide towards it. Three connected stones of one colour pop.	Toca la casilla vacía que brilla. Las piedras en línea con ella se deslizan hacia allí. Tres piedras conectadas de un color estallan.	Touchez la case vide lumineuse. Les pierres alignées glissent vers elle. Trois pierres reliées d'une même couleur éclatent.
+Target not reached	Objetivo no alcanzado	Objectif manqué
+Target: %d points	Objetivo: %d puntos	Objectif : %d points
+That code is from another version of the game. Update both.	Ese código es de otra versión del juego. Actualizad los dos.	Ce code vient d'une autre version du jeu. Mettez à jour tous les deux.
+That code is wrong or has expired.	El código es incorrecto o ha caducado.	Ce code est faux ou a expiré.
+That is not a valid duel code.	Ese código de duelo no es válido.	Ce code de duel n'est pas valide.
+That pulse moves nothing. It costs no pulse.	Ese pulso no mueve nada. No cuesta ningún pulso.	Cette impulsion ne déplace rien. Elle ne coûte rien.
+The Last Pulse	El último pulso	La dernière impulsion
+The Narrow Wave	La onda estrecha	L'onde étroite
+The account was deleted.	La cuenta se ha eliminado.	Le compte a été supprimé.
+The account was not deleted.	La cuenta no se ha eliminado.	Le compte n'a pas été supprimé.
+The cloud save is from a newer version. Update the game first.	El guardado en la nube es de una versión más nueva. Actualiza antes el juego.	La sauvegarde en ligne vient d'une version plus récente. Mettez d'abord le jeu à jour.
+The season pass cannot be bought in this version.	El pase de temporada no se puede comprar en esta versión.	Le passe de saison ne peut pas être acheté dans cette version.
+The server did not answer in time.	El servidor no respondió a tiempo.	Le serveur n'a pas répondu à temps.
+The server does not know this round. It cannot be submitted.	El servidor no conoce esta partida. No se puede enviar.	Le serveur ne connaît pas cette partie. Elle ne peut pas être envoyée.
+The server has a problem. Try again later.	El servidor tiene un problema. Inténtalo más tarde.	Le serveur a un problème. Réessayez plus tard.
+The server refused the request.	El servidor ha rechazado la solicitud.	Le serveur a refusé la demande.
+The session has ended, so the account was not deleted. Contact support.	La sesión ha terminado, así que la cuenta no se ha eliminado. Contacta con soporte.	La session est terminée, le compte n'a donc pas été supprimé. Contactez l'assistance.
+The support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub.	El editor añadirá el contacto de soporte para la versión de tienda antes de publicar el juego. Hasta entonces, comunica los problemas en el gestor de incidencias del proyecto en GitHub.	L'éditeur ajoutera le contact d'assistance de la version boutique avant la sortie du jeu. D'ici là, signalez les problèmes dans le suivi des tickets du projet sur GitHub.
+This Daily Pulse board is over.	Este tablero del Pulso diario ha terminado.	Ce plateau du défi du jour est terminé.
+This e-mail belongs to another account. Sign out and restore that account instead.	Este correo pertenece a otra cuenta. Cierra sesión y recupera esa cuenta.	Cet e-mail appartient à un autre compte. Déconnectez-vous et restaurez ce compte-là.
+This removes the account, its cloud save and its leaderboard entries. Progress on this device stays.	Esto elimina la cuenta, su guardado en la nube y sus entradas en las clasificaciones. El progreso de este dispositivo se conserva.	Ceci supprime le compte, sa sauvegarde en ligne et ses entrées de classement. La progression sur cet appareil est conservée.
+This run was already submitted.	Esta partida ya se envió.	Cette partie a déjà été envoyée.
+This save is from a newer version. Update the game, until then nothing is stored.	Este guardado es de una versión más nueva. Actualiza el juego, hasta entonces no se guarda nada.	Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour, d'ici là rien n'est enregistré.
+This season	Esta temporada	Cette saison
+This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access.	Esta versión no recoge, transmite ni comparte datos personales. No tiene cuentas, analíticas, anuncios ni acceso a la red.	Cette version ne collecte, ne transmet et ne partage aucune donnée personnelle. Elle n'a ni comptes, ni statistiques, ni publicités, ni accès au réseau.
+This week	Esta semana	Cette semaine
+Thousand Pulses	Mil pulsos	Mille impulsions
+Three Colours	Tres colores	Trois couleurs
+Three or more connected stones of the same colour pop. Score is 10 x n x (n - 2) x chain level for n stones.	Tres o más piedras conectadas del mismo color estallan. La puntuación es 10 x n x (n - 2) x nivel de cadena para n piedras.	Trois pierres reliées ou plus de la même couleur éclatent. Le score est 10 x n x (n - 2) x niveau de chaîne pour n pierres.
+Tide Burst	Destello de marea	Éclat de marée
+Tide Crown	Corona de marea	Couronne de marée
+Tide Dust	Polvo de marea	Poussière de marée
+Tide Ring	Anillo de marea	Anneau de marée
+Tier %d of %d. Rewards are cosmetic and coins only.	Nivel %d de %d. Los premios son solo cosméticos y monedas.	Palier %d sur %d. Les récompenses sont uniquement cosmétiques et des pièces.
+Tier %d: %s	Nivel %d: %s	Palier %d : %s
+Time	Tiempo	Temps
+Time Attack	Contrarreloj	Contre-la-montre
+Time Attack best	Récord contrarreloj	Record contre-la-montre
+Time and freeze stones appear often.	Las piedras de tiempo y hielo aparecen a menudo.	Les pierres du temps et de gel apparaissent souvent.
+Today	Hoy	Aujourd'hui
+Today's Daily Pulse is waiting.	El Pulso diario de hoy te espera.	Le défi du jour vous attend.
+Today's Daily Pulse score was already submitted.	La puntuación del Pulso diario de hoy ya se envió.	Le score du défi d'aujourd'hui a déjà été envoyé.
+Too many requests. Wait a minute and try again.	Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.	Trop de demandes. Attendez une minute et réessayez.
+Total play time	Tiempo total de juego	Temps de jeu total
+Trigger a chain of %d, %d pulses to start	Provoca una cadena de %d, empiezas con %d pulsos	Déclenchez une chaîne de %d, départ avec %d impulsions
+Trigger a chain of 2	Provoca una cadena de 2	Déclenchez une chaîne de 2
+Trigger a chain of 2.	Provoca una cadena de 2.	Déclenchez une chaîne de 2.
+Trigger a chain of 3	Provoca una cadena de 3	Déclenchez une chaîne de 3
+Trigger a chain of 3.	Provoca una cadena de 3.	Déclenchez une chaîne de 3.
+Trigger a chain of 4	Provoca una cadena de 4	Déclenchez une chaîne de 4
+Trigger a chain of 4.	Provoca una cadena de 4.	Déclenchez une chaîne de 4.
+Trigger a chain of 5	Provoca una cadena de 5	Déclenchez une chaîne de 5
+Trigger a chain of 5.	Provoca una cadena de 5.	Déclenchez une chaîne de 5.
+Trigger a chain of 7.	Provoca una cadena de 7.	Déclenchez une chaîne de 7.
+Trophies	Trofeos	Trophées
+UNDO (%d)	DESHACER (%d)	ANNULER (%d)
+UNDO FOR AD	DESHACER CON ANUNCIO	ANNULER CONTRE PUB
+Undone	Deshecho	Annulé
+Update the game to submit scores.	Actualiza el juego para enviar puntuaciones.	Mettez le jeu à jour pour envoyer des scores.
+Use 2 to 20 letters, digits, spaces, dots, underscores or hyphens.	Usa de 2 a 20 letras, cifras, espacios, puntos, guiones bajos o guiones.	De 2 à 20 lettres, chiffres, espaces, points, traits de soulignement ou d'union.
+Vault Frame	Marco de cámara acorazada	Cadre de coffre-fort
+Veteran	Veterano	Vétéran
+Vibration	Vibración	Vibration
+WATCH BEST RUN	VER MEJOR PARTIDA	VOIR LA MEILLEURE PARTIE
+WEEKLY EVENT	EVENTO SEMANAL	ÉVÉNEMENT HEBDO
+Week of Pulses	Semana de pulsos	Semaine d'impulsions
+Weekly quests	Misiones semanales	Quêtes de la semaine
+Well done.	Bien hecho.	Bien joué.
+When reporting, mention your device, OS version and what you did right before the problem happened.	Al informar, indica tu dispositivo, la versión del sistema y qué hiciste justo antes del problema.	Indiquez votre appareil, la version du système et ce que vous faisiez juste avant le problème.
+Win 10 challenges.	Supera 10 retos.	Réussissez 10 défis.
+Win 25 challenges.	Supera 25 retos.	Réussissez 25 défis.
+Win 3 challenges	Supera 3 retos	Réussissez 3 défis
+Win 50 challenges.	Supera 50 retos.	Réussissez 50 défis.
+Win a challenge.	Supera un reto.	Réussissez un défi.
+Winter Lights	Luces de invierno	Lumières d'hiver
+Without a confirmed e-mail you cannot sign in to this account again. To remove its data, delete the account.	Sin un correo confirmado no podrás volver a entrar en esta cuenta. Para quitar sus datos, elimina la cuenta.	Sans e-mail confirmé, vous ne pourrez plus vous connecter à ce compte. Pour retirer ses données, supprimez le compte.
+Working...	Un momento...	Un instant...
+Year of birth	Año de nacimiento	Année de naissance
+Yellow	Amarillo	Jaune
+You have a limited number of pulses. Chains give some back. Undo takes back your last pulse. Hint shows a good move. Pulses that move nothing cost nothing. Open How to play any time from the menu.	Tienes un número limitado de pulsos. Las cadenas devuelven algunos. Deshacer anula tu último pulso. La pista muestra una buena jugada. Los pulsos que no mueven nada no cuestan nada. Puedes abrir Cómo jugar desde el menú cuando quieras.	Vous avez un nombre limité d'impulsions. Les chaînes en rendent. Annuler reprend votre dernière impulsion. L'indice montre un bon coup. Les impulsions qui ne déplacent rien ne coûtent rien. Ouvrez Comment jouer depuis le menu à tout moment.
+Your earlier score stays on the board	Tu puntuación anterior se mantiene en la lista	Votre score précédent reste au classement
+Your guest session has ended. Sign in again to start a new one.	Tu sesión de invitado ha terminado. Vuelve a entrar para empezar otra.	Votre session invité est terminée. Reconnectez-vous pour en ouvrir une nouvelle.
+Your personal bests on this device	Tus récords en este dispositivo	Vos records sur cet appareil
+Your progress (scores, statistics, settings) is stored in one file on this device. You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game.	Tu progreso (puntuaciones, estadísticas, ajustes) se guarda en un archivo en este dispositivo. Puedes borrarlo cuando quieras con 'Borrar todo el progreso' en Ajustes o desinstalando el juego.	Votre progression (scores, statistiques, réglages) est enregistrée dans un fichier sur cet appareil. Vous pouvez l'effacer à tout moment avec 'Effacer toute la progression' dans les réglages, ou en désinstallant le jeu.
+Your progress changed during the sync. Sync again.	Tu progreso cambió durante la sincronización. Sincroniza otra vez.	Votre progression a changé pendant la synchronisation. Synchronisez à nouveau.
+Your tools	Tus herramientas	Vos outils
+ZEN	ZEN	ZEN
+Zen	Zen	Zen
+Zen best	Récord zen	Record zen
+circle	círculo	cercle
+diamond	rombo	losange
+hexagon	hexágono	hexagone
+one tap. one pulse. a chain reaction.	un toque. un pulso. una reacción en cadena.	un toucher. une impulsion. une réaction en chaîne.
+square	cuadrado	carré
+star	estrella	étoile
+triangle	triángulo	triangle

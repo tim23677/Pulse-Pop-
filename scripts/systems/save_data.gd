@@ -58,6 +58,8 @@ static func default_data() -> Dictionary:
 			"perf": "auto",
 			"analytics_consent": false,
 			"ads_consent": false,
+			"crash_consent": false,
+			"reminder": false,
 			"age_group": "",
 			"tutorial_done": false,
 			"language": "auto",
@@ -120,6 +122,7 @@ static func default_data() -> Dictionary:
 		"quests": {"daily": {"day": -1, "items": []}, "weekly": {"week": -1, "items": []}},
 		"rewards": {"last_claim_day": -1, "streak": 0, "freezes": 0, "max_day_seen": 0},
 		"season": {"id": "", "xp": 0, "claimed": {}},
+		"review": {"last_ask_day": -1},
 		"resume": {},
 		"daily_run": {},
 		"entitlements": {"products": {}, "transactions": {}},
@@ -240,6 +243,7 @@ static func _sanitize(d: Dictionary) -> void:
 	_sanitize_resume(d, "resume")
 	_sanitize_resume(d, "daily_run")
 	_sanitize_replays(d)
+	d["review"] = {"last_ask_day": _int_of(d["review"].get("last_ask_day"), -1, -1, 10000000)}
 	var rw: Dictionary = d["rewards"]
 	for k in ["last_claim_day", "streak", "freezes", "max_day_seen"]:
 		rw[k] = _int_of(
@@ -320,7 +324,7 @@ static func _sanitize_settings(s: Dictionary) -> void:
 	s["text_scale"] = clampf(float(s["text_scale"]), 1.0, 1.5)
 	if not (String(s["perf"]) in ["auto", "high", "low"]):
 		s["perf"] = "auto"
-	if not (String(s["language"]) in ["auto", "en", "de"]):
+	if not (String(s["language"]) in Loc.LANGUAGES):
 		s["language"] = "auto"
 
 
@@ -470,6 +474,9 @@ static func _sanitize_resume(d: Dictionary, slot: String) -> void:
 	for k in ["level", "day", "great", "ad_used"]:
 		if r.get("opts", {}).has(k):
 			opts[k] = _int_of(r["opts"][k], 0, 0, 10000000)
+	for k in ["duel_seed", "duel_target"]:
+		if r.get("opts", {}).has(k):
+			opts[k] = _int_of(r["opts"][k], 0, 0, 0x7fffffff)
 	d[slot] = {
 		"mode": r["mode"],
 		"id": _int_of(r.get("id"), 0, 0, 2147483647),
@@ -637,6 +644,8 @@ func record_run(run: Dictionary) -> Dictionary:
 	var gained_xp := 20 + score / 50 + int(run.get("chain", 0)) * 10
 	var coins := mini(50, 5 + score / 200)
 	var new_best := false
+	# the seed of a duel is known in advance, so it sets no record
+	var duel := bool(run.get("duel", false))
 	var event_coins := 0
 	var items: Array = []
 	# Daily Pulse: one try per day counts, later rounds on the same board are practice
@@ -649,13 +658,13 @@ func record_run(run: Dictionary) -> Dictionary:
 	stats["longest_run"] = maxf(float(stats["longest_run"]), float(run["duration"]))
 	stats["perfect_total"] += int(run.get("perfect", 0))
 	stats["specials"] += int(run.get("specials", 0))
-	if score > int(stats["best_score"]):
+	if score > int(stats["best_score"]) and not duel:
 		stats["best_score"] = score
-	if int(run.get("chain", 0)) > int(stats["best_chain"]):
+	if int(run.get("chain", 0)) > int(stats["best_chain"]) and not duel:
 		stats["best_chain"] = int(run["chain"])
-	stats["best_pulse"] = maxi(int(stats["best_pulse"]), int(run.get("best_pulse", 0)))
+	stats["best_pulse"] = maxi(int(stats["best_pulse"]), 0 if duel else int(run.get("best_pulse", 0)))
 	stats["great_pulses"] += int(run.get("great_pulses", 0))
-	match mode:
+	match "duel" if duel else mode:
 		"classic", "time_attack", "endless", "zen", "survival":
 			if score > int(data["highscores"][mode]):
 				data["highscores"][mode] = score

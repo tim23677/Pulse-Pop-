@@ -31,7 +31,7 @@ pointing/emulate_mouse_from_touch=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locales/de.po")
+locale/translations=PackedStringArray("res://locales/de.po", "res://locales/es.po", "res://locales/fr.po")
 locale/fallback="en"
 
 [rendering]
@@ -39,3 +39,7 @@ locale/fallback="en"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/pulsepop_native/plugin.cfg")
