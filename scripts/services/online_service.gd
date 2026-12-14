@@ -127,12 +127,14 @@ func sync(local: Dictionary, known_revision: int) -> Dictionary:
 	return {"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged}
 
 
-func fetch_leaderboard(board: String, period_key: String, limit: int = 50) -> Dictionary:
+## Each mode has its own table. Without a mode the daily board uses "daily", the other boards "classic".
+func fetch_leaderboard(board: String, period_key: String, limit: int = 50, mode: String = "") -> Dictionary:
+	var mode_id := mode if mode != "" else ("daily" if board == "daily" else "classic")
 	if not configured():
 		return {"ok": false, "reason": "not_configured", "rows": []}
 	var url := (
-		"%s/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&order=score.desc&limit=%d"
-		% [base_url, board.uri_encode(), period_key.uri_encode(), clampi(limit, 1, 100)]
+		"%s/rest/v1/leaderboard?board=eq.%s&period_key=eq.%s&mode=eq.%s&order=score.desc&limit=%d"
+		% [base_url, board.uri_encode(), period_key.uri_encode(), mode_id.uri_encode(), clampi(limit, 1, 100)]
 	)
 	var r := transport.request("GET", url, _headers(), null)
 	if int(r["status"]) == 0:

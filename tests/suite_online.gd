@@ -129,6 +129,9 @@ func _service(t: Object) -> void:
 	)
 	var lb := s.fetch_leaderboard("daily", "20600")
 	t.check(bool(lb["ok"]) and lb["rows"].size() == 1, "leaderboard rows returned")
+	t.check(String(tr.requests[-1]["url"]).contains("mode=eq.daily"), "daily board filters its mode")
+	s.fetch_leaderboard("weekly", "3", 10, "endless")
+	t.check(String(tr.requests[-1]["url"]).contains("mode=eq.endless"), "modes are not mixed")
 	var leaked := false
 	for req in tr.requests:
 		if "service_role" in str(req["headers"]).to_lower():

@@ -1,6 +1,7 @@
 # Runs the full project verification on every push and pull request:
 #   tools/security_check.sh   secret/key scan (tested by tests/security_check_test.sh)
 #   tools/run_all_tests.sh    import, unit + simulation tests, UI smoke test, gdlint; writes docs/TEST_REPORT.md
+#   tools/make_vectors.gd     rules parity vectors for the server code, tested with Node from backend/
 # A failing test fails the job. Nothing here is allowed to continue on error.
 name: Test
 
@@ -71,6 +72,31 @@ jobs:
         run: |
           set -o pipefail
           tools/run_all_tests.sh 2>&1 | tee test-output.log
+
+      # Server-side score verification (backend/). The TypeScript port must reproduce the vectors recorded from the
+      # GDScript rules, and the committed vectors must still be what the current rules produce.
+      - name: Set up Node
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Parity vectors are up to date
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import
+          godot --headless --path . -s tools/make_vectors.gd -- --out="$RUNNER_TEMP/vectors.json"
+          cmp "$RUNNER_TEMP/vectors.json" backend/supabase/functions/tests/vectors.json || {
+            echo "Rules changed: run 'godot --headless --path . -s tools/make_vectors.gd', update the TypeScript port and commit both."
+            exit 1
+          }
+
+      - name: Server verification tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: node --experimental-strip-types --test backend/supabase/functions/tests/*.test.ts
 
       # Runs even when the tests failed, so that both results are reported. A finding still fails the job.
       - name: Security checks

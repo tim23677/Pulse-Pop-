@@ -1,0 +1,114 @@
+\set ON_ERROR_STOP on
+\set A '''aaaaaaaa-0000-0000-0000-000000000001'''
+\set B '''bbbbbbbb-0000-0000-0000-000000000002'''
+create schema test;
+create function test.ok(cond boolean, label text) returns void language plpgsql as $$
+begin
+  if cond is not true then raise exception 'FAIL: %', label; end if;
+  raise notice 'ok: %', label;
+end $$;
+create function test.denied(statement text) returns boolean language plpgsql as $$
+begin
+  execute statement;
+  return false;
+exception when insufficient_privilege then
+  return true;
+end $$;
+create function test.today() returns integer language sql as
+  $$ select (floor(extract(epoch from now()))::bigint / 86400)::integer $$;
+create function test.record(u uuid, nonce int, hash int, mode text, day int, score int) returns text
+language sql as $$
+  select public.record_verified_score(u, ('00000000-0000-0000-0000-' || lpad(nonce::text, 12, '0'))::uuid,
+    lpad(hash::text, 64, '0'), mode, day, score, 14, '[1,2,3]'::jsonb, 2) ->> 'status'
+$$;
+grant usage on schema test to public;
+grant execute on all functions in schema test to public;
+insert into auth.users values (:A), (:B);
+
+-- ---- the server role ----------------------------------------------------------------------------------
+set role test_server;
+select test.ok(test.record(:A, 1, 1, 'daily', test.today(), 700) = 'recorded', 'daily run recorded');
+select test.ok(test.record(:A, 2, 2, 'daily', test.today(), 900) = 'already_submitted', 'only the first daily run counts');
+select test.ok(test.record(:B, 3, 1, 'daily', test.today(), 700) = 'duplicate_run', 'same run under a second account refused');
+select test.ok(test.record(:B, 1, 3, 'daily', test.today(), 100) = 'duplicate_run', 'reused nonce refused');
+select test.ok(test.record(:B, 4, 4, 'daily', test.today() - 3, 100) = 'wrong_day', 'old daily day refused');
+select test.ok(test.record(:B, 5, 5, 'daily', test.today() + 1, 100) = 'wrong_day', 'future daily day refused');
+select test.ok(test.record(:B, 6, 6, 'daily', test.today(), 500) = 'recorded', 'second player daily run recorded');
+select test.ok(test.record(:A, 7, 7, 'classic', test.today(), 1000) = 'recorded', 'classic run recorded');
+select test.ok(test.record(:A, 8, 8, 'classic', test.today(), 400) = 'not_improved', 'worse run does not replace');
+select test.ok(test.record(:A, 9, 9, 'classic', test.today(), 1500) = 'recorded', 'better run replaces');
+select test.ok(test.record(:A, 10, 10, 'endless', test.today(), 200) = 'recorded', 'second mode has its own row');
+select test.ok(test.record(:A, 11, 11, 'time_attack', test.today(), 9999) = 'recorded', 'time attack stored');
+reset role;  -- the server role writes through the functions only and needs no table privilege
+select test.ok((select count(*) from public.scores where user_id = :A and mode = 'classic') = 2,
+  'classic is on the weekly and the season board');
+select test.ok((select bool_and(score = 1500) from public.scores where user_id = :A and mode = 'classic'), 'best kept');
+select test.ok((select bool_and(not verified) from public.scores where mode = 'time_attack'), 'time attack unverified');
+select test.ok((select period_key from public.scores where user_id = :A and mode = 'classic' and board = 'weekly')
+  = ((test.today() - 20454) / 7)::text, 'weekly period key from server day');
+select test.ok((select period_key from public.scores where user_id = :A and mode = 'classic' and board = 'season')
+  = 's' || ((test.today() - 20454) / 56)::text, 'season period key from server day');
+set role test_server;
+select test.ok((select bool_and((public.register_score_attempt(:A) ->> 'allowed')::boolean)
+  from generate_series(1, 6)), 'six attempts in a minute allowed');
+select test.ok(not (public.register_score_attempt(:A) ->> 'allowed')::boolean, 'seventh attempt refused');
+select test.ok((public.register_score_attempt(:B) ->> 'allowed')::boolean, 'limit is per player');
+reset role;
+update public.score_attempts set at = now() - interval '2 minutes' where user_id = :A;
+insert into public.score_attempts select :A, now() - interval '2 hours' from generate_series(1, 94);
+set role test_server;
+select test.ok(not (public.register_score_attempt(:A) ->> 'allowed')::boolean, 'daily attempt limit');
+reset role;
+update public.score_attempts set at = now() - interval '2 days' where user_id = :A;
+set role test_server;
+select test.ok((public.register_score_attempt(:A) ->> 'allowed')::boolean, 'old attempts expire');
+reset role;
+
+-- ---- anonymous visitor --------------------------------------------------------------------------------
+set role anon;
+select test.ok((select count(*) from public.leaderboard) > 0, 'anon reads the leaderboard view');
+select test.ok((select count(*) from public.leaderboard where mode = 'time_attack') = 0, 'no unverified rows in view');
+select test.ok(test.denied('select tap_log from public.scores'), 'anon cannot read tap logs');
+select test.ok(test.denied('select user_id from public.scores'), 'anon cannot read user ids');
+select test.ok(test.denied('select * from public.saves'), 'anon cannot read saves');
+select test.ok(test.denied('select * from public.score_submissions'), 'anon cannot read the ledger');
+select test.ok(test.denied('select * from public.score_attempts'), 'anon cannot read attempts');
+select test.ok(not has_table_privilege('public.leaderboard', 'insert, update, delete'),
+  'anon has no write privilege on the view');
+select test.ok(test.denied($q$select public.register_score_attempt('aaaaaaaa-0000-0000-0000-000000000001')$q$),
+  'anon cannot call register_score_attempt');
+select test.ok(test.denied($q$select test.record('aaaaaaaa-0000-0000-0000-000000000001', 50, 50, 'classic', 1, 1)$q$),
+  'anon cannot call record_verified_score');
+reset role;
+
+-- ---- signed-in player A -------------------------------------------------------------------------------
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+select test.ok((select count(*) > 0 and bool_and(user_id = auth.uid()) from public.scores), 'reads own scores only');
+select test.ok(test.denied($q$insert into public.scores (user_id, board, period_key, mode, score, pulses, tap_log,
+  run_nonce, rules_version, verified) values (auth.uid(), 'daily', 'x', 'daily', 1, 1, '[]', gen_random_uuid(), 2, true)$q$),
+  'cannot insert a score');
+select test.ok(test.denied('update public.scores set score = 999999'), 'cannot update a score');
+select test.ok(test.denied('delete from public.scores'), 'cannot delete a score');
+select test.ok(test.denied('delete from public.profiles'), 'cannot delete the profile to reset scores');
+select test.ok(test.denied('select * from public.score_submissions'), 'cannot read the ledger');
+select test.ok(test.denied('delete from public.score_attempts'), 'cannot reset the rate limit');
+select test.ok(test.denied($q$select test.record(auth.uid(), 60, 60, 'classic', test.today(), 999999)$q$),
+  'cannot call record_verified_score');
+select test.ok(test.denied('select public.register_score_attempt(auth.uid())'), 'cannot call register_score_attempt');
+update public.profiles set display_name = 'Player A';
+select test.ok((select display_name from public.profiles) = 'Player A', 'updates own profile');
+select test.ok(test.denied($q$insert into public.profiles (id) values ('cccccccc-0000-0000-0000-000000000003')$q$),
+  'cannot create a profile for someone else');
+select test.ok(public.save_cloud(0, 1, '{"a":1}') = 1, 'save_cloud still works');
+select test.ok(test.denied('update public.saves set revision = 99'), 'cannot write saves directly');
+set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
+select test.ok((select count(*) from public.saves) = 0, 'B cannot read the save of A');
+select test.ok((select bool_and(user_id = auth.uid()) from public.scores), 'B reads own scores only');
+select test.ok((select count(*) from public.profiles) = 1, 'B sees only the own profile');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+select public.delete_my_account();
+reset role;
+select test.ok((select count(*) from public.scores where user_id = :A) = 0
+  and (select count(*) from public.score_submissions where user_id = :A) = 0
+  and (select count(*) from public.score_attempts where user_id = :A) = 0, 'account deletion removes everything');
