@@ -170,6 +170,12 @@ static func claim_daily(data: Dictionary, device_day: int) -> Dictionary:
 	}
 
 
+## The coins the next claim on `device_day` would pay (0 if there is nothing to claim).
+static func preview_daily(data: Dictionary, device_day: int) -> int:
+	var res := claim_daily(data.duplicate(true), device_day)
+	return int(res["coins"]) if bool(res["ok"]) else 0
+
+
 # ---- seasons ------------------------------------------------------------------------------------------
 
 const SEASON_NAMES := ["Neon Dawn", "Deep Tide", "Ember Night", "Frost Pulse"]
@@ -222,7 +228,8 @@ static func add_season_xp(data: Dictionary, day: int, xp: int) -> void:
 	data["season"]["xp"] = int(data["season"]["xp"]) + maxi(0, xp)
 
 
-static func claim_season_tier(data: Dictionary, day: int, tier: int) -> Dictionary:
+static func claim_season_tier(data: Dictionary, device_day: int, tier: int) -> Dictionary:
+	var day := effective_day(data, device_day)
 	ensure_season(data, day)
 	var s: Dictionary = data["season"]
 	if (

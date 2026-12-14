@@ -100,6 +100,15 @@ static func menu(main: Control) -> Control:
 	root.add_child(title)
 	root.add_child(UIKit.lbl("one tap. one pulse. a chain reaction.", 30, Color(1, 1, 1, 0.55)))
 
+	if Save.read_only:
+		root.add_child(
+			UIKit.lbl(
+				"This save is from a newer version. Update the game, until then nothing is stored.",
+				30,
+				Color(1, 0.6, 0.4)
+			)
+		)
+
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(spacer)
@@ -125,7 +134,7 @@ static func menu(main: Control) -> Control:
 		if int(Save.data["stats"]["last_daily"]) >= day - 1
 		else 0
 	)
-	var daily_text := "DAILY PULSE"
+	var daily_text := Loc.t("DAILY PULSE")
 	if streak > 0:
 		daily_text += Loc.t("   streak %d") % streak
 	elif played_today > 0:
@@ -390,7 +399,7 @@ static func achievements(main: Control) -> Control:
 		var v := UIKit.vbox(4)
 		v.add_child(
 			UIKit.lbl(
-				("[x] " if ok else "[ ] ") + a[1],
+				("[x] " if ok else "[ ] ") + Loc.t(a[1]),
 				40,
 				Color.WHITE if ok else Color(1, 1, 1, 0.5),
 				HORIZONTAL_ALIGNMENT_LEFT
@@ -404,17 +413,21 @@ static func achievements(main: Control) -> Control:
 
 ## An interrupted round of today continues, so that the one ranked try cannot be restarted from the menu.
 static func _play_daily(main: Control) -> void:
-	if Save.resume_matches("daily", 0, SaveStore.day_number()):
-		_resume_round(main)
-	else:
+	var r: Dictionary = Save.daily_round(SaveStore.day_number())
+	if r.is_empty():
 		main.start_game("daily")
+	else:
+		_start_stored(main, r)
 
 
 static func _resume_round(main: Control) -> void:
-	if not Save.has_resume():
-		return
-	# the stored round stays until it is finished or restarted, so a crash cannot lose it
-	var r: Dictionary = Save.data["resume"].duplicate(true)
+	if Save.has_resume():
+		_start_stored(main, Save.data["resume"])
+
+
+## The stored round stays until it is finished or restarted, so a crash cannot lose it.
+static func _start_stored(main: Control, stored: Dictionary) -> void:
+	var r := stored.duplicate(true)
 	var o: Dictionary = r.get("opts", {}).duplicate()
 	o["resume"] = r
 	main.start_game(String(r["mode"]), o)
@@ -454,9 +467,8 @@ static func rewards(main: Control) -> Control:
 	# daily reward
 	var rw: Dictionary = Save.data["rewards"]
 	var can := Progression.can_claim_daily(Save.data, SaveStore.day_number())
-	var next_streak := int(rw["streak"]) + 1 if int(rw["last_claim_day"]) == day - 1 else 1
 	var daily_text := (
-		Loc.t("Daily reward: %d coins") % int(Progression.DAILY_REWARD_COINS[(next_streak - 1) % 7])
+		Loc.t("Daily reward: %d coins") % Progression.preview_daily(Save.data, SaveStore.day_number())
 		if can
 		else Loc.t("Daily reward claimed. Streak %d") % int(rw["streak"])
 	)

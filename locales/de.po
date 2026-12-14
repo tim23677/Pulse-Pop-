@@ -56,6 +56,9 @@ msgstr "+%d PULSE"
 msgid "+%d XP   LEVEL %d"
 msgstr "+%d EP   LEVEL %d"
 
+msgid "+%d more achievements"
+msgstr "+%d weitere Erfolge"
+
 msgid "1,000 Points"
 msgstr "1.000 Punkte"
 
@@ -671,11 +674,11 @@ msgstr "Spiele den Tagespuls an 5 Tagen"
 msgid "Play Daily Pulse once."
 msgstr "Spiele den Tagespuls einmal."
 
-msgid "Pop %d %s stones within %d pulses"
-msgstr "Poppe %d %s Steine in %d Pulsen"
+msgid "Pop %d stones (shape: %s), %d pulses to start"
+msgstr "Poppe %d Steine (Form: %s), Start mit %d Pulsen"
 
-msgid "Pop %d stones within %d pulses"
-msgstr "Poppe %d Steine in %d Pulsen"
+msgid "Pop %d stones, %d pulses to start"
+msgstr "Poppe %d Steine, Start mit %d Pulsen"
 
 msgid "Pop 1,000 stones."
 msgstr "Poppe 1.000 Steine."
@@ -770,8 +773,8 @@ msgstr "RUNDE BEENDET"
 msgid "Rainbow Text"
 msgstr "Regenbogenschrift"
 
-msgid "Reach %d points in %d pulses"
-msgstr "Erreiche %d Punkte in %d Pulsen"
+msgid "Reach %d points, %d pulses to start"
+msgstr "Erreiche %d Punkte, Start mit %d Pulsen"
 
 msgid "Reach player level 10."
 msgstr "Erreiche Spielerlevel 10."
@@ -1004,6 +1007,9 @@ msgstr "Die schmale Welle"
 msgid "The support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub."
 msgstr "Den Support-Kontakt für die Store-Version trägt der Herausgeber ein, bevor das Spiel erscheint. Bis dahin melde Probleme bitte über den Issue-Tracker des Projekts auf GitHub."
 
+msgid "This save is from a newer version. Update the game, until then nothing is stored."
+msgstr "Dieser Spielstand stammt aus einer neueren Version. Aktualisiere das Spiel, bis dahin wird nichts gespeichert."
+
 msgid "This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access."
 msgstr "Diese Version erfasst, überträgt oder teilt keine personenbezogenen Daten. Sie hat keine Konten, keine Analyse, keine Werbung und keinen Netzwerkzugriff."
 
@@ -1040,8 +1046,8 @@ msgstr "Heute"
 msgid "Total play time"
 msgstr "Gesamte Spielzeit"
 
-msgid "Trigger a chain of %d within %d pulses"
-msgstr "Löse in %d Pulsen eine Kette von %d aus"
+msgid "Trigger a chain of %d, %d pulses to start"
+msgstr "Löse eine Kette von %d aus, Start mit %d Pulsen"
 
 msgid "Trigger a chain of 2"
 msgstr "Löse eine Kette von 2 aus"
@@ -1139,5 +1145,23 @@ msgstr "Zen"
 msgid "Zen best"
 msgstr "Zen-Rekord"
 
+msgid "circle"
+msgstr "Kreis"
+
+msgid "diamond"
+msgstr "Raute"
+
+msgid "hexagon"
+msgstr "Sechseck"
+
 msgid "one tap. one pulse. a chain reaction."
 msgstr "ein tipp. ein pulse. eine kettenreaktion."
+
+msgid "square"
+msgstr "Quadrat"
+
+msgid "star"
+msgstr "Stern"
+
+msgid "triangle"
+msgstr "Dreieck"

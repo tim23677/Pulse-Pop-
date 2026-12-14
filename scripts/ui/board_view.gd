@@ -575,6 +575,10 @@ func _burst(pos: Vector2, tint: Color, amount: int) -> void:
 	if pv.has("tint"):
 		var mix: Color = pv["tint"]
 		grad.colors = PackedColorArray([mix.lightened(0.2), Color(mix, 0.0)])
+	# a textured particle is as large as its texture times the scale; the sizes above are meant in pixels
+	if p.texture != null:
+		p.scale_amount_min /= p.texture.get_width()
+		p.scale_amount_max /= p.texture.get_width()
 	add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)

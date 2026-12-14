@@ -49,7 +49,7 @@ func run(t: Object) -> void:
 		texts.append(st["text"])
 	for mode in GameModes.INFO:
 		texts.append(GameModes.INFO[mode])
-	for c in Challenges.COLOR_NAMES:
+	for c in Challenges.SHAPE_NAMES:
 		texts.append(c)
 	for text in texts:
 		var s := String(text)
@@ -96,8 +96,8 @@ func run(t: Object) -> void:
 		"%d / %d XP",
 		"Season: %s (%d days left)",
 		"Tier %d of %d. Rewards are cosmetic and coins only.",
-		"Reach %d points in %d pulses",
-		"Pop %d %s stones within %d pulses",
+		"Reach %d points, %d pulses to start",
+		"Pop %d stones (shape: %s), %d pulses to start",
 		"%s   %d / %d   (+%d coins)"
 	]:
 		var tr_f := _de(f)

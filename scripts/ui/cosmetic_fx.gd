@@ -71,7 +71,7 @@ static func visual(id: String) -> Dictionary:
 			var tint: Color = SEASON_TINTS[letter]
 			match id.substr(8, 1):
 				"1":
-					return {"cat": "frame", "style": "ring", "tint": tint}
+					return {"cat": "frame", "style": "double", "tint": tint}
 				"2":
 					return {"cat": "particles", "shape": SEASON_SHAPES[letter], "tint": tint}
 				"3":

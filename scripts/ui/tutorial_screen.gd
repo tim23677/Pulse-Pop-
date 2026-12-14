@@ -31,7 +31,8 @@ func _ready() -> void:
 	top.add_child(title_label)
 	var skip := UIKit.btn("SKIP", Color(1, 1, 1, 0.7), 80, 30, _finish)
 	skip.custom_minimum_size = Vector2(220, 80)
-	skip.clip_text = false
+	# one word: never wrap, grow to the text instead
+	skip.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top.add_child(skip)
 	root.add_child(top)
 	text_label = UIKit.lbl("", 34, Color(1, 1, 1, 0.85))
@@ -44,7 +45,10 @@ func _ready() -> void:
 	board.custom_minimum_size = Vector2(300, 300)
 	board.theme_id = String(Save.equipped("theme"))
 	board.pulse_fx = String(Save.equipped("pulse_fx"))
-	board.low_fx = bool(Save.setting("low_fx"))
+	board.skin_id = String(Save.equipped("skin"))
+	board.particle_id = String(Save.equipped("particles"))
+	board.combo_id = String(Save.equipped("combo"))
+	board.low_fx = bool(Save.setting("low_fx")) or bool(Save.setting("reduce_motion"))
 	root.add_child(board)
 	board.cell_tapped.connect(_on_tap)
 	next_btn = UIKit.btn("", accent, 120, 44, _next)

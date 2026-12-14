@@ -21,6 +21,8 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 		out["challenges"][id] = maxi(
 			int(out["challenges"].get(id, 0)), int(other["challenges"][id])
 		)
+	for id in other["bosses"]:
+		out["bosses"][id] = maxi(int(out["bosses"].get(id, 0)), int(other["bosses"][id]))
 	for id in other["inventory"]["owned"]:
 		out["inventory"]["owned"][id] = true
 	for key in [
@@ -36,5 +38,13 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 		out["entitlements"]["products"][id] = true
 	for tx in other["entitlements"]["transactions"]:
 		out["entitlements"]["transactions"][tx] = other["entitlements"]["transactions"][tx]
+	# counters follow the merged records, so that "win all" stays reachable
+	for pair in [["challenges", "challenges_won"], ["bosses", "bosses_won"]]:
+		var won := 0
+		for id in out[pair[0]]:
+			if int(out[pair[0]][id]) > 0:
+				won += 1
+		out["stats"][pair[1]] = maxi(int(out["stats"][pair[1]]), won)
 	out["resume"] = {}
+	out["daily_run"] = {}
 	return out

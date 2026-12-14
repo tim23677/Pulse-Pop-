@@ -103,8 +103,10 @@ for en, de in [
  ("Pulses only reach 2 cells.","Pulse reichen nur 2 Felder weit."),
  ("Stones spawn fast: 5 per pulse.","Steine rücken schnell nach: 5 pro Pulse."),
  ("The Narrow Wave","Die schmale Welle"),("Stone Garden","Steingarten"),("Mirror Court","Spiegelhof"),("Storm Front","Sturmfront"),("The Last Pulse","Der letzte Pulse"),
- ("Reach %d points in %d pulses","Erreiche %d Punkte in %d Pulsen"),("Trigger a chain of %d within %d pulses","Löse in %d Pulsen eine Kette von %d aus"),
- ("Pop %d %s stones within %d pulses","Poppe %d %s Steine in %d Pulsen"),("Pop %d stones within %d pulses","Poppe %d Steine in %d Pulsen"),
+ ("Reach %d points, %d pulses to start","Erreiche %d Punkte, Start mit %d Pulsen"),("Trigger a chain of %d, %d pulses to start","Löse eine Kette von %d aus, Start mit %d Pulsen"),
+ ("Pop %d stones (shape: %s), %d pulses to start","Poppe %d Steine (Form: %s), Start mit %d Pulsen"),("Pop %d stones, %d pulses to start","Poppe %d Steine, Start mit %d Pulsen"),
+ ("circle","Kreis"),("diamond","Raute"),("square","Quadrat"),("triangle","Dreieck"),("hexagon","Sechseck"),("star","Stern"),
+ ("+%d more achievements","+%d weitere Erfolge"),("This save is from a newer version. Update the game, until then nothing is stored.","Dieser Spielstand stammt aus einer neueren Version. Aktualisiere das Spiel, bis dahin wird nichts gespeichert."),
  ("Clear the whole board","Räume das ganze Brett"),("Clear the whole board.","Räume das ganze Brett."),
  # colours
  ("Cyan","Türkis"),("Pink","Pink"),("Orange","Orange"),("Purple","Lila"),("Yellow","Gelb"),("Green","Grün"),

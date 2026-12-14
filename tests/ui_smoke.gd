@@ -318,6 +318,53 @@ func _regression_checks(main_scene: Control) -> void:
 	gs.board.preview = Vector2i(-1, -1)
 	gs._on_tap(0, 0)
 	check(gs.board.rejected == Vector2i(0, 0) and gs.game.pulses_used == 0, "dead tap is marked and free")
+	# the ranked daily try cannot be reset by playing something else in between
+	Save.data["resume"] = {}
+	Save.data["daily_run"] = {}
+	Save.data["daily_scores"] = {}
+	Screens._play_daily(main_scene)
+	await frames(3)
+	gs = main_scene.current
+	var dm: Vector2i = gs.game.valid_pulses()[0]
+	gs._on_tap(dm.x, dm.y)
+	await _settle(gs)
+	gs._save_and_leave()
+	main_scene.start_game("classic")
+	await frames(3)
+	gs = main_scene.current
+	dm = gs.game.valid_pulses()[0]
+	gs._on_tap(dm.x, dm.y)
+	await _settle(gs)
+	gs._save_and_leave()
+	Screens._play_daily(main_scene)
+	await frames(3)
+	gs = main_scene.current
+	check(gs.mode == "daily" and gs.game.pulses_used == 1, "daily continues after other rounds")
+	# the last pulse counts even if the player leaves during its animation
+	Save.data["resume"] = {}
+	main_scene.start_game("classic")
+	await frames(3)
+	gs = main_scene.current
+	_time_stone_board(gs)
+	gs.game.set_cell(3, 4, 0)
+	gs.game.pulses_left = 1
+	var played := int(Save.data["stats"]["rounds"])
+	gs._on_tap(3, 2)
+	check(
+		gs.game.game_over or gs.game.pulses_left > 0, "setup: the pulse decides the round at once"
+	)
+	if gs.game.game_over:
+		check(int(Save.data["stats"]["rounds"]) == played + 1, "last pulse is recorded at once")
+		gs._pause()
+		check(not gs.paused, "a decided round cannot be paused or left")
+	await frames(90)
+	# Android back during the first tutorial does not bring it back on every start
+	Save.set_setting("tutorial_done", false)
+	main_scene.start_tutorial()
+	await frames(3)
+	main_scene.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await frames(3)
+	check(bool(Save.setting("tutorial_done")), "back leaves the tutorial for good")
 	# Zen never runs out of pulses, so the player must be able to end a round and keep the score
 	Save.data["resume"] = {}
 	Save.data["highscores"]["zen"] = 0
@@ -355,7 +402,14 @@ func _layout_problems(node: Node, out: Array) -> void:
 	if node is Button and node.is_visible_in_tree() and node.text != "":
 		var font: Font = node.get_theme_font("font")
 		var size_px: int = node.get_theme_font_size("font_size")
-		var need: float = font.get_string_size(node.tr(node.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+		var shown: String = node.tr(node.text)
+		# a wrapping button only needs room for its longest word
+		var need := 0.0
+		var parts: PackedStringArray = (
+			[shown] if node.autowrap_mode == TextServer.AUTOWRAP_OFF else shown.split(" ")
+		)
+		for part in parts:
+			need = maxf(need, font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x)
 		if need > node.size.x:
 			out.append("button '%s' %d > %d" % [node.tr(node.text), need, node.size.x])
 	if node is Label and node.is_visible_in_tree() and node.text.length() > 1:

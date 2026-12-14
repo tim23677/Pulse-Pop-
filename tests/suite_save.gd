@@ -39,6 +39,7 @@ func run(t: Object) -> void:
 	_corrupt_main_keeps_backup(t)
 	_resume_slot(t)
 	_daily_counts_once(t)
+	_review_findings(t)
 	_clean()
 
 
@@ -545,14 +546,22 @@ func _resume_slot(t: Object) -> void:
 	_clean()
 	var s := _store()
 	s.load_data()
-	s.store_resume("classic", {}, {"x": 1}, 3.0, 0.0)
-	s.record_run(_run_of("challenge", {"challenge": 2}))
-	t.check(s.has_resume(), "finishing another mode keeps the saved round")
-	s.record_run(_run_of("classic"))
-	t.check(not s.has_resume(), "finishing the saved mode clears it")
-	s.store_resume("challenge", {"level": 3}, {"x": 1}, 3.0, 0.0)
-	s.record_run(_run_of("challenge", {"challenge": 2}))
-	t.check(s.has_resume(), "finishing another level keeps the saved round")
+	s.store_resume("classic", {}, {"x": 1}, 3.0, 0.0, 41)
+	s.record_run(_run_of("challenge", {"resume_id": 77}))
+	t.check(s.has_resume(), "finishing another round keeps the saved one")
+	s.autosave_resume("classic", {}, {"x": 2}, 4.0, 0.0, 77)
+	t.check(int(s.data["resume"]["game"]["x"]) == 1, "a new round does not overwrite the saved one")
+	s.record_run(_run_of("classic", {"resume_id": 77}))
+	t.check(s.has_resume(), "not even a finished round of the same mode")
+	s.record_run(_run_of("classic", {"resume_id": 41}))
+	t.check(not s.has_resume(), "finishing the saved round clears it")
+	# the ranked Daily round has its own slot, other rounds cannot push it out
+	s.autosave_resume("daily", {"day": 20600}, {"x": 3}, 1.0, 0.0, 5)
+	s.store_resume("classic", {}, {"x": 4}, 1.0, 0.0, 6)
+	t.check(s.daily_round(20600).get("game", {}).get("x") == 3, "daily round survives other rounds")
+	t.check(s.daily_round(20601).is_empty(), "yesterday's daily round is not offered")
+	s.record_run(_run_of("daily", {"day": 20600, "resume_id": 5}))
+	t.check(s.daily_round(20600).is_empty(), "recorded daily round is dropped")
 	s.free()
 
 
@@ -567,4 +576,44 @@ func _daily_counts_once(t: Object) -> void:
 	t.check(int(s.data["stats"]["daily_played"]) == 1, "a day is counted once")
 	t.check(int(again["xp"]) < int(first["xp"]), "no daily bonus for a repeat")
 	t.check(not bool(again["new_best"]), "a repeat is not a record")
+	s.free()
+
+
+func _review_findings(t: Object) -> void:
+	print("[review findings]")
+	_clean()
+	var s := _store()
+	s.load_data()
+	for day in [20600, 20601, 20602]:
+		s.record_run(_run_of("daily", {"day": day, "today": day}))
+	s.record_run(_run_of("daily", {"day": 20599, "today": 20602}))
+	t.check(
+		int(s.data["stats"]["daily_streak"]) == 3 and int(s.data["stats"]["last_daily"]) == 20602,
+		"an older board does not reset the streak"
+	)
+	var local := SaveStore.default_data()
+	var remote := SaveStore.default_data()
+	remote["xp"] = 10
+	local["bosses"] = {"1": 2}
+	local["stats"]["bosses_won"] = 1
+	local["challenges"] = {"1": 3, "2": 1}
+	local["stats"]["challenges_won"] = 2
+	remote["challenges"] = {"3": 1}
+	remote["stats"]["challenges_won"] = 1
+	var m := SaveMerge.merge(local, remote)
+	t.check(m["bosses"].has("1") and int(m["stats"]["bosses_won"]) == 1, "merge keeps boss wins")
+	t.check(int(m["stats"]["challenges_won"]) == 3, "merge counts the union of challenges")
+	var d := SaveStore.default_data()
+	var day := Progression.EPOCH_DAY + Progression.SEASON_DAYS + 1
+	Progression.ensure_season(d, day)
+	d["season"]["xp"] = 900
+	d["rewards"]["max_day_seen"] = day
+	Progression.claim_season_tier(d, day - Progression.SEASON_DAYS, 1)
+	t.check(int(d["season"]["xp"]) == 900, "a clock turned back does not wipe the season")
+	var rw := SaveStore.default_data()
+	rw["rewards"] = {"last_claim_day": 20600, "streak": 6, "freezes": 1, "max_day_seen": 20600}
+	var shown := Progression.preview_daily(rw, 20602)
+	t.check(
+		shown == int(Progression.claim_daily(rw, 20602)["coins"]), "offered reward is the paid one"
+	)
 	s.free()

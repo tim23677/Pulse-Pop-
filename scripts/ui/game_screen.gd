@@ -30,6 +30,9 @@ var great_pulses := 0
 var _undo_extras: Array = []
 var replaying := false
 var _last_tick := 0
+var run_id := 0
+## Set as soon as the outcome is decided and recorded, which can be before the last animation ends.
+var _summary: Dictionary = {}
 
 
 func setup(m: Control, game_mode: String, options: Dictionary = {}) -> void:
@@ -49,6 +52,7 @@ func _ready() -> void:
 
 func _start_game() -> void:
 	game = PulseGame.new()
+	run_id = (randi() & 0x7fffffff) | 1
 	if opts.has("replay"):
 		var rp: Dictionary = opts["replay"]
 		replaying = true
@@ -58,6 +62,7 @@ func _start_game() -> void:
 	if opts.has("resume"):
 		var r: Dictionary = opts["resume"]
 		if game.from_dict(r["game"]):
+			run_id = int(r.get("id", 0))
 			elapsed = float(r.get("elapsed", 0.0))
 			time_left = float(r.get("time_left", 60.0))
 			started = true
@@ -313,9 +318,12 @@ func _on_tap(row: int, col: int) -> void:
 			extra["seconds"] = time_left - before
 			board.float_note("+%d s" % int(gain), Color(0.5, 1, 0.8))
 	_undo_extras.append(extra)
-	if not (mode == "challenge" and Challenges.goal_met(level_def, game)):
-		if not (mode == "boss" and Bosses.goal_met(level_def, game)):
-			_autosave()
+	# the rules state is final now: record or store it before anything can interrupt the animation
+	var outcome := _outcome()
+	if outcome.is_empty():
+		_autosave()
+	else:
+		_record(outcome[1])
 	if int(sm["chain"]) >= 2:
 		board.float_note(
 			Loc.t("CHAIN x%d") % int(sm["chain"]) + "  +%d" % int(sm["points"]), Color(1, 0.9, 0.4)
@@ -331,22 +339,27 @@ func _on_tap(row: int, col: int) -> void:
 		return
 	processing = false
 	_update_hud()
-	if mode == "challenge" and Challenges.goal_met(level_def, game):
-		_finish("CHALLENGE COMPLETE", true)
-	elif mode == "boss" and Bosses.goal_met(level_def, game):
-		_finish("BOSS DEFEATED", true)
-	elif game.game_over:
-		_finish("NO MOVES LEFT" if game.over_reason == "stuck" else "GAME OVER")
+	if not outcome.is_empty():
+		_finish(outcome[0], outcome[1])
 	elif mode == "time_attack" and time_left <= 0.0:
 		_finish("TIME UP")
 
 
-func _finish(title: String, won: bool = false) -> void:
-	if finished:
+## [title, won] if the last pulse ended the round, otherwise [].
+func _outcome() -> Array:
+	if mode == "challenge" and Challenges.goal_met(level_def, game):
+		return ["CHALLENGE COMPLETE", true]
+	if mode == "boss" and Bosses.goal_met(level_def, game):
+		return ["BOSS DEFEATED", true]
+	if game.game_over:
+		return ["NO MOVES LEFT" if game.over_reason == "stuck" else "GAME OVER", false]
+	return []
+
+
+## Writes the run to the save file, once.
+func _record(won: bool) -> void:
+	if not _summary.is_empty():
 		return
-	finished = true
-	var stars := Challenges.stars_for(level_def, game) if won else 0
-	var level_no: int = int(opts.get("level", 0))
 	var run := {
 		"mode": mode,
 		"score": game.score,
@@ -357,21 +370,30 @@ func _finish(title: String, won: bool = false) -> void:
 		"perfect": game.perfect_clears,
 		"specials": game.specials_triggered,
 		"day": day,
-		"challenge": level_no,
+		"challenge": int(opts.get("level", 0)),
 		"won": won,
-		"stars": stars,
+		"stars": Challenges.stars_for(level_def, game) if won else 0,
 		"best_pulse": game.best_pulse,
 		"great_pulses": great_pulses,
 		"taps": game.tap_log.duplicate(),
 		"seed": game.initial_seed,
+		"resume_id": run_id,
 	}
-	var summary: Dictionary = Save.record_run(run)
+	_summary = Save.record_run(run)
+
+
+func _finish(title: String, won: bool = false) -> void:
+	if finished:
+		return
+	finished = true
+	var stars := Challenges.stars_for(level_def, game) if won else 0
+	_record(won)
 	if (mode == "challenge" or mode == "boss") and not won:
 		title = "NOT QUITE"
-	Sfx.play("highscore" if summary["new_best"] or won else "gameover")
+	Sfx.play("highscore" if _summary["new_best"] or won else "gameover")
 	await get_tree().create_timer(0.5).timeout
 	if is_inside_tree():
-		_show_result(title, summary, won, stars)
+		_show_result(title, _summary, won, stars)
 
 
 func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> void:
@@ -412,8 +434,12 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 			Color(1, 1, 1, 0.6)
 		)
 	)
-	for a in summary["unlocked"]:
+	# only a few names, so that the buttons below never leave the screen
+	for a in summary["unlocked"].slice(0, 3):
 		box.add_child(UIKit.lbl(Loc.t("Achievement: %s") % Loc.t(a[1]), 36, Color(0.6, 1, 0.7)))
+	var more: int = summary["unlocked"].size() - 3
+	if more > 0:
+		box.add_child(UIKit.lbl(Loc.t("+%d more achievements") % more, 30, Color(0.6, 1, 0.7)))
 	if not summary["unlocked"].is_empty():
 		Sfx.play("unlock")
 	var buttons := UIKit.vbox(16)
@@ -470,6 +496,8 @@ func _share() -> void:
 func _notification(what: int) -> void:
 	if not is_inside_tree():
 		return
+	if not _summary.is_empty() and not finished:
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if finished or replaying:
 			main.show_menu()
@@ -484,24 +512,23 @@ func _notification(what: int) -> void:
 
 
 func _can_store() -> bool:
-	return started and not finished and not replaying and not game.game_over
+	return started and _summary.is_empty() and not replaying and not game.game_over
 
 
 ## Explicit save (leaving the app or the round): replaces whatever round was stored before.
 func _store_round() -> void:
 	if _can_store():
-		Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+		Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left, run_id)
 
 
 func _autosave() -> void:
 	if _can_store():
-		Save.autosave_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+		Save.autosave_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left, run_id)
 
 
 ## A fresh round of the same mode and level: never the resume snapshot or replay this screen started from.
 func _restart() -> void:
-	if Save.resume_matches(mode, int(opts.get("level", 0)), day):
-		Save.clear_resume()
+	if Save.drop_round(mode, run_id):
 		Save.save()
 	var fresh := opts.duplicate()
 	for key in ["resume", "replay", "great", "day"]:
@@ -519,7 +546,7 @@ func _pause() -> void:
 	if replaying:
 		main.show_menu()
 		return
-	if finished or paused:
+	if finished or paused or not _summary.is_empty():
 		return
 	paused = true
 	var accent := UIKit.accent()

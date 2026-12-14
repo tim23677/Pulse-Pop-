@@ -65,4 +65,4 @@ static func goal_met(level: Dictionary, game: PulseGame) -> bool:
 
 
 static func describe(level: Dictionary) -> String:
-	return "%s: %s" % [Loc.t(String(level["rule"])), Challenges.describe(level)]
+	return "%s %s" % [Loc.t(String(level["rule"])), Challenges.describe(level)]

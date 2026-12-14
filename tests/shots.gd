@@ -38,6 +38,24 @@ func _ready() -> void:
 		await _frames(60)
 		tapped += 1
 	_shot("04_game_after_pulses")
+	CosmeticFx.text_scale = 1.25
+	Loc.apply("de")
+	main_scene.show_menu()
+	await _frames(30)
+	_shot("04c_menu_large_de")
+	gs = null
+	main_scene.start_game("classic")
+	await _frames(30)
+	gs = main_scene.current
+	gs._pause()
+	await _frames(20)
+	_shot("04d_pause_large_de")
+	gs._resume()
+	gs.board._burst(gs.board.size / 2.0, Color.WHITE, 14)
+	await _frames(6)
+	_shot("04e_burst")
+	CosmeticFx.text_scale = 1.0
+	Loc.apply("en")
 	print("tapped %d pulses, score %d" % [tapped, gs.game.score])
 	# board with one of every special stone
 	gs.game.set_cell(0, 0, 0, PulseGame.BOMB)

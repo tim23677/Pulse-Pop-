@@ -101,7 +101,9 @@ func start_game(mode: String, opts: Dictionary = {}) -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or current is GameScreen:
 		return
-	if on_menu:
+	if current is TutorialScreen:
+		current._finish()  # leaving counts as skipping, or it would return on every start
+	elif on_menu:
 		get_tree().quit()
 	else:
 		show_menu()

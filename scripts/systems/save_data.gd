@@ -101,6 +101,7 @@ static func default_data() -> Dictionary:
 		"rewards": {"last_claim_day": -1, "streak": 0, "freezes": 0, "max_day_seen": 0},
 		"season": {"id": "", "xp": 0, "claimed": {}},
 		"resume": {},
+		"daily_run": {},
 		"entitlements": {"products": {}, "transactions": {}},
 	}
 
@@ -212,7 +213,12 @@ static func _sanitize(d: Dictionary) -> void:
 	_sanitize_settings(d["settings"])
 	_sanitize_collections(d)
 	_sanitize_quests(d)
-	_sanitize_resume(d)
+	# older versions kept the daily round in the general slot
+	if d.get("resume") is Dictionary and d["resume"].get("mode") == "daily":
+		d["daily_run"] = d["resume"]
+		d["resume"] = {}
+	_sanitize_resume(d, "resume")
+	_sanitize_resume(d, "daily_run")
 	_sanitize_replays(d)
 	var rw: Dictionary = d["rewards"]
 	for k in ["last_claim_day", "streak", "freezes", "max_day_seen"]:
@@ -384,10 +390,10 @@ static func _sanitize_quests(d: Dictionary) -> void:
 			q[scope] = {key: -1, "items": []}
 
 
-static func _sanitize_resume(d: Dictionary) -> void:
-	var r: Variant = d.get("resume")
+static func _sanitize_resume(d: Dictionary, slot: String) -> void:
+	var r: Variant = d.get(slot)
 	if not (r is Dictionary) or r.is_empty():
-		d["resume"] = {}
+		d[slot] = {}
 		return
 	var ok: bool = (
 		r.get("mode") is String
@@ -399,14 +405,15 @@ static func _sanitize_resume(d: Dictionary) -> void:
 		var probe := PulseGame.new()
 		ok = probe.from_dict(r["game"])
 	if not ok:
-		d["resume"] = {}
+		d[slot] = {}
 		return
 	var opts: Dictionary = {}
 	for k in ["level", "day", "great"]:
 		if r.get("opts", {}).has(k):
 			opts[k] = _int_of(r["opts"][k], 0, 0, 10000000)
-	d["resume"] = {
+	d[slot] = {
 		"mode": r["mode"],
+		"id": _int_of(r.get("id"), 0, 0, 2147483647),
 		"opts": opts,
 		"game": r["game"],
 		"elapsed": float(_int_of(r.get("elapsed"), 0, 0, 100000000)),
@@ -608,11 +615,10 @@ func record_run(run: Dictionary) -> Dictionary:
 				stats["daily_played"] += 1
 				gained_xp += 50
 				var last: int = int(stats["last_daily"])
-				if last == day - 1:
-					stats["daily_streak"] += 1
-				elif last != day:
-					stats["daily_streak"] = 1
-				stats["last_daily"] = day
+				# an older board finished late must not move the streak back
+				if day > last:
+					stats["daily_streak"] = int(stats["daily_streak"]) + 1 if last == day - 1 else 1
+					stats["last_daily"] = day
 				stats["best_streak"] = maxi(int(stats["best_streak"]), int(stats["daily_streak"]))
 		"boss":
 			if bool(run.get("won", false)):
@@ -661,8 +667,7 @@ func record_run(run: Dictionary) -> Dictionary:
 			Inventory.add_coins(data, Achievements.reward(a[0]))
 			unlocked.append(a)
 	stats["level"] = level()
-	if resume_matches(mode, int(run.get("challenge", 0)), int(run.get("day", 0))):
-		clear_resume()
+	drop_round(mode, int(run.get("resume_id", 0)))
 	save()
 	changed.emit()
 	return {
@@ -694,43 +699,64 @@ func _achievement_stats() -> Dictionary:
 
 
 # ---- resume an interrupted round ---------------------------------------------------------------------------
+# Two slots: "resume" for the one saved round offered in the menu, "daily_run" for the ranked daily try, so that
+# playing something else can never reset it. A round is identified by the id it was started with.
+
+
+static func _slot_of(mode: String) -> String:
+	return "daily_run" if mode == "daily" else "resume"
 
 
 func store_resume(
-	mode: String, opts: Dictionary, game_state: Dictionary, elapsed: float, time_left: float
+	mode: String,
+	opts: Dictionary,
+	game_state: Dictionary,
+	elapsed: float,
+	time_left: float,
+	id: int = 0
 ) -> void:
-	data["resume"] = {
-		"mode": mode, "opts": opts, "game": game_state, "elapsed": elapsed, "time_left": time_left
+	data[_slot_of(mode)] = {
+		"mode": mode,
+		"id": id,
+		"opts": opts,
+		"game": game_state,
+		"elapsed": elapsed,
+		"time_left": time_left
 	}
 	save()
 
 
-## Stores the running round after every move, so that a killed app loses nothing. A saved round of another
-## mode or level is left alone; only leaving the game (or SAVE AND LEAVE) replaces it.
+## Stores the running round after every move, so that a killed app loses nothing. A saved round that belongs to
+## another game is left alone; only leaving the app or SAVE AND LEAVE replaces it.
 func autosave_resume(
-	mode: String, opts: Dictionary, game_state: Dictionary, elapsed: float, time_left: float
+	mode: String,
+	opts: Dictionary,
+	game_state: Dictionary,
+	elapsed: float,
+	time_left: float,
+	id: int = 0
 ) -> void:
-	var level_no := int(opts.get("level", 0))
-	if has_resume() and not resume_matches(mode, level_no, int(opts.get("day", 0))):
+	if mode != "daily" and has_resume() and int(data["resume"].get("id", 0)) != id:
 		return
-	store_resume(mode, opts, game_state, elapsed, time_left)
+	store_resume(mode, opts, game_state, elapsed, time_left, id)
 
 
-## True if the stored round is the one described by mode, level (challenge, boss) and day (daily).
-func resume_matches(mode: String, level_no: int = 0, day: int = 0) -> bool:
-	if not has_resume() or String(data["resume"].get("mode", "")) != mode:
+## Forgets the stored round with this id. Returns true if there was one.
+func drop_round(mode: String, id: int) -> bool:
+	var slot := _slot_of(mode)
+	var r: Dictionary = data[slot]
+	if r.is_empty() or String(r.get("mode", "")) != mode or int(r.get("id", 0)) != id:
 		return false
-	var opts: Dictionary = data["resume"].get("opts", {})
-	if mode == "challenge" or mode == "boss":
-		return int(opts.get("level", 0)) == level_no
-	if mode == "daily":
-		return int(opts.get("day", 0)) == day
+	data[slot] = {}
 	return true
 
 
-func clear_resume() -> void:
-	if not data["resume"].is_empty():
-		data["resume"] = {}
+## The interrupted daily round of `day`, or {}.
+func daily_round(day: int) -> Dictionary:
+	var r: Dictionary = data["daily_run"]
+	if r.is_empty() or not r.has("game") or int(r.get("opts", {}).get("day", -1)) != day:
+		return {}
+	return r
 
 
 func has_resume() -> bool:
@@ -754,6 +780,7 @@ static func _merge_into(target: Dictionary, source: Dictionary) -> void:
 						"challenges",
 						"claimed",
 						"resume",
+						"daily_run",
 						"products",
 						"transactions",
 						"bosses",

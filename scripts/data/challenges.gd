@@ -5,7 +5,8 @@ extends RefCounted
 const COUNT := 50
 ## Levels whose generated goal had no solution in the solver search (tools/solve_challenges.gd). Value replaces the goal value.
 const EASED := {32: 3, 42: 3}
-const COLOR_NAMES := ["Cyan", "Pink", "Orange", "Purple", "Yellow", "Green"]
+## Colour goals are named by shape: the shape of a stone stays the same in every theme and colour-blind mode.
+const SHAPE_NAMES := ["circle", "diamond", "square", "triangle", "hexagon", "star"]
 
 
 static func all() -> Array:
@@ -64,16 +65,16 @@ static func describe(level: Dictionary) -> String:
 	var pulses: int = level["cfg"]["pulses"]
 	match goal["type"]:
 		"score":
-			return Loc.t("Reach %d points in %d pulses") % [goal["value"], pulses]
+			return Loc.t("Reach %d points, %d pulses to start") % [goal["value"], pulses]
 		"chain":
-			return Loc.t("Trigger a chain of %d within %d pulses") % [goal["value"], pulses]
+			return Loc.t("Trigger a chain of %d, %d pulses to start") % [goal["value"], pulses]
 		"color":
 			return (
-				Loc.t("Pop %d %s stones within %d pulses")
-				% [goal["value"], Loc.t(String(COLOR_NAMES[int(goal["color"])])), pulses]
+				Loc.t("Pop %d stones (shape: %s), %d pulses to start")
+				% [goal["value"], Loc.t(String(SHAPE_NAMES[int(goal["color"])])), pulses]
 			)
 		"cleared":
-			return Loc.t("Pop %d stones within %d pulses") % [goal["value"], pulses]
+			return Loc.t("Pop %d stones, %d pulses to start") % [goal["value"], pulses]
 	return ""
 
 
