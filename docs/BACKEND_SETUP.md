@@ -12,6 +12,8 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 |---|---|
 | migrations/0001_init.sql | Profiles, cloud save, score table, leaderboard view |
 | migrations/0002_score_verification.sql | Submission ledger, rate limit, server-side write function, tighter privileges |
+| migrations/0003_names_and_purchases.sql | Display name rules, purchase records |
+| functions/verify-purchase/ | Edge Function: records purchases a store confirmed. No store verifier is wired, so it answers `not_configured` |
 | functions/submit-score/ | Edge Function: authenticates, re-plays the run, records it |
 | functions/_shared/ | TypeScript port of the rules and the verifier |
 | functions/tests/ | Parity vectors from the GDScript rules, verifier and handler tests |
@@ -21,7 +23,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 
 0. In the dashboard, enable anonymous sign-ins (guest accounts).
 
-1. Apply both migrations (`supabase db push`).
+1. Apply all three migrations (`supabase db push`).
 2. If your project does not grant privileges to the server role automatically (the default for new projects,
    and for new objects in all projects since 30 October 2026), run this once in the SQL editor. Without it the
    function answers `server_error`:
@@ -30,6 +32,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
    grant execute on function public.register_score_attempt(uuid) to service_role;
    grant execute on function public.record_verified_score(uuid, uuid, text, text, integer, integer, integer, jsonb, integer)
      to service_role;
+   grant execute on function public.record_purchase(uuid, text, text, text) to service_role;
    ```
 
    These lines are here and not in the migration because tools/security_check.sh rejects that role name in any
@@ -40,6 +43,23 @@ IMPLEMENTED and tested against mocks and a local stub server only.
    repository or in the game.
 5. Run the database advisors and check them. The leaderboard view runs with its owner's rights on purpose (it
    exposes only the listed columns).
+
+## Display names and account recovery
+
+Names are checked for length and characters only. There is no profanity filter and no report function, so plan how you
+remove offensive names before the leaderboard is public.
+
+Recovery uses one-time codes by e-mail. In the dashboard enable the e-mail provider and put `{{ .Token }}` into the
+"Change email address" and "Magic link" templates, otherwise the mail only carries a link and the game cannot use it.
+The built-in mail sender has a very low rate limit: configure your own SMTP server for real use. None of this was tried
+against a real project.
+
+## Purchases
+
+`verify-purchase` takes `{store, product_id, transaction_id, receipt}` from a signed-in player. To go live, replace
+`verifier: null` in `functions/verify-purchase/index.ts` with a call to the Google Play Developer API and the App Store
+Server API using your own credentials, stored as function secrets. The game client has no billing plugin and does not
+call the function yet.
 
 ## Switching the game client on
 
@@ -99,7 +119,7 @@ show:
 Known differences to the game:
 
 - Runs that used an undo granted by a rewarded ad (`add_undo_charges`) are rejected, because the grant is not in
-  the tap log. The game screen does not offer this today.
+  the tap log. The game offers the rewarded undo only in modes that never reach a leaderboard, and only when an ad provider is plugged in.
 - After resuming a saved round the game cannot undo pulses made before the resume; the server would accept that.
 
 ## Keeping the port in step

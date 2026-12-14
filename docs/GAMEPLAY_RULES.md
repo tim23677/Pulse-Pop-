@@ -87,3 +87,12 @@ After a pulse: chain 2 adds 1 second, chain 3 adds 2, chain 4 adds 3, chain 5 or
 - Rules were tuned with automated players (random and greedy). They have not been tuned with human playtests.
 - Daily Pulse takes the day from the device clock; without a server the day can be changed locally (see SECURITY_REVIEW.md).
 - 22 of 3000 seeded Classic start boards (0.7 %) have no pulse that pops at once. Survival and Zen: 3 of 3000.
+
+## Seasonal events, trophies, mastery
+- Seasonal events run Dec 1 to Jan 6, Mar 20 to Apr 20, Jun 21 to Jul 31 and Oct 15 to Nov 5 (device date). The first win
+  gives 200 coins, 100 XP and that season's exclusive look. The first win against each boss gives a trophy look.
+- Combo mastery: each pulse whose chain reaches 2, 3, 4, 5 or 6+ adds 1, 3, 6, 12 or 20 points. Ranks at 10, 50, 150, 400
+  and 1000 points pay 30, 60, 100, 150 and 300 coins once.
+- The season pass track adds 10 + tier coins per tier and one frame on tier 30. Reached rewards that were not collected are
+  paid when the season ends.
+- The optional chain preview runs the pulse on a copy of the board up to the point where new stones appear.
