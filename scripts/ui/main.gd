@@ -63,17 +63,30 @@ func show_splash() -> void:
 	sub.position = Vector2(-450, 80)
 	s.add_child(sub)
 	_swap(s)
+	s.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var tapped := event is InputEventMouseButton or event is InputEventScreenTouch
+			if tapped and event.pressed:
+				_leave_splash(s)
+	)
 	var tw := title.create_tween().set_loops(2)
 	title.pivot_offset = Vector2(450, 80)
 	tw.tween_property(title, "scale", Vector2(1.05, 1.05), 0.4)
 	tw.tween_property(title, "scale", Vector2.ONE, 0.4)
 	Sfx.play("pulse")
 	await get_tree().create_timer(1.3).timeout
-	if current == s:
-		if bool(Save.setting("tutorial_done")):
-			show_menu()
-		else:
-			start_tutorial()
+	if is_instance_valid(s):
+		_leave_splash(s)
+
+
+## Does nothing once another screen has taken the splash's place.
+func _leave_splash(splash: Control) -> void:
+	if current != splash:
+		return
+	if bool(Save.setting("tutorial_done")):
+		show_menu()
+	else:
+		start_tutorial()
 
 
 func show_menu() -> void:

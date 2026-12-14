@@ -118,6 +118,7 @@ func _feature_checks(main_scene: Control) -> void:
 	Services.ads = AdService.new()
 	Services.ads.provider = AdService.TestProvider.new()
 	await _consent_checks(main_scene)
+	await _splash_checks(main_scene)
 	main_scene.start_game("zen", {"new": true})
 	await frames(3)
 	gs = main_scene.current
@@ -363,6 +364,26 @@ func _consent_checks(main_scene: Control) -> void:
 	main_scene.show_screen("settings")
 	await frames(3)
 	check(_find_button(main_scene.current, "Ads and analytics") != null, "changeable in settings")
+
+
+## A tap ends the splash at once; the timer that is still running must not switch screens again.
+func _splash_checks(main_scene: Control) -> void:
+	Save.set_setting("tutorial_done", true)
+	main_scene.show_splash()
+	await frames(3)
+	var splash: Control = main_scene.current
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	splash.gui_input.emit(tap)
+	await frames(3)
+	check(main_scene.on_menu, "a tap skips the splash")
+	main_scene.show_screen("settings")
+	var shown: Control = main_scene.current
+	await main_scene.get_tree().create_timer(1.6).timeout
+	check(main_scene.current == shown, "the splash timer does nothing after a skip")
+	main_scene.show_menu()
+	await frames(3)
 
 
 ## One tap made while the board is still animating is kept and fired afterwards.
