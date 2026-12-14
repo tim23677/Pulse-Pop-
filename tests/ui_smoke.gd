@@ -238,8 +238,7 @@ func _extra_checks(main_scene: Control) -> void:
 	var score_before := gs.game.score
 	var used_before := gs.game.pulses_used
 	gs._on_tap(m.x, m.y)
-	gs._on_tap(m.x, m.y)
-	check(gs.game.pulses_used == used_before + 1, "second tap during animation is ignored")
+	check(gs.game.pulses_used == used_before + 1, "a tap fires one pulse")
 	while gs.processing or gs.board.busy:
 		await frames(1)
 	check(gs.game.can_undo(), "undo available after a pulse")
@@ -266,6 +265,7 @@ func _extra_checks(main_scene: Control) -> void:
 	check(Save.has_resume(), "saved round stays stored until it is finished")
 	main_scene.show_menu()
 	await frames(3)
+	await _buffer_checks(main_scene)
 	await _regression_checks(main_scene)
 	await _feature_checks(main_scene)
 	# language switch rebuilds every screen in German
@@ -336,6 +336,38 @@ func _find_button(node: Node, text: String) -> Button:
 		if found != null:
 			return found
 	return null
+
+
+## One tap made while the board is still animating is kept and fired afterwards.
+func _buffer_checks(main_scene: Control) -> void:
+	Save.data["resume"] = {}
+	main_scene.start_game("zen", {"new": true})
+	await frames(3)
+	var gs: GameScreen = main_scene.current
+	var first: Vector2i = gs.game.valid_pulses()[0]
+	gs._on_tap(first.x, first.y)
+	var next: Vector2i = gs.game.valid_pulses()[0]
+	# through the board, the way a finger arrives
+	var at := gs.board.origin + gs.board._center(next.x, next.y)
+	for pressed in [true, false, true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at
+		gs.board._gui_input(ev)
+	check(gs.game.pulses_used == 1, "a tap during the animation does not fire at once")
+	await _settle(gs)
+	await _settle(gs)
+	check(gs.game.pulses_used == 2, "exactly one buffered tap fires (%d pulses)" % gs.game.pulses_used)
+	gs._on_tap(gs.game.valid_pulses()[0].x, gs.game.valid_pulses()[0].y)
+	gs._on_tap(gs.game.valid_pulses()[0].x, gs.game.valid_pulses()[0].y)
+	gs._pause()
+	await frames(40)
+	gs._resume()
+	await frames(3)
+	check(gs.game.pulses_used == 3, "pausing drops the buffered tap")
+	main_scene.show_menu()
+	await frames(3)
 
 
 func _regression_checks(main_scene: Control) -> void:

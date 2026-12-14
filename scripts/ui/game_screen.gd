@@ -23,6 +23,8 @@ var paused := false
 var level_def: Dictionary = {}
 var day := 0
 var processing := false
+## One tap made while the board was still animating, fired right after. (-1, -1) if none.
+var queued_tap := Vector2i(-1, -1)
 var undo_btn: Button
 var hint_btn: Button
 var ad_btn: Button
@@ -405,7 +407,10 @@ func _hint() -> void:
 
 
 func _on_tap(row: int, col: int) -> void:
-	if replaying or finished or paused or overlay != null or processing or board.busy:
+	if replaying or finished or paused or overlay != null:
+		return
+	if processing or board.busy:
+		queued_tap = Vector2i(row, col)
 		return
 	var res := game.apply_pulse(row, col)
 	if not res["valid"]:
@@ -462,6 +467,10 @@ func _on_tap(row: int, col: int) -> void:
 		_finish(outcome[0], outcome[1])
 	elif mode == "time_attack" and time_left <= 0.0:
 		_finish("TIME UP")
+	elif queued_tap.x >= 0:
+		var next := queued_tap
+		queued_tap = Vector2i(-1, -1)
+		_on_tap(next.x, next.y)
 
 
 ## [title, won] if the last pulse ended the round, otherwise [].
@@ -698,6 +707,7 @@ func _pause() -> void:
 	if finished or paused or not _summary.is_empty():
 		return
 	paused = true
+	queued_tap = Vector2i(-1, -1)
 	var accent := UIKit.accent()
 	overlay = ColorRect.new()
 	(overlay as ColorRect).color = Color(0, 0, 0, 0.8)

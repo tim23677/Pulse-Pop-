@@ -271,7 +271,8 @@ func _gui_input(event: InputEvent) -> void:
 			preview = Vector2i(-1, -1)
 			_preview_key = Vector2i(-1, -1)
 			queue_redraw()
-			if cell.x >= 0 and not busy:
+			# also while animating: the screen decides whether to keep or drop the tap
+			if cell.x >= 0:
 				cell_tapped.emit(cell.x, cell.y)
 	elif event is InputEventMouseMotion and pressing and not busy:
 		var cell := _cell_at(event.position)
