@@ -589,6 +589,17 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 			Color(1, 1, 1, 0.6)
 		)
 	)
+	if game.tap_log.size() > OnlineService.MAX_LOG_ENTRIES:
+		var note := UIKit.lbl(
+			Loc.t("Over %d moves: no replay and no leaderboard entry") % OnlineService.MAX_LOG_ENTRIES,
+			30,
+			Color(1, 0.75, 0.4)
+		)
+		note.name = "LongRoundNote"
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(700, 0)
+		note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(note)
 	# only a few names, so that the buttons below never leave the screen
 	for a in summary["unlocked"].slice(0, 3):
 		box.add_child(UIKit.lbl(Loc.t("Achievement: %s") % Loc.t(a[1]), 36, Color(0.6, 1, 0.7)))

@@ -22,7 +22,8 @@ const MODES := [
 	"boss",
 	"event"
 ]
-const MAX_REPLAY_TAPS := 400
+## Same limit as the leaderboard, so that every round that can be submitted can also be watched again.
+const MAX_REPLAY_TAPS := OnlineService.MAX_LOG_ENTRIES
 
 var path := "user://pulse_pop_save.dat"
 var legacy_path := "user://pulse_pop_save.json"
@@ -747,7 +748,7 @@ func record_run(run: Dictionary) -> Dictionary:
 	}
 
 
-## Keeps the tap list of a personal best so that it can be watched again (only short runs, see MAX_REPLAY_TAPS).
+## Keeps the tap list of a personal best so that it can be watched again (up to MAX_REPLAY_TAPS moves).
 func _store_replay(mode: String, run: Dictionary) -> void:
 	var taps: Variant = run.get("taps")
 	if taps is Array and not taps.is_empty() and taps.size() <= MAX_REPLAY_TAPS:

@@ -803,6 +803,9 @@ msgstr "Nur 3 Farben, aber jeder Pulse zählt."
 msgid "Orange"
 msgstr "Orange"
 
+msgid "Over %d moves: no replay and no leaderboard entry"
+msgstr "Über %d Züge: keine Wiederholung und kein Ranglisteneintrag"
+
 msgid "Overload"
 msgstr "Überlastung"
 

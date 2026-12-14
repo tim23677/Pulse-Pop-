@@ -266,6 +266,7 @@ func _extra_checks(main_scene: Control) -> void:
 	main_scene.show_menu()
 	await frames(3)
 	await _buffer_checks(main_scene)
+	await _long_round_checks(main_scene)
 	await _regression_checks(main_scene)
 	await _feature_checks(main_scene)
 	# language switch rebuilds every screen in German
@@ -366,6 +367,37 @@ func _buffer_checks(main_scene: Control) -> void:
 	gs._resume()
 	await frames(3)
 	check(gs.game.pulses_used == 3, "pausing drops the buffered tap")
+	main_scene.show_menu()
+	await frames(3)
+
+
+## Replays are kept up to the same length the leaderboard accepts; beyond that the player is told why.
+func _long_round_checks(main_scene: Control) -> void:
+	var taps: Array = []
+	taps.resize(500)
+	taps.fill(0)
+	for length in [500, OnlineService.MAX_LOG_ENTRIES + 1]:
+		var too_long: bool = length > OnlineService.MAX_LOG_ENTRIES
+		Save.data["resume"] = {}
+		Save.data["replays"].erase("zen")
+		Save.data["highscores"]["zen"] = 0
+		main_scene.start_game("zen", {"new": true})
+		await frames(3)
+		var gs: GameScreen = main_scene.current
+		taps.resize(length)
+		taps.fill(0)
+		gs.game.tap_log.assign(taps)
+		gs.game.score = 10
+		gs._finish_round()
+		# the result view appears half a second after the round ends
+		await main_scene.get_tree().create_timer(0.8).timeout
+		await frames(3)
+		check(gs.overlay != null, "result view is up")
+		check(Save.data["replays"].has("zen") != too_long, "replay kept at %d moves: %s" % [length, not too_long])
+		var note := gs.find_children("*", "Label", true, false).filter(
+			func(l: Label) -> bool: return l.name.begins_with("LongRoundNote")
+		)
+		check(note.size() == (1 if too_long else 0), "long round note at %d moves" % length)
 	main_scene.show_menu()
 	await frames(3)
 
