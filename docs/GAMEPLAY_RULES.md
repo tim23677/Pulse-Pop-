@@ -36,10 +36,18 @@ After popping, `spawn` new stones (default 3) appear on random empty cells, chos
 | Endless | 12 (+refunds) | 1 | 4 colours at the start, more colours and spawns over time |
 | Zen | unlimited | 9 | 4 colours, 2 spawns, 10 % specials. Ends when no move is left or with FINISH ROUND |
 | Survival | 8 (+refunds) | none | 4 colours, faster ramp |
-| Challenge | 6 to 16 to start (+refunds) | 1 | 50 levels; goal types: score, chain, stones of one shape, stones popped. 3 stars for finishing with at least half of the starting pulses left, 2 for a quarter |
+| Challenge | 6 to 16 to start (+refunds) | 1 | 60 levels in six chapters; goal types: score, chain, stones of one shape, stones popped. 3 stars for finishing with at least half of the starting pulses left, 2 for a quarter |
 | Boss | 10 to 18 | 1 (board 5: none) | 5 boards: pulse range 2; many special stones; 3 colours; 5 spawns per pulse; no undo and no refunds |
 
 `scripts/gameplay/game_modes.gd` and `scripts/data/challenges.gd` / `bosses.gd` are the source of the numbers.
+
+## Events
+`scripts/data/events.gd`. A weekly event (Bomb Week, Long Wave, Three Colours, Frost Days, in turn) and a boss event that
+changes every 28 days (one of the five bosses on a new board). Each is won like a challenge and pays once: 150 coins and 60 XP,
+or 300 coins and 120 XP. `tools/check_events.gd` searches the coming events for winning lines.
+
+## Stages
+In Endless and Survival a banner marks every ten pulses. Survival pays 5 extra coins per ten pulses (at most 50).
 
 ## Special stones
 A spawned stone is special with probability `special_rate` percent (default 8), never during the first `special_after`

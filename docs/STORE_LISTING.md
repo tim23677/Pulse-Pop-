@@ -49,7 +49,8 @@ MODES
 • Zen: relaxed play without a pulse limit
 • Survival: few pulses, fast ramp
 • 5 boss boards with their own rules
-• 50 Challenges: hand-made goals with up to three stars each
+• A weekly event and a boss event
+• 60 Challenges: goals in six chapters with up to three stars each
 
 SPECIAL STONES
 Bombs, row and column clearers, multipliers, chameleons, magnets, prisms, novas, time, freeze and gravity stones turn a good move into a great one.
@@ -123,7 +124,8 @@ SPIELMODI
 • Zen: entspannt ohne Pulse-Grenze
 • Überleben: wenige Pulse, schnelle Steigerung
 • 5 Bossbretter mit eigenen Regeln
-• 50 Aufgaben: handgebaute Ziele mit bis zu drei Sternen
+• Ein Wochen-Event und ein Boss-Event
+• 60 Aufgaben: Ziele in sechs Kapiteln mit bis zu drei Sternen
 
 SPEZIALSTEINE
 Bomben, Zeilen- und Spaltenräumer, Multiplikatoren, Chamäleons, Magnete, Prismen, Novas sowie Zeit-, Frost- und Schwerkraftsteine machen aus einem guten Zug einen richtig guten.
@@ -226,7 +228,7 @@ The first three carry the sale: they are visible without scrolling. Add the capt
 | 2 | The moment right after a tap: pulse rings leaving the tapped cell, stones sliding | Send a pulse, stones slide in | Puls senden, Steine rutschen nach |
 | 3 | Board with several special stones (bomb, arrows, multiplier, magnet) | Special stones change everything | Spezialsteine ändern alles |
 | 4 | Daily Pulse screen with streak | A new board every day | Jeden Tag ein neues Spielfeld |
-| 5 | 50 Challenges level map with stars | 50 hand-made challenges | 50 handgebaute Herausforderungen |
+| 5 | Challenge chapters with stars | 60 challenges | 60 Aufgaben |
 | 6 | Time Attack with the clock and a big chain | Beat the clock | Schlag die Uhr |
 | 7 | Looks / cosmetics screen with themes and skins | Earn new looks by playing | Neue Looks durch Spielen |
 | 8 | Rewards screen with daily quests and season | Daily quests and seasons | Tägliche Aufgaben und Saisons |

@@ -15,22 +15,26 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
 - Haptics, audio output, touch, safe areas and frame rate were never tried on a device.
 
 ## Online features
-- Supabase: SQL migrations 0001 and 0002, the Edge Function `submit-score` and the client service are IMPLEMENTED and TESTED locally
-  (local Postgres, mock transport). Nothing is deployed.
-- The game has no sign-in, cloud sync, score submission, online leaderboard or account deletion screen: NOT IMPLEMENTED. The client
-  also has no real HTTP transport.
-- Score verification replays taps. It cannot prove that a human played, cannot check the Time Attack clock (such runs are stored
-  unverified) and cannot stop seed retries outside Daily.
+- Supabase: migrations 0001 and 0002, the Edge Function `submit-score`, the client (guest sign-in, cloud sync, submission,
+  leaderboards, account deletion) and the online page are IMPLEMENTED and TESTED locally (local Postgres, mocks, a stub server).
+  Nothing is deployed and nothing ran against a real Supabase project.
+- The online page is hidden unless an operator places `user://online_config.json` on the device. Android INTERNET is off, the
+  in-game privacy text describes an offline game, and there is no release configuration.
+- No e-mail login or account recovery, no display names (every row reads "Player"), no age limit.
+- Score verification replays taps. It cannot prove that a human played, cannot check the Time Attack clock (such runs are not
+  offered) and cannot stop seed retries outside Daily.
 
 ## Monetization, analytics
 - No ad SDK and no store billing plugin. Adapters and test providers only; with the defaults nothing can be watched or bought.
   Server-side receipt verification is NOT IMPLEMENTED.
-- Coins are earned in play and cannot be bought. The "shop" screen is a note only; cosmetics are bought under "Looks".
+- Coins are earned in play and cannot be bought. Cosmetics are bought under "Looks".
 - The analytics buffer is TESTED; there is no endpoint and no consent screen, so nothing is recorded or sent.
 
 ## Gameplay and content
-- No weekly, monthly or seasonal events, no boss events, no limited modes, no cosmetic purchase history.
-- No new challenges or bosses in this round; all challenges are open from the start.
+- Events are derived from the device date. A clock set forward shows future events. Each pays once. Rewards are coins and XP,
+  no exclusive cosmetics.
+- All 60 challenges are open from the start. Chapters 5 and 6 are clearly harder: a one-move-ahead bot wins 2 of 10 in each
+  (chapter 1: 10, 2: 9, 3: 6, 4: 7). Every level has a replayed reference solution.
 - Balance rests on automated players only. No human playtest.
 - About 0.7 % of Classic start boards have no pulse that pops at once (measured over 3000 seeds).
 - The hint looks one pulse ahead only. The move preview shows the first pop, not echo chains.

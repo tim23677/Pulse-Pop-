@@ -3,7 +3,8 @@
 Optional. The game is fully playable without any of this, and nothing here is deployed from this repository.
 
 Status: IMPLEMENTED and TESTED locally (Node, Deno, a plain Postgres with a stub of the auth schema).
-Not tested on a Supabase project. The game client does not submit scores yet (NOT IMPLEMENTED).
+Not tested on a Supabase project. The game client (guest sign-in, sync, submission, leaderboards, account deletion) is
+IMPLEMENTED and tested against mocks and a local stub server only.
 
 ## What is here
 
@@ -17,6 +18,8 @@ Not tested on a Supabase project. The game client does not submit scores yet (NO
 | tests/ | Row level security tests on a local Postgres |
 
 ## Deploying (operator, on your own project)
+
+0. In the dashboard, enable anonymous sign-ins (guest accounts).
 
 1. Apply both migrations (`supabase db push`).
 2. If your project does not grant privileges to the server role automatically (the default for new projects,
@@ -37,6 +40,13 @@ Not tested on a Supabase project. The game client does not submit scores yet (NO
    repository or in the game.
 5. Run the database advisors and check them. The leaderboard view runs with its owner's rights on purpose (it
    exposes only the listed columns).
+
+## Switching the game client on
+
+The client stays invisible until `user://online_config.json` holds `{"url": "https://<ref>.supabase.co", "anon_key": "<public key>"}`.
+For a release build the publisher also has to enable the Android `INTERNET` permission, change the in-game privacy text
+(`scripts/data/help_texts.gd`), update the privacy policy and redo the store data forms. A release configuration that ships
+the two public values with the app is NOT IMPLEMENTED.
 
 ## Request
 
@@ -68,7 +78,7 @@ Answers: 200 `recorded` or `not_improved` with `verified`; 400 malformed; 401 no
 - weekly and season: the other ranked modes, best run per player and mode. Period keys follow the game:
   weeks and 56-day seasons counted from 2026-01-01 (`7`, `s0`, ...).
 - The `leaderboard` view has a `mode` column. A client must filter on it (`&mode=eq.classic`), otherwise modes
-  are mixed. `OnlineService.fetch_leaderboard` does not do this yet.
+  are mixed. `OnlineService.fetch_leaderboard` does this.
 
 ## What verification does not prove
 

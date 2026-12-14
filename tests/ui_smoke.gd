@@ -28,6 +28,7 @@ func _ready() -> void:
 		"challenges",
 		"bosses",
 		"events",
+		"online",
 		"profile",
 		"achievements",
 		"cosmetics",

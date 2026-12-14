@@ -179,7 +179,10 @@ func _build() -> void:
 
 	if _has_goal():
 		goal_label.text = _goal_text()
-		board.float_note.call_deferred(Loc.t(String(level_def.get("name", "Challenge"))), accent)
+		# the name of the board appears once the board has its size
+		var intro := create_tween()
+		intro.tween_interval(0.35)
+		intro.tween_callback(board.float_note.bind(Loc.t(String(level_def.get("name", "Challenge"))), accent))
 	elif mode == "time_attack":
 		goal_label.text = Loc.t("Score as much as you can in 60 seconds")
 	elif mode == "daily":
@@ -521,6 +524,8 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 		)
 	else:
 		buttons.add_child(UIKit.btn("SHARE RESULT", accent, 120, 44, _share))
+	if OnlineScreen.can_offer(mode, game, summary["practice"], replaying):
+		buttons.add_child(OnlineScreen.submit_button(OnlineService.ranked_run(mode, game, day)))
 	buttons.add_child(
 		UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, func() -> void: main.show_menu())
 	)

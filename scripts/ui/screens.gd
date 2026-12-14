@@ -11,6 +11,8 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 			return bosses(main)
 		"events":
 			return events(main)
+		"online":
+			return OnlineScreen.build(main)
 		"profile":
 			return profile(main)
 		"achievements":
@@ -179,10 +181,11 @@ static func menu(main: Control) -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row2.add_child(b)
 	root.add_child(row2)
-	for group in [
-		[["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"]],
-		[["EVENTS", "events"], ["SETTINGS", "settings"], ["INFO", "about"]]
-	]:
+	var last_row := [["EVENTS", "events"], ["SETTINGS", "settings"], ["INFO", "about"]]
+	# the online page only exists where the operator has configured a backend
+	if OnlineScreen.available():
+		last_row.append(["ONLINE", "online"])
+	for group in [[["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"]], last_row]:
 		var row3 := UIKit.hbox(16)
 		for entry in group:
 			var b := UIKit.btn(
@@ -432,9 +435,10 @@ static func leaderboards(main: Control) -> Control:
 		dl.add_child(h)
 	dc.add_child(UIKit.pad(dl))
 	p[1].add_child(dc)
-	p[1].add_child(
-		UIKit.lbl("Global leaderboards are not part of this version.", 28, Color(1, 1, 1, 0.45))
-	)
+	if not OnlineScreen.available():
+		p[1].add_child(
+			UIKit.lbl("Global leaderboards are not part of this version.", 28, Color(1, 1, 1, 0.45))
+		)
 	return p[0]
 
 

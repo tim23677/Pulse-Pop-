@@ -67,6 +67,12 @@ jobs:
           godot --version
           gdlint --version
 
+      # Needed by the HTTP test of the online client and by the server tests below.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Import, unit and simulation tests, UI smoke test, lint
         shell: bash
         run: |
@@ -75,11 +81,6 @@ jobs:
 
       # Server-side score verification (backend/). The TypeScript port must reproduce the vectors recorded from the
       # GDScript rules, and the committed vectors must still be what the current rules produce.
-      - name: Set up Node
-        if: ${{ !cancelled() }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Parity vectors are up to date
         if: ${{ !cancelled() }}

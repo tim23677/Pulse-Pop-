@@ -178,6 +178,43 @@ for en, de in [
 for en, de in [("Save","Speichern"),("GET","HOLEN"),("POST","POST")]:
     pass
 
+
+# ---- online page ----
+for en, de in [
+ ("ONLINE","ONLINE"),("Online","Online"),
+ ("Online features are not set up. The game works fully offline.","Online-Funktionen sind nicht eingerichtet. Das Spiel funktioniert vollständig offline."),
+ ("A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard.","Ein Gastkonto braucht weder Namen noch E-Mail. Beim Synchronisieren wird dein Fortschritt an den Server gesendet. Eingereichte Punkte und ihre Züge werden dort gespeichert, und die Punktzahl wird öffentlich angezeigt. Der Server sieht deine IP-Adresse, auch wenn du eine Bestenliste öffnest."),
+ ("SIGN IN AS GUEST","ALS GAST ANMELDEN"),("Signed in as guest.","Als Gast angemeldet."),("SYNC PROGRESS","FORTSCHRITT SYNCHRONISIEREN"),
+ ("SIGN OUT","ABMELDEN"),("Tap again to sign out","Zum Abmelden nochmal tippen"),
+ ("A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account.","In ein Gastkonto kann man sich nicht erneut anmelden. Seine Cloud-Daten bleiben auf dem Server. Um sie zu entfernen, lösche das Konto."),
+ ("DELETE ACCOUNT","KONTO LÖSCHEN"),("Tap again to delete the account","Zum Löschen des Kontos nochmal tippen"),
+ ("This removes the account, its cloud save and its leaderboard entries. Progress on this device stays.","Dies entfernt das Konto, seinen Cloud-Speicherstand und seine Bestenlisten-Einträge. Der Fortschritt auf diesem Gerät bleibt."),
+ ("Working...","Einen Moment..."),("Signed in.","Angemeldet."),("Progress synced.","Fortschritt synchronisiert."),
+ ("Your progress changed during the sync. Sync again.","Dein Fortschritt hat sich während der Synchronisierung geändert. Synchronisiere nochmal."),
+ ("Signed out.","Abgemeldet."),("Signed out on this device. The server was not reached.","Auf diesem Gerät abgemeldet. Der Server wurde nicht erreicht."),
+ ("The account was deleted.","Das Konto wurde gelöscht."),
+ ("The session has ended, so the account was not deleted. Contact support.","Die Sitzung ist beendet, daher wurde das Konto nicht gelöscht. Wende dich an den Support."),
+ ("The account was not deleted.","Das Konto wurde nicht gelöscht."),
+ ("No connection to the server. The game keeps working offline.","Keine Verbindung zum Server. Das Spiel funktioniert offline weiter."),
+ ("The server did not answer in time.","Der Server hat nicht rechtzeitig geantwortet."),
+ ("Another online action is still running.","Eine andere Online-Aktion läuft noch."),
+ ("Your guest session has ended. Sign in again to start a new one.","Deine Gastsitzung ist beendet. Melde dich neu an, um eine neue zu starten."),
+ ("Sign in first.","Melde dich zuerst an."),("Too many requests. Wait a minute and try again.","Zu viele Anfragen. Warte eine Minute und versuche es nochmal."),
+ ("The server has a problem. Try again later.","Der Server hat ein Problem. Versuche es später nochmal."),
+ ("Another device saved at the same time. Sync again.","Ein anderes Gerät hat gleichzeitig gespeichert. Synchronisiere nochmal."),
+ ("The cloud save is from a newer version. Update the game first.","Der Cloud-Speicherstand stammt aus einer neueren Version. Aktualisiere zuerst das Spiel."),
+ ("This run was already submitted.","Diese Runde wurde bereits eingereicht."),
+ ("Today's Daily Pulse score was already submitted.","Der heutige Tagespuls wurde bereits eingereicht."),
+ ("This Daily Pulse board is over.","Dieses Tagespuls-Brett ist abgelaufen."),
+ ("Update the game to submit scores.","Aktualisiere das Spiel, um Punkte einzureichen."),
+ ("The server refused the request.","Der Server hat die Anfrage abgelehnt."),
+ ("Leaderboards","Bestenlisten"),("DAILY PULSE TODAY","TAGESPULS HEUTE"),("This week","Diese Woche"),("This season","Diese Saison"),
+ ("Loading...","Lädt..."),("No scores yet.","Noch keine Einträge."),("SUBMIT SCORE","PUNKTE EINREICHEN"),
+ ("Saved, but not shown on leaderboards","Gespeichert, erscheint aber nicht in Bestenlisten"),("Score submitted","Punkte eingereicht"),
+ ("Your earlier score stays on the board","Dein früherer Wert bleibt in der Liste"),
+]:
+    add(en, de)
+
 def esc(s): return s.replace("\\","\\\\").replace('"','\\"').replace("\n","\\n")
 out = ['# German translation of Pulse Pop. The English source text is the message id.',
        'msgid ""','msgstr ""','"Content-Type: text/plain; charset=UTF-8\\n"','"Language: de\\n"','"Plural-Forms: nplurals=2; plural=(n != 1);\\n"','']

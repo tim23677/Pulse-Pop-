@@ -3,7 +3,7 @@
 ```
 scripts/core/       PulseRng, deterministic 64-bit LCG (same boards on every platform)
 scripts/gameplay/   PulseGame (pure rules, RefCounted, no nodes), GameModes, PulsePreview, PulseBots (test players), TimeBonus
-scripts/data/       Challenges, Bosses (both with replayable solutions), Achievements, Cosmetics, Tutorial, HelpTexts
+scripts/data/       Challenges, Bosses (both with replayable solutions), Events, Achievements, Cosmetics, Tutorial, HelpTexts
 scripts/systems/    save_data.gd (autoload "Save"), Inventory, Progression, audio_manager.gd (autoload "Sfx")
 scripts/services/   AdPolicy, AdService, PurchaseService, Analytics, SaveMerge, OnlineService (all optional, off by default)
 scripts/ui/         main, screens, game_screen, tutorial_screen, board_view, stone_node, ring_fx, background_fx, ui_kit
@@ -32,6 +32,7 @@ Each round carries an id, so a game only replaces or clears its own stored round
 animation. A file from a newer version is loaded read-only.
 
 ## Optional services
+The online client (`scripts/services/online_service.gd`, `scripts/ui/online_screen.gd`) stays hidden without a configuration file.
 Ads, purchases, analytics and cloud sync are written against interfaces with inert default providers, so the offline game never depends on
 them. Entitlements are recorded only from a verification result, never from a UI flag. See docs/KNOWN_LIMITATIONS.md for what is wired.
 

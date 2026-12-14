@@ -86,6 +86,12 @@ msgstr "50.000 Punkte"
 msgid "60 seconds. Chains add time."
 msgstr "60 Sekunden. Ketten geben Zeit."
 
+msgid "A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account."
+msgstr "In ein Gastkonto kann man sich nicht erneut anmelden. Seine Cloud-Daten bleiben auf dem Server. Um sie zu entfernen, lösche das Konto."
+
+msgid "A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard."
+msgstr "Ein Gastkonto braucht weder Namen noch E-Mail. Beim Synchronisieren wird dein Fortschritt an den Server gesendet. Eingereichte Punkte und ihre Züge werden dort gespeichert, und die Punktzahl wird öffentlich angezeigt. Der Server sieht deine IP-Adresse, auch wenn du eine Bestenliste öffnest."
+
 msgid "A stone with a bomb clears the 3 by 3 area around it when it pops. Tap the glowing cell."
 msgstr "Ein Stein mit Bombe räumt beim Poppen das 3 x 3 große Feld um sich herum ab. Tippe auf das leuchtende Feld."
 
@@ -100,6 +106,12 @@ msgstr "Erfolg: %s"
 
 msgid "Adds 1 to the chain multiplier of that pop."
 msgstr "Erhöht den Kettenmultiplikator dieses Poppens um 1."
+
+msgid "Another device saved at the same time. Sync again."
+msgstr "Ein anderes Gerät hat gleichzeitig gespeichert. Synchronisiere nochmal."
+
+msgid "Another online action is still running."
+msgstr "Eine andere Online-Aktion läuft noch."
 
 msgid "Arrow left and right"
 msgstr "Pfeil links und rechts"
@@ -283,6 +295,12 @@ msgstr "Türkiser Ring"
 
 msgid "DAILY PULSE"
 msgstr "TAGESPULS"
+
+msgid "DAILY PULSE TODAY"
+msgstr "TAGESPULS HEUTE"
+
+msgid "DELETE ACCOUNT"
+msgstr "KONTO LÖSCHEN"
 
 msgid "Daily Player"
 msgstr "Tagesspieler"
@@ -518,8 +536,14 @@ msgstr "Sprache"
 msgid "Large text"
 msgstr "Große Schrift"
 
+msgid "Leaderboards"
+msgstr "Bestenlisten"
+
 msgid "Level %d"
 msgstr "Level %d"
+
+msgid "Loading..."
+msgstr "Lädt..."
 
 msgid "Long Wave"
 msgstr "Lange Welle"
@@ -596,11 +620,17 @@ msgstr "Neon-Raster"
 msgid "Never slides. Pulls a stone of its colour from 2 cells away next to it."
 msgstr "Gleitet nie. Zieht einen Stein seiner Farbe aus 2 Feldern Entfernung neben sich."
 
+msgid "No connection to the server. The game keeps working offline."
+msgstr "Keine Verbindung zum Server. Das Spiel funktioniert offline weiter."
+
 msgid "No frame"
 msgstr "Kein Rahmen"
 
 msgid "No pressure. Plenty of undo. Plays until no move is left."
 msgstr "Ohne Druck. Viele Züge zurück. Läuft, bis kein Zug mehr möglich ist."
+
+msgid "No scores yet."
+msgstr "Noch keine Einträge."
 
 msgid "No season rewards waiting"
 msgstr "Keine Saisonbelohnungen offen"
@@ -617,6 +647,9 @@ msgstr "AUS"
 msgid "ON"
 msgstr "AN"
 
+msgid "ONLINE"
+msgstr "ONLINE"
+
 msgid "Ocean"
 msgstr "Ozean"
 
@@ -625,6 +658,12 @@ msgstr "Ein Brett für alle, pro Tag zählt ein Versuch."
 
 msgid "One tap. One pulse. A chain reaction."
 msgstr "Ein Tipp. Ein Pulse. Eine Kettenreaktion."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Online features are not set up. The game works fully offline."
+msgstr "Online-Funktionen sind nicht eingerichtet. Das Spiel funktioniert vollständig offline."
 
 msgid "Only 3 colours and 10 pulses."
 msgstr "Nur 3 Farben und 10 Pulse."
@@ -761,6 +800,9 @@ msgstr "Profil"
 msgid "Profile frames"
 msgstr "Profilrahmen"
 
+msgid "Progress synced."
+msgstr "Fortschritt synchronisiert."
+
 msgid "Progress: %d / %d"
 msgstr "Fortschritt: %d / %d"
 
@@ -896,6 +938,12 @@ msgstr "EINSTELLUNGEN"
 msgid "SHARE RESULT"
 msgstr "ERGEBNIS TEILEN"
 
+msgid "SIGN IN AS GUEST"
+msgstr "ALS GAST ANMELDEN"
+
+msgid "SIGN OUT"
+msgstr "ABMELDEN"
+
 msgid "SKIP"
 msgstr "ÜBERSPRINGEN"
 
@@ -905,11 +953,20 @@ msgstr "STUFE %d"
 msgid "START PLAYING"
 msgstr "LOS GEHT'S"
 
+msgid "SUBMIT SCORE"
+msgstr "PUNKTE EINREICHEN"
+
 msgid "SURVIVAL"
 msgstr "ÜBERLEBEN"
 
+msgid "SYNC PROGRESS"
+msgstr "FORTSCHRITT SYNCHRONISIEREN"
+
 msgid "Same board for everyone today"
 msgstr "Heute für alle dasselbe Brett"
+
+msgid "Saved, but not shown on leaderboards"
+msgstr "Gespeichert, erscheint aber nicht in Bestenlisten"
 
 msgid "Score 1,000 in one round"
 msgstr "Erreiche 1.000 Punkte in einer Runde"
@@ -944,6 +1001,9 @@ msgstr "Erreiche 500 Punkte in einer Runde"
 msgid "Score as much as you can in 60 seconds"
 msgstr "Hol in 60 Sekunden so viele Punkte wie möglich"
 
+msgid "Score submitted"
+msgstr "Punkte eingereicht"
+
 msgid "Scores"
 msgstr "Bestenlisten"
 
@@ -964,6 +1024,21 @@ msgstr "Schockwelle"
 
 msgid "Shop"
 msgstr "Shop"
+
+msgid "Sign in first."
+msgstr "Melde dich zuerst an."
+
+msgid "Signed in as guest."
+msgstr "Als Gast angemeldet."
+
+msgid "Signed in."
+msgstr "Angemeldet."
+
+msgid "Signed out on this device. The server was not reached."
+msgstr "Auf diesem Gerät abgemeldet. Der Server wurde nicht erreicht."
+
+msgid "Signed out."
+msgstr "Abgemeldet."
 
 msgid "Skips the next spawn of new stones. Up to 2 freezes can be stored."
 msgstr "Überspringt das nächste Nachrücken neuer Steine. Bis zu 2 Frostladungen werden gespeichert."
@@ -1049,6 +1124,12 @@ msgstr "Tippe auf ein Feld. Steine in Reichweite gleiten darauf zu."
 msgid "Tap again to buy for %d coins"
 msgstr "Nochmal tippen: für %d Münzen kaufen"
 
+msgid "Tap again to delete the account"
+msgstr "Zum Löschen des Kontos nochmal tippen"
+
+msgid "Tap again to sign out"
+msgstr "Zum Abmelden nochmal tippen"
+
 msgid "Tap the glowing cell."
 msgstr "Tippe auf das leuchtende Feld."
 
@@ -1064,14 +1145,50 @@ msgstr "Der letzte Pulse"
 msgid "The Narrow Wave"
 msgstr "Die schmale Welle"
 
+msgid "The account was deleted."
+msgstr "Das Konto wurde gelöscht."
+
+msgid "The account was not deleted."
+msgstr "Das Konto wurde nicht gelöscht."
+
+msgid "The cloud save is from a newer version. Update the game first."
+msgstr "Der Cloud-Speicherstand stammt aus einer neueren Version. Aktualisiere zuerst das Spiel."
+
+msgid "The server did not answer in time."
+msgstr "Der Server hat nicht rechtzeitig geantwortet."
+
+msgid "The server has a problem. Try again later."
+msgstr "Der Server hat ein Problem. Versuche es später nochmal."
+
+msgid "The server refused the request."
+msgstr "Der Server hat die Anfrage abgelehnt."
+
+msgid "The session has ended, so the account was not deleted. Contact support."
+msgstr "Die Sitzung ist beendet, daher wurde das Konto nicht gelöscht. Wende dich an den Support."
+
 msgid "The support contact for the store release is added by the publisher before the game goes live. Until then, please report problems through the project's issue tracker on GitHub."
 msgstr "Den Support-Kontakt für die Store-Version trägt der Herausgeber ein, bevor das Spiel erscheint. Bis dahin melde Probleme bitte über den Issue-Tracker des Projekts auf GitHub."
+
+msgid "This Daily Pulse board is over."
+msgstr "Dieses Tagespuls-Brett ist abgelaufen."
+
+msgid "This removes the account, its cloud save and its leaderboard entries. Progress on this device stays."
+msgstr "Dies entfernt das Konto, seinen Cloud-Speicherstand und seine Bestenlisten-Einträge. Der Fortschritt auf diesem Gerät bleibt."
+
+msgid "This run was already submitted."
+msgstr "Diese Runde wurde bereits eingereicht."
 
 msgid "This save is from a newer version. Update the game, until then nothing is stored."
 msgstr "Dieser Spielstand stammt aus einer neueren Version. Aktualisiere das Spiel, bis dahin wird nichts gespeichert."
 
+msgid "This season"
+msgstr "Diese Saison"
+
 msgid "This version does not collect, transmit or share any personal data. It has no accounts, no analytics, no ads and no network access."
 msgstr "Diese Version erfasst, überträgt oder teilt keine personenbezogenen Daten. Sie hat keine Konten, keine Analyse, keine Werbung und keinen Netzwerkzugriff."
+
+msgid "This week"
+msgstr "Diese Woche"
 
 msgid "Thousand Pulses"
 msgstr "Tausend Pulse"
@@ -1108,6 +1225,12 @@ msgstr "Zeit- und Froststeine erscheinen häufig."
 
 msgid "Today"
 msgstr "Heute"
+
+msgid "Today's Daily Pulse score was already submitted."
+msgstr "Der heutige Tagespuls wurde bereits eingereicht."
+
+msgid "Too many requests. Wait a minute and try again."
+msgstr "Zu viele Anfragen. Warte eine Minute und versuche es nochmal."
 
 msgid "Total play time"
 msgstr "Gesamte Spielzeit"
@@ -1151,6 +1274,9 @@ msgstr "ZURÜCK (%d)"
 msgid "Undone"
 msgstr "Zurückgenommen"
 
+msgid "Update the game to submit scores."
+msgstr "Aktualisiere das Spiel, um Punkte einzureichen."
+
 msgid "Veteran"
 msgstr "Veteran"
 
@@ -1190,17 +1316,29 @@ msgstr "Schaffe 50 Aufgaben."
 msgid "Win a challenge."
 msgstr "Schaffe eine Aufgabe."
 
+msgid "Working..."
+msgstr "Einen Moment..."
+
 msgid "Yellow"
 msgstr "Gelb"
 
 msgid "You have a limited number of pulses. Chains give some back. Undo takes back your last pulse. Hint shows a good move. Pulses that move nothing cost nothing. Open How to play any time from the menu."
 msgstr "Du hast nur begrenzt viele Pulse. Ketten geben einige zurück. Mit Zurück nimmst du den letzten Pulse zurück. Der Tipp zeigt einen guten Zug. Pulse, die nichts bewegen, kosten nichts. Die Anleitung findest du jederzeit im Menü."
 
+msgid "Your earlier score stays on the board"
+msgstr "Dein früherer Wert bleibt in der Liste"
+
+msgid "Your guest session has ended. Sign in again to start a new one."
+msgstr "Deine Gastsitzung ist beendet. Melde dich neu an, um eine neue zu starten."
+
 msgid "Your personal bests on this device"
 msgstr "Deine Bestwerte auf diesem Gerät"
 
 msgid "Your progress (scores, statistics, settings) is stored in one file on this device. You can delete it any time with 'Reset all progress' in Settings, or by uninstalling the game."
 msgstr "Dein Fortschritt (Punkte, Statistiken, Einstellungen) liegt in einer Datei auf diesem Gerät. Du kannst sie jederzeit mit 'Gesamten Fortschritt löschen' in den Einstellungen oder durch Deinstallieren des Spiels entfernen."
+
+msgid "Your progress changed during the sync. Sync again."
+msgstr "Dein Fortschritt hat sich während der Synchronisierung geändert. Synchronisiere nochmal."
 
 msgid "Your tools"
 msgstr "Deine Werkzeuge"
