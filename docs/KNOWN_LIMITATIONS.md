@@ -15,19 +15,23 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
 - Haptics, audio output, touch, safe areas and frame rate were never tried on a device.
 
 ## Online features
-- Supabase: migrations 0001 to 0003, the Edge Functions `submit-score` and `verify-purchase`, the client (guest sign-in,
+- Supabase: migrations 0001 to 0006, the Edge Functions `submit-score` and `verify-purchase`, the client (guest sign-in,
   cloud sync, submission, leaderboards, display name, e-mail recovery, account deletion) and the online page are IMPLEMENTED and TESTED locally (local Postgres, mocks, a stub server).
   Nothing is deployed and nothing ran against a real Supabase project.
 - The online page is hidden unless an operator places `user://online_config.json` on the device. Android INTERNET is off, the
   in-game privacy text describes an offline game, and there is no release configuration.
 - E-mail recovery needs e-mail templates and SMTP on the real project (docs/BACKEND_SETUP.md). Display names have a format
-  check only, no moderation. No age limit.
+  check, unique default names, a word filter and player reports. The filter is a first barrier only; the publisher has to
+  review `name_reports`, nothing is hidden automatically. The online features have no age check.
 - Score verification replays taps. It cannot prove that a human played, cannot check the Time Attack clock (such runs are not
-  offered) and cannot stop seed retries outside Daily.
+  offered). Ranked rounds need a single-use seed from the server, but the rules are public, so searching a seed offline
+  stays possible, and a restart gets a new seed (30 per hour). A round started without a fetched seed cannot be submitted.
+  Migrations, the functions and the game have to be deployed together.
 
 ## Monetization, analytics
 - No ad SDK and no store billing plugin. Adapters and test providers only; with the defaults nothing can be watched or bought.
-  The server records purchases only after a store verifier confirms them; no verifier for Google or Apple exists yet.
+  The server records purchases only after a store verifier confirms them. Verifiers for Google Play and Apple exist and are
+  tested against fake responses only; the game is not yet connected to them, and Google purchases are not acknowledged.
 - The season pass track is IMPLEMENTED and TESTED but the pass cannot be bought. "Remove ads" has no effect to remove.
 - A store restore after a guest reinstall would be refused: the purchase stays bound to the old account. Moving it needs a
   store-verified restore rule. Very large Apple receipts may exceed the 16 KiB body limit (suspected, not tested).
