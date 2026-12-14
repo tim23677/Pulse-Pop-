@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Arbeitsstand
 
 Branch: `claude/inspiring-meitner-tc7820` (auf dem Remote vorhanden, kein Pull Request angelegt). Ausgangspunkt war c31ed62 auf main.

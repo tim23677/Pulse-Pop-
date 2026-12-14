@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Master audit
 
 Basis: Repository `tim23677/Pulse-Pop-`, Ausgangsstand c31ed62 (Godot 4.5, GDScript, rund 5.600 Zeilen). Arbeitsbranch `claude/inspiring-meitner-tc7820`. Jeder Eintrag nennt Problem, Datei, Ursache, Auswirkung, Schwere, Fix, Test und Status. Die Art ist Bug (B), fehlende Funktion (F), Designproblem (D) oder externe Abhängigkeit (E). Status: behoben, offen, extern blockiert.

@@ -15,3 +15,16 @@
 
 ## What to verify next
 Install and play *Fuse*, a block-puzzle leader and a merge-puzzle leader; read their 1–3 star reviews; note ad frequency, session length and what is paywalled. Compare against Pulse Pop playtests.
+
+## Update 2026-12-14 (web search, descriptions and one review analysis, no apps installed)
+- Hexhue (App Store, https://apps.apple.com/app/id989957109): colour chains on a hex board, one shared daily board, optional shape
+  marks, one-time purchase that removes ads. Daily boards and shape cues are therefore not unique selling points.
+- A Google Play event page describes a daily "same board, one run" detonation puzzle with a shareable result
+  (https://play.google.com/store/apps/eventdetails/4832070541623458195).
+- Unstar.app analysed 1 to 3 star reviews of five large match-3 and blast games
+  (https://unstar.app/blog/candy-crush-royal-match-gardenscapes-homescapes-toon-blast-puzzle-games-ranked-2026). Largest categories:
+  misleading ads 23 %, difficulty spikes that sell boosters 21 %, lives and energy gates 16 %, ad overload 15 %, lost progress 13 %.
+  The page gives no review count or date range, so treat the shares as indicative.
+
+Positioning that follows from this: tap an empty spot, stones are pulled in, the gaps pull again. Offline, no energy gates, no
+boosters for money, progress that survives a crash. Do not advertise "daily board" or "colour-blind shapes" as new.

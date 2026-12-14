@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Release-Checkliste
 
 Erledigt und nachgewiesen: Tests und Lint grün (`docs/FINAL_TEST_REPORT.md`), Debug-APK und Test-AAB lokal gebaut, Icons und Store-Texte vorhanden, Datenschutztext vorhanden, keine Geheimnisse im Repository (`tools/security_check.sh`).

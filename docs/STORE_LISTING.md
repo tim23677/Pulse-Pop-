@@ -46,13 +46,18 @@ MODES
 • Daily Pulse: the same board for everyone each day, build a streak
 • Time Attack: 60 seconds on the clock, chains add time
 • Endless: the longer you last, the more colours and stones appear
+• Zen: relaxed play without a pulse limit
+• Survival: few pulses, fast ramp
+• 5 boss boards with their own rules
 • 50 Challenges: hand-made goals with up to three stars each
 
 SPECIAL STONES
-Bombs, row and column clearers, multipliers, colour-changing chameleons and magnets turn a good move into a great one.
+Bombs, row and column clearers, multipliers, chameleons, magnets, prisms, novas, time, freeze and gravity stones turn a good move into a great one.
 
 PLAY YOUR WAY
-• A short tutorial, one undo per round and a free hint
+• A short tutorial, move preview, undo and a free hint
+• Colour-blind palette, high contrast, reduced motion and large text
+• English and German
 • Every colour has its own shape, so you never have to rely on colour alone
 • Daily quests, achievements, levels and seasons
 • Unlock colour themes, stone skins, backgrounds and pulse effects by playing and with coins you earn in the game
@@ -66,7 +71,7 @@ Free to play, works fully offline, no account needed. This version contains no a
 ### What's new in 1.0.0
 <!-- field: en.whatsnew limit=500 unit=chars -->
 ```
-First release of Pulse Pop. Five game modes, special stones, daily quests, achievements and unlockable looks. Plays fully offline, with no ads and no account.
+First release of Pulse Pop. Eight game modes, special stones, daily quests, achievements and unlockable looks. Plays fully offline, with no ads and no account.
 ```
 (Apple does not show "What's New" for a first version. Google Play's limit for release notes was not verified, see `store/README.md`; the text is kept under 500 characters.)
 
@@ -111,17 +116,22 @@ Tippen, pulsen, platzen lassen. Löse Kettenreaktionen aus, spiele das Tagesfeld
 Tippe auf ein Feld und sende einen Puls aus. Alle Steine in Reichweite rutschen darauf zu, Gruppen aus drei oder mehr gleichen Steinen platzen, und die entstandenen Lücken ziehen ihre Nachbarn nach. Das kann eine Kettenreaktion auslösen. Je länger die Kette, desto mehr Punkte, und du bekommst Pulse zurück.
 
 SPIELMODI
-• Classic: begrenzte Pulse, jage deinen Highscore
-• Daily Pulse: jeden Tag dasselbe Spielfeld für alle, baue eine Serie auf
-• Time Attack: 60 Sekunden Zeit, Ketten bringen zusätzliche Sekunden
-• Endless: je länger du durchhältst, desto mehr Farben und Steine kommen ins Spiel
-• 50 Challenges: handgebaute Ziele mit bis zu drei Sternen
+• Klassisch: begrenzte Pulse, jage deinen Highscore
+• Tagespuls: jeden Tag dasselbe Spielfeld für alle, baue eine Serie auf
+• Zeitrennen: 60 Sekunden Zeit, Ketten bringen zusätzliche Sekunden
+• Endlos: je länger du durchhältst, desto mehr Farben und Steine kommen ins Spiel
+• Zen: entspannt ohne Pulse-Grenze
+• Überleben: wenige Pulse, schnelle Steigerung
+• 5 Bossbretter mit eigenen Regeln
+• 50 Aufgaben: handgebaute Ziele mit bis zu drei Sternen
 
 SPEZIALSTEINE
-Bomben, Zeilen- und Spaltenräumer, Multiplikatoren, Farbwechsler (Chamäleons) und Magnete machen aus einem guten Zug einen richtig guten.
+Bomben, Zeilen- und Spaltenräumer, Multiplikatoren, Chamäleons, Magnete, Prismen, Novas sowie Zeit-, Frost- und Schwerkraftsteine machen aus einem guten Zug einen richtig guten.
 
 SPIEL, WIE DU MAGST
-• Kurzes Tutorial, ein Rückgängig pro Runde und ein kostenloser Tipp
+• Kurzes Tutorial, Zugvorschau, Rückgängig und ein kostenloser Tipp
+• Farbenblind-Palette, hoher Kontrast, weniger Bewegung und große Schrift
+• Deutsch und Englisch
 • Jede Farbe hat ihre eigene Form, du musst dich also nie allein auf Farben verlassen
 • Tägliche Aufgaben, Erfolge, Level und Saisons
 • Schalte Farbthemen, Stein-Designs, Hintergründe und Puls-Effekte durch Spielen frei oder mit Münzen, die du im Spiel verdienst
@@ -135,7 +145,7 @@ Kostenlos spielbar, komplett offline, kein Konto nötig. Diese Version enthält 
 ### Neuerungen in 1.0.0
 <!-- field: de.whatsnew limit=500 unit=chars -->
 ```
-Erste Version von Pulse Pop. Fünf Spielmodi, Spezialsteine, tägliche Aufgaben, Erfolge und freischaltbare Looks. Läuft komplett offline, ohne Werbung und ohne Konto.
+Erste Version von Pulse Pop. Acht Spielmodi, Spezialsteine, tägliche Aufgaben, Erfolge und freischaltbare Looks. Läuft komplett offline, ohne Werbung und ohne Konto.
 ```
 
 ### Schlüsselwörter (Apple, max. 100 Bytes)
@@ -145,21 +155,9 @@ Puzzle,Kettenreaktion,Combo,Knobeln,Gelegenheitsspiel,Offline,Täglich,Neon,Denk
 ```
 Umlaute zählen bei Apple mehr als ein Byte, deshalb wird hier in Bytes gezählt.
 
-## 3. Include only after the lead confirms in docs/CLAUDE_PROGRESS.md
+## 3. Feature status
 
-Do not publish these lines until the matching feature is confirmed as finished and tested in the build that is uploaded.
-Take the exact behaviour of each new stone from the final `docs/GAMEPLAY_RULES.md`; this draft intentionally does not describe
-mechanics that are not written down yet.
-
-| Feature | EN line for the description | DE line for the description |
-|---|---|---|
-| Five more special stones: Prism, Nova, Time, Freeze, Gravity | `Five more special stones (Prism, Nova, Time, Freeze and Gravity) change how the board moves.` | `Fünf weitere Spezialsteine (Prisma, Nova, Zeit, Frost und Schwerkraft) verändern, wie sich das Spielfeld bewegt.` |
-| Zen and Survival modes | `Zen for relaxed play without pressure, Survival for a harder test.` | `Zen zum entspannten Spielen ohne Druck, Survival für alle, die es härter mögen.` |
-| English and German | `Available in English and German.` | `Auf Deutsch und Englisch spielbar.` |
-| Colour-blind and reduced-motion options | `Colour-blind options and a reduced-motion setting.` | `Optionen für Farbsehschwäche und eine Einstellung für weniger Bewegung.` |
-
-If they are added, bump the mode count in the short text (for example "Five game modes" becomes "Seven game modes"), update the
-screenshot set and re-run the length check below. Store the German stone names exactly as the in-game German text calls them.
+The texts above match the build of 2026-12-14 (tested headless, not on a device). Re-check them against the uploaded build.
 
 ## 4. Category suggestions
 
@@ -265,23 +263,4 @@ for name, limit, unit, body in pat.findall(text):
 sys.exit(1 if bad else 0)
 ```
 
-Result of the last run (2026-12-14): exit code 0, all fields within their limits:
-
-```
-en.play_title         23 / 30    chars ok
-en.apple_name          9 / 30    chars ok
-en.apple_subtitle     26 / 30    chars ok
-en.short              78 / 80    chars ok
-en.promo             132 / 170   chars ok
-en.full             1279 / 4000  chars ok
-en.whatsnew          158 / 500   chars ok
-en.keywords           94 / 100   bytes ok
-de.play_title         24 / 30    chars ok
-de.apple_name          9 / 30    chars ok
-de.apple_subtitle     30 / 30    chars ok
-de.short              78 / 80    chars ok
-de.promo             148 / 170   chars ok
-de.full             1455 / 4000  chars ok
-de.whatsnew          165 / 500   chars ok
-de.keywords           98 / 100   bytes ok
-```
+Run the snippet after every change to the texts.

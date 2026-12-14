@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Abschluss-Audit
 
 | Bereich | Vorher | Nachher | Status |

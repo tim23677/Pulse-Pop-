@@ -5,12 +5,12 @@ These numbers describe the rules engine. They say nothing about frame rate, memo
 
 | Measurement | Result |
 |---|---|
-| Random full games (300), average cost per pulse including spawns and chain resolution | 1.2 ms |
-| `valid_pulses()` on a start board | 0.12 ms |
-| `suggest()` (hint, tries every valid pulse on a clone) | about 32 ms |
+| Random full games (300), average cost per pulse including spawns and chain resolution | 1.3 to 1.5 ms (2 runs, 2026-12-14) |
+| `valid_pulses()` on a start board | 0.12 to 0.14 ms |
+| `suggest()` (hint, tries every valid pulse on a clone) | 40 to 44 ms |
 
 Notes
-- The hint costs about 32 ms on this machine. A low-end phone may be several times slower, so a short stall on the hint button is possible. Not measured on a device.
+- The hint costs about 40 ms on this machine. A low-end phone may be several times slower, so a short stall on the hint button is possible. Not measured on a device.
 - Rendering design: no image assets, stones are drawn polygons, particles are CPUParticles2D with small counts, glow and screen shake switch off in
   the reduced-effects setting. The chameleon stone redraws every frame while it is on the board (unless reduced effects are on).
 - Audio: sounds are synthesised once at start-up into memory, 8 voices, per-sound minimum gap of 35 ms. Start-up synthesis time was not measured.

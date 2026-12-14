@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Final audit
 
 Status labels: IMPLEMENTED / TESTED / VERIFIED / BLOCKED / NOT IMPLEMENTED (definitions in docs/KNOWN_LIMITATIONS.md).

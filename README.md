@@ -3,8 +3,10 @@
 Mobile puzzle game for portrait phones, built with Godot 4.5 (GDScript). Tap a cell, send a pulse, pop groups, trigger chains.
 The game runs fully offline. Rules: docs/GAMEPLAY_RULES.md. Architecture: docs/ARCHITECTURE.md.
 
-Modes: Classic, Daily Pulse (same board for everyone each day), Time Attack, Endless, 50 Challenges. Six special stones, undo, hint,
-tutorial, achievements, cosmetics, local statistics.
+Modes: Classic, Daily Pulse (same board for everyone each day), Time Attack, Endless, Zen, Survival, 50 Challenges, 5 bosses. Eleven
+special stones, move preview, undo, hint, tutorial, achievements, quests, seasons, cosmetics, local statistics. English and German.
+
+Current state and open points: docs/ULTIMATE_FINAL_AUDIT.md.
 
 ## Run and test
 ```

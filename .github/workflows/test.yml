@@ -98,6 +98,11 @@ jobs:
         shell: bash
         run: node --experimental-strip-types --test backend/supabase/functions/tests/*.test.ts
 
+      - name: Database migrations and row level security (local Postgres)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash backend/supabase/tests/run_rls_tests.sh
+
       # Runs even when the tests failed, so that both results are reported. A finding still fails the job.
       - name: Security checks
         if: ${{ !cancelled() }}

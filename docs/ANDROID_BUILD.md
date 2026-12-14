@@ -13,7 +13,7 @@ Status (checked in this container, Godot 4.5-stable, 2026-12-14):
 
 Both files are outputs of one run. They are not committed (`*.apk`, `*.aab`, `export/`, `android/` are git-ignored).
 Package contents of the debug APK (`aapt2 dump badging`): package `com.pulsepop.game`, versionCode 1, versionName 0.1.0,
-minSdk 24, targetSdk 34, only `android.permission.VIBRATE`, native code `arm64-v8a` and `armeabi-v7a`, adaptive icon
+minSdk 24, targetSdk 36, only `android.permission.VIBRATE`, native code `arm64-v8a` and `armeabi-v7a`, adaptive icon
 (`res/mipmap-anydpi-v26/icon.xml`). `unzip -l`: `classes.dex`, `lib/arm64-v8a/libgodot_android.so` (76 MB),
 `lib/armeabi-v7a/libgodot_android.so` (83 MB), `assets/.godot/exported/.../main.scn`, imported icons; 232 files.
 The debug APK is signed with the debug certificate `CN=Android Debug`.
@@ -51,7 +51,7 @@ Install the APK on a phone with USB debugging: `~/android-sdk/platform-tools/adb
 - "Android": signed release AAB (`gradle_build/export_format=1`), export path `export/pulse-pop.aab`. Godot applies the export
   format to debug exports too, so a `.apk` target with this preset fails with "Android App Bundle requires the *.aab extension".
 - "Android APK": same options with `export_format=0`, for sideload and `adb` tests.
-- Both: package `com.pulsepop.game`, min SDK 24, target SDK 34, arm64-v8a and armeabi-v7a, only `permissions/vibrate`, no
+- Both: package `com.pulsepop.game`, min SDK 24, target SDK 36, arm64-v8a and armeabi-v7a, only `permissions/vibrate`, no
   backup, icons from `res://assets/icons/` (192 px legacy, 432 px adaptive foreground, background and monochrome). Tests, docs,
   backend, tools and store files are excluded from the package. Keep `version/code` and `version/name` equal in both presets.
 - "iOS": exports an Xcode project; UNTESTED (needs macOS).
@@ -60,11 +60,16 @@ Install the APK on a phone with USB debugging: `~/android-sdk/platform-tools/adb
 - First Gradle run failed once with HTTP 429 from Maven Central (shared egress). A retry after 20 seconds succeeded; the build
   script commands above can simply be re-run.
 - Godot prints "Could not find version of build tools that matches Target SDK, using 35.0.0": harmless, build-tools 35.0.0 is the
-  only version installed and it can build for target SDK 34.
+  only version installed and it can build for target SDK 36.
 - `adb` messages "cannot connect to daemon at tcp:5037" during export are harmless here (no device, no adb server).
 - `sdkmanager` now prints a deprecation notice and downloads the new Android CLI; it still installs the packages.
 
 ## Before a store release
 Use your own upload keystore (keep an offline backup), raise target SDK to the level Google Play requires at that time, play-test the
-APK on real hardware, check the store listing (docs/STORE_LISTING.md), and follow docs/RELEASE_CHECKLIST.md. The target SDK 34 in the
+APK on real hardware, check the store listing (docs/STORE_LISTING.md), and follow docs/RELEASE_CHECKLIST.md. The target SDK 36 in the
 preset follows the project brief and may be below Play's requirement when you publish.
+
+## Build check on 2026-12-14
+`tools/android_setup.sh` followed by `--export-debug "Android APK"` produced a 165 MB debug APK. `aapt2 dump badging`: targetSdk 36,
+compileSdk 35, VIBRATE only, arm64-v8a and armeabi-v7a. `zipalign -c -P 16 4` passed and both native libraries use 16 KB segment
+alignment. The AAB was not rebuilt after the target change. Nothing was run on a device.

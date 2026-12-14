@@ -3,9 +3,9 @@
 Status legend: [x] done, [ ] open, [!] needs the owner.
 
 - [x] Unit, simulation, UI smoke, lint and secret scan pass in the container (`docs/TEST_REPORT.md`, commit id inside)
-- [ ] Android export attempted: BLOCKED here (no SDK, no export templates)
+- [x] Android debug APK builds with targetSdk 36 (2026-12-14, not run on a device)
 - [ ] Privacy text in the game and the store forms updated if any ad, analytics or online feature is switched on [!]
-- [ ] Supabase: apply migration to the publisher's own project, build the score verification component, add sign-in screens [!]
+- [ ] Supabase: apply migration to the publisher's own project, deploy `submit-score`, add sign-in, submission and account deletion screens [!]
 - [ ] Ads and purchases: add store plugins, a server receipt verifier, then replace the inert providers [!]
 - [ ] Human playtest on at least 3 devices (small phone, large phone, tablet)
 - [ ] Performance check on a low-end Android device (60 FPS goal, battery)

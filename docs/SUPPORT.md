@@ -48,7 +48,7 @@ number (not your card details).
 Refunds are handled by Google Play or Apple, not by us. Use your store's "report a problem" page for the order.
 
 **How do I report a bug?**
-E-mail `support@<your-domain>` with the details above. If you reproduce it, tell us the mode (Classic, Daily Pulse, Time Attack, Endless, Challenge)
+E-mail `support@<your-domain>` with the details above. If you reproduce it, tell us the mode (Classic, Daily Pulse, Time Attack, Endless, Zen, Survival, Challenge, Boss)
 and, for Daily Pulse or Challenges, the day or level number. The game is deterministic, so the board and your taps are usually enough for us to replay what happened.
 
 **How do I delete my data?**
@@ -104,7 +104,7 @@ Klappt das nicht, schick uns die Bestellnummer des Stores (nicht deine Kartendat
 Rückerstattungen bearbeiten Google Play beziehungsweise Apple, nicht wir. Nutze die Seite „Problem melden“ deines Stores zur Bestellung.
 
 **Wie melde ich einen Fehler?**
-Schreib mit den Angaben oben an `support@<your-domain>`. Wenn du den Fehler nachstellen kannst, nenne uns den Modus (Classic, Daily Pulse, Time Attack, Endless, Challenge)
+Schreib mit den Angaben oben an `support@<your-domain>`. Wenn du den Fehler nachstellen kannst, nenne uns den Modus (Classic, Daily Pulse, Time Attack, Endless, Zen, Survival, Challenge, Boss)
 und bei Daily Pulse oder Challenges den Tag beziehungsweise die Levelnummer. Das Spiel ist deterministisch, Spielfeld und deine Tipps reichen uns meist, um den Ablauf nachzuspielen.
 
 **Wie lösche ich meine Daten?**

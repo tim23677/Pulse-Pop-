@@ -1,3 +1,5 @@
+> Ältere Einträge. Neue Änderungen stehen in ../CHANGELOG.md.
+
 # Changelog
 
 ## Unreleased (since 0.1.0)

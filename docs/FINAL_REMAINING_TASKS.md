@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Offene Aufgaben
 
 Nicht umgesetzt oder nicht nachweisbar, mit dem Grund.

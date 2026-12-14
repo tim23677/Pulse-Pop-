@@ -1,3 +1,5 @@
+> Historischer Stand. Aktuell gelten ULTIMATE_FINAL_AUDIT.md, KNOWN_LIMITATIONS.md und TEST_REPORT.md.
+
 # Testbericht
 
 Lauf von `tools/run_all_tests.sh` am 2026-12-14 mit Godot 4.5 headless, Commit 6777c45 (Code identisch zum Stand auf main, danach nur Dokumente), 10.000 simulierte Spiele je Bot-Test und 1.500 je neuem Modus.
