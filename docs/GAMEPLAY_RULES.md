@@ -1,4 +1,4 @@
-# Pulse Pop – Gameplay Rules (v1)
+# Pulse Pop gameplay rules (rules version 2)
 
 The rules live in `scripts/gameplay/pulse_game.gd` and are fully deterministic: same seed + same taps = same game.
 
@@ -28,28 +28,45 @@ After popping, `spawn` new stones (default 3) appear on random empty cells, chos
 - no valid pulse exists (very rare, nearly always a full board).
 
 ## Modes
-| Mode | Pulses | Special |
-|---|---|---|
-| Classic | 14 (+refunds) | highscore |
-| Daily Pulse | 14 | seed derived from the UTC day number, same board for everybody |
-| Time Attack | unlimited, no refunds | 60 seconds |
-| Endless | 12 (+refunds) | colours rise from 4 to 6 (+1 every 12 pulses), spawns rise from 3 to 5 (+1 every 20 pulses) |
-| Challenge | 5–16 | 50 levels; goal types: score, chain, stones of one colour, stones popped; 3 stars for finishing with ≥ 50 % of the pulses left, 2 for ≥ 25 % |
+| Mode | Pulses | Undo | Notes |
+|---|---|---|---|
+| Classic | 14 (+refunds) | 1 | highscore |
+| Daily Pulse | 14 (+refunds) | 1 | seed from the UTC day number. Only the first finished try of a day is ranked and earns the daily bonus, later rounds are practice |
+| Time Attack | unlimited, no refunds | 1 | 60 seconds, chains add time |
+| Endless | 12 (+refunds) | 1 | 4 colours at the start, more colours and spawns over time |
+| Zen | unlimited | 9 | 4 colours, 2 spawns, 10 % specials. Ends when no move is left or with FINISH ROUND |
+| Survival | 8 (+refunds) | none | 4 colours, faster ramp |
+| Challenge | 6 to 16 to start (+refunds) | 1 | 50 levels; goal types: score, chain, stones of one shape, stones popped. 3 stars for finishing with at least half of the starting pulses left, 2 for a quarter |
+| Boss | 10 to 18 | 1 (board 5: none) | 5 boards: pulse range 2; many special stones; 3 colours; 5 spawns per pulse; no undo and no refunds |
+
+`scripts/gameplay/game_modes.gd` and `scripts/data/challenges.gd` / `bosses.gd` are the source of the numbers.
 
 ## Special stones
-A spawned stone is special with probability `special_rate` percent (default 8), never during the first `special_after` pulses
-(default 2). Weights `special_weights` pick the kind (default bomb 3, bolt 2, multiplier 2, chameleon 2, magnet 2). A special stone
-keeps its colour and takes part in groups normally. When a group containing it pops:
-- Bomb: also removes the stones in the square of radius `bomb_radius` (default 1, a 3 x 3 area) around it.
-- Bolt: removes its whole row (horizontal arrows) or column (vertical arrows). The direction is fixed when it spawns.
-- Multiplier: adds 1 to the chain multiplier of that pop.
-- Chameleon (does not need to pop to act): steps to the next colour after every pulse, after new stones appeared.
-- Magnet: does not slide and blocks like a wall. After the slide, a stone of its colour exactly 2 cells away in a straight line with an empty cell between is pulled next to it.
-Bombs and bolts caught in a blast trigger once each. Blast stones score 10 points times the current multiplier each.
+A spawned stone is special with probability `special_rate` percent (default 8), never during the first `special_after`
+pulses (default 2). A special stone keeps its colour and takes part in groups normally. Challenges use only the first five
+kinds (`special_weights`), the other modes also the version 2 kinds (`special_weights2`).
 
-## Undo and hints
-One undo is available per round (`undo` in the config). Undo restores the full state including the random generator, so the same
-spawns follow. Up to 5 pulses of history are kept. The hint marks the pulse with the best immediate value and costs nothing.
+- Bomb: when popped, also removes the 3 x 3 square around it (`bomb_radius`).
+- Bolt (two kinds): when popped, removes its row or its column.
+- Multiplier: adds 1 to the chain multiplier of that pop.
+- Chameleon: steps to the next colour after every pulse.
+- Magnet: never slides. A stone of its colour exactly 2 cells away with an empty cell between is pulled next to it.
+- Prism: takes the colour of the neighbouring group that gives it the biggest group.
+- Nova: when popped, removes a diamond of radius 2 around it.
+- Time: when popped, refunds 1 pulse and adds 3 seconds in Time Attack.
+- Freeze: when popped, the next spawn is skipped (up to 2 stored, the board is never left empty).
+- Gravity: when popped, pulls stones within 2 cells towards its cell.
+
+Blasts trigger further bombs, bolts and novas once each. Removed stones score 10 points times the current multiplier.
+
+## Undo, hint and move preview
+Undo restores the full state including the random generator and all goal counters, so the same spawns follow. Up to 5
+pulses of history are kept; the history is not stored with a saved round. In Time Attack, undo also takes back the seconds
+the pulse earned. The hint marks the pulse with the best immediate value. Holding a finger on a cell shows which stones
+move and which pop at once (not the echoes or spawns); the preview can be switched off in the settings.
+
+## Saved rounds
+The running round is stored after every pulse. One saved round is offered in the menu; the Daily round is kept separately.
 
 ## Time Attack bonus
 After a pulse: chain 2 adds 1 second, chain 3 adds 2, chain 4 adds 3, chain 5 or more adds 5, a perfect clear adds 5 more. The clock is capped at 90 seconds.
@@ -61,3 +78,4 @@ After a pulse: chain 2 adds 1 second, chain 3 adds 2, chain 4 adds 3, chain 5 or
 ## Known limits
 - Rules were tuned with automated players (random and greedy). They have not been tuned with human playtests.
 - Daily Pulse takes the day from the device clock; without a server the day can be changed locally (see SECURITY_REVIEW.md).
+- 22 of 3000 seeded Classic start boards (0.7 %) have no pulse that pops at once. Survival and Zen: 3 of 3000.
