@@ -73,9 +73,17 @@ func _start_game() -> void:
 				level_def = Challenges.get_level(int(opts["level"]))
 			if mode == "boss":
 				level_def = Bosses.get_level(int(opts["level"]))
+			if mode == "event":
+				day = int(opts.get("day", 0))
+				level_def = _event_level()
 			return
 		game = PulseGame.new()
 	var level := int(opts.get("level", 0))
+	if mode == "event":
+		day = int(opts.get("day", 0))
+		level_def = _event_level()
+		game.setup(int(level_def["seed"]), level_def["cfg"])
+		return
 	var cfg := GameModes.config(mode, level)
 	match mode:
 		"daily":
@@ -88,6 +96,12 @@ func _start_game() -> void:
 			level_def = Bosses.get_level(level)
 	var seed_value := GameModes.seed_for(mode, day, level, int(Time.get_ticks_usec() % 2147483647))
 	game.setup(seed_value, cfg)
+
+
+## Events are addressed by kind (opts.level: 1 weekly, 2 boss) and period (opts.day).
+func _event_level() -> Dictionary:
+	var kind: String = Events.KINDS[clampi(int(opts.get("level", 1)) - 1, 0, Events.KINDS.size() - 1)]
+	return Events.get_event(kind, int(opts.get("day", 0)))
 
 
 func _build() -> void:
@@ -104,7 +118,7 @@ func _build() -> void:
 	var title_text := Loc.t(GameModes.title(mode)).to_upper()
 	if mode == "challenge":
 		title_text = Loc.t("CHALLENGE %s") % opts.get("level", "")
-	elif mode == "boss":
+	elif mode == "boss" or mode == "event":
 		title_text = Loc.t(String(level_def["name"])).to_upper()
 	var title := UIKit.lbl(title_text, 40, Color(1, 1, 1, 0.8))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -119,7 +133,7 @@ func _build() -> void:
 	root.add_child(score_label)
 	var hs := _highscore()
 	best_label = UIKit.lbl(
-		Loc.t("BEST %d") % hs if mode != "challenge" and mode != "boss" and not replaying else "",
+		Loc.t("BEST %d") % hs if not _has_goal() and not replaying else "",
 		32,
 		Color(1, 1, 1, 0.55)
 	)
@@ -163,10 +177,9 @@ func _build() -> void:
 	bar.add_child(hint_btn)
 	root.add_child(bar)
 
-	if mode == "challenge":
-		goal_label.text = Challenges.describe(level_def)
-	elif mode == "boss":
-		goal_label.text = Bosses.describe(level_def)
+	if _has_goal():
+		goal_label.text = _goal_text()
+		board.float_note.call_deferred(Loc.t(String(level_def.get("name", "Challenge"))), accent)
 	elif mode == "time_attack":
 		goal_label.text = Loc.t("Score as much as you can in 60 seconds")
 	elif mode == "daily":
@@ -174,6 +187,24 @@ func _build() -> void:
 	else:
 		goal_label.text = Loc.t("Tap a cell. Stones within reach slide towards it.")
 	_update_hud(false)
+
+
+func _has_goal() -> bool:
+	return mode == "challenge" or mode == "boss" or mode == "event"
+
+
+## The goal of a level and how far the round has come.
+func _goal_text() -> String:
+	var text := ""
+	match mode:
+		"challenge":
+			text = Challenges.describe(level_def)
+		"boss":
+			text = Bosses.describe(level_def)
+		"event":
+			text = Events.describe(level_def)
+	var value := int(level_def["goal"]["value"])
+	return text + "\n" + Loc.t("Progress: %d / %d") % [mini(Challenges.progress(level_def, game), value), value]
 
 
 func _run_replay() -> void:
@@ -260,6 +291,8 @@ func _update_hud(animate: bool = true) -> void:
 		pulses_label.text = Loc.t("PULSES %d") % game.pulses_left
 		time_label.text = ""
 	chain_label.text = Loc.t("BEST CHAIN x%d") % game.best_chain if game.best_chain > 0 else ""
+	if _has_goal() and goal_label != null and not replaying:
+		goal_label.text = _goal_text()
 	if game.freeze_charges > 0:
 		chain_label.text += "   " + Loc.t("FREEZE") + " %d" % game.freeze_charges
 	if undo_btn != null:
@@ -318,6 +351,12 @@ func _on_tap(row: int, col: int) -> void:
 			extra["seconds"] = time_left - before
 			board.float_note("+%d s" % int(gain), Color(0.5, 1, 0.8))
 	_undo_extras.append(extra)
+	if int(sm["best_group"]) >= 6:
+		board.float_note(Loc.t("GREAT PULSE!"), Color(0.6, 1, 0.7))
+	# Endless and Survival get harder over time: every ten pulses is a stage
+	if (mode == "endless" or mode == "survival") and game.pulses_used % 10 == 0:
+		board.float_note(Loc.t("STAGE %d") % (game.pulses_used / 10 + 1), Color(1, 0.6, 0.3))
+		Sfx.play("levelup")
 	# the rules state is final now: record or store it before anything can interrupt the animation
 	var outcome := _outcome()
 	if outcome.is_empty():
@@ -351,6 +390,8 @@ func _outcome() -> Array:
 		return ["CHALLENGE COMPLETE", true]
 	if mode == "boss" and Bosses.goal_met(level_def, game):
 		return ["BOSS DEFEATED", true]
+	if mode == "event" and Challenges.goal_met(level_def, game):
+		return ["EVENT COMPLETE", true]
 	if game.game_over:
 		return ["NO MOVES LEFT" if game.over_reason == "stuck" else "GAME OVER", false]
 	return []
@@ -378,6 +419,8 @@ func _record(won: bool) -> void:
 		"taps": game.tap_log.duplicate(),
 		"seed": game.initial_seed,
 		"resume_id": run_id,
+		"event": level_def.get("id", "") if mode == "event" else "",
+		"event_kind": level_def.get("kind", "") if mode == "event" else "",
 	}
 	_summary = Save.record_run(run)
 
@@ -388,7 +431,7 @@ func _finish(title: String, won: bool = false) -> void:
 	finished = true
 	var stars := Challenges.stars_for(level_def, game) if won else 0
 	_record(won)
-	if (mode == "challenge" or mode == "boss") and not won:
+	if _has_goal() and not won:
 		title = "NOT QUITE"
 	Sfx.play("highscore" if _summary["new_best"] or won else "gameover")
 	await get_tree().create_timer(0.5).timeout
@@ -408,6 +451,10 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 	overlay.add_child(box)
 	box.add_child(UIKit.lbl(title, 72, accent))
 	box.add_child(UIKit.lbl(_fmt(game.score), 140, Color.WHITE))
+	if int(summary["event_coins"]) > 0:
+		box.add_child(
+			UIKit.lbl(Loc.t("Event reward: %d coins") % int(summary["event_coins"]), 38, Color(1, 0.85, 0.3))
+		)
 	if summary["practice"]:
 		box.add_child(UIKit.lbl("PRACTICE RUN, FIRST TRY COUNTS", 34, Color(1, 1, 1, 0.7)))
 	if summary["new_best"]:
@@ -467,9 +514,7 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 				func() -> void: main.start_game("boss", {"level": int(opts["level"]) + 1})
 			)
 		)
-	var again := (
-		"TRY AGAIN" if (mode == "challenge" or mode == "boss") and not won else "PLAY AGAIN"
-	)
+	var again := "TRY AGAIN" if _has_goal() and not won else "PLAY AGAIN"
 	if mode != "daily":
 		buttons.add_child(
 			UIKit.btn(again, accent, 120, 44, _restart)
@@ -531,7 +576,10 @@ func _restart() -> void:
 	if Save.drop_round(mode, run_id):
 		Save.save()
 	var fresh := opts.duplicate()
-	for key in ["resume", "replay", "great", "day"]:
+	var keys := ["resume", "replay", "great"]
+	if mode != "event":
+		keys.append("day")
+	for key in keys:
 		fresh.erase(key)
 	main.start_game(mode, fresh)
 
@@ -581,7 +629,7 @@ func _resume_opts() -> Dictionary:
 	var o := {}
 	if opts.has("level"):
 		o["level"] = int(opts["level"])
-	if mode == "daily":
+	if mode == "daily" or mode == "event":
 		o["day"] = day
 	o["great"] = great_pulses
 	return o

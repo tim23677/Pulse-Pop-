@@ -39,7 +39,10 @@ static func status(data: Dictionary, id: String) -> String:
 	return "season"
 
 
-static func buy(data: Dictionary, id: String) -> Dictionary:
+const MAX_HISTORY := 100
+
+
+static func buy(data: Dictionary, id: String, day: int = 0) -> Dictionary:
 	var st := status(data, id)
 	if st == "owned":
 		return {"ok": false, "reason": "already_owned"}
@@ -50,6 +53,10 @@ static func buy(data: Dictionary, id: String) -> Dictionary:
 		return {"ok": false, "reason": "not_enough_coins"}
 	add_coins(data, -price)
 	data["inventory"]["owned"][id] = true
+	var history: Array = data["inventory"]["history"]
+	history.append({"id": id, "day": day, "price": price})
+	if history.size() > MAX_HISTORY:
+		history.pop_front()
 	return {"ok": true, "price": price}
 
 

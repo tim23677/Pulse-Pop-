@@ -23,6 +23,8 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 		)
 	for id in other["bosses"]:
 		out["bosses"][id] = maxi(int(out["bosses"].get(id, 0)), int(other["bosses"][id]))
+	for id in other.get("events", {}):
+		out["events"][id] = maxi(int(out["events"].get(id, 0)), int(other["events"][id]))
 	for id in other["inventory"]["owned"]:
 		out["inventory"]["owned"][id] = true
 	for key in [

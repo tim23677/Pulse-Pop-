@@ -12,7 +12,15 @@ signal changed
 const FORMAT_VERSION := 2
 const MAGIC := "PULSEPOP"
 const MODES := [
-	"classic", "daily", "time_attack", "endless", "zen", "survival", "challenge", "boss"
+	"classic",
+	"daily",
+	"time_attack",
+	"endless",
+	"zen",
+	"survival",
+	"challenge",
+	"boss",
+	"event"
 ]
 const MAX_REPLAY_TAPS := 400
 
@@ -77,6 +85,7 @@ static func default_data() -> Dictionary:
 		},
 		"highscores": {"classic": 0, "time_attack": 0, "endless": 0, "zen": 0, "survival": 0},
 		"bosses": {},
+		"events": {},
 		"replays": {},
 		"daily_scores": {},
 		"xp": 0,
@@ -86,6 +95,7 @@ static func default_data() -> Dictionary:
 		{
 			"coins": 0,
 			"owned": {},
+			"history": [],
 			"equipped":
 			{
 				"theme": "neon",
@@ -350,6 +360,25 @@ static func _sanitize_collections(d: Dictionary) -> void:
 			):
 				bosses[String(id)] = _int_of(d["bosses"][id], 0, 0, 3)
 	d["bosses"] = bosses
+	var events: Dictionary = {}
+	var key_format := RegEx.create_from_string("^[wm][0-9]{1,6}$")
+	if d.get("events") is Dictionary:
+		for id in d["events"]:
+			if key_format.search(String(id)) != null:
+				events[String(id)] = _int_of(d["events"][id], 0, 0, 3)
+	d["events"] = events
+	var history: Array = []
+	if d["inventory"].get("history") is Array:
+		for entry in d["inventory"]["history"]:
+			if entry is Dictionary and entry.get("id") is String and Cosmetics.ITEMS.has(entry["id"]):
+				history.append(
+					{
+						"id": entry["id"],
+						"day": _int_of(entry.get("day"), 0, 0, 10000000),
+						"price": _int_of(entry.get("price"), 0, 0, 1000000000)
+					}
+				)
+	d["inventory"]["history"] = history.slice(-Inventory.MAX_HISTORY)
 	var daily: Dictionary = {}
 	if d.get("daily_scores") is Dictionary:
 		for day in d["daily_scores"]:
@@ -572,6 +601,7 @@ func record_run(run: Dictionary) -> Dictionary:
 	var gained_xp := 20 + score / 50 + int(run.get("chain", 0)) * 10
 	var coins := mini(50, 5 + score / 200)
 	var new_best := false
+	var event_coins := 0
 	# Daily Pulse: one try per day counts, later rounds on the same board are practice
 	var practice: bool = mode == "daily" and data["daily_scores"].has(str(int(run["day"])))
 	stats["rounds"] += 1
@@ -598,6 +628,8 @@ func record_run(run: Dictionary) -> Dictionary:
 			if mode == "zen":
 				stats["zen_rounds"] += 1
 			if mode == "survival":
+				# 5 coins for every ten pulses survived
+				coins += mini(50, int(run["pulses"]) / 10 * 5)
 				stats["survival_best_pulses"] = maxi(
 					int(stats["survival_best_pulses"]), int(run["pulses"])
 				)
@@ -620,6 +652,17 @@ func record_run(run: Dictionary) -> Dictionary:
 					stats["daily_streak"] = int(stats["daily_streak"]) + 1 if last == day - 1 else 1
 					stats["last_daily"] = day
 				stats["best_streak"] = maxi(int(stats["best_streak"]), int(stats["daily_streak"]))
+		"event":
+			if bool(run.get("won", false)):
+				var kind := String(run.get("event_kind", "weekly"))
+				var id := String(run.get("event", ""))
+				# only the running event pays, and only the first win
+				if Events.KINDS.has(kind) and id == Events.current(kind, today)["id"]:
+					if not data["events"].has(id):
+						event_coins = int(Events.REWARDS[kind]["coins"])
+						coins += event_coins
+						gained_xp += int(Events.REWARDS[kind]["xp"])
+					data["events"][id] = maxi(int(data["events"].get(id, 0)), int(run["stars"]))
 		"boss":
 			if bool(run.get("won", false)):
 				var bid := str(int(run["challenge"]))
@@ -676,7 +719,8 @@ func record_run(run: Dictionary) -> Dictionary:
 		"coins": coins,
 		"unlocked": unlocked,
 		"level": level(),
-		"practice": practice
+		"practice": practice,
+		"event_coins": event_coins
 	}
 
 
@@ -784,6 +828,7 @@ static func _merge_into(target: Dictionary, source: Dictionary) -> void:
 						"products",
 						"transactions",
 						"bosses",
+						"events",
 						"replays"
 					]
 				)

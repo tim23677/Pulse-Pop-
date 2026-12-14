@@ -1,10 +1,10 @@
 class_name Challenges
 extends RefCounted
-## 50 hand-parameterised challenge levels. Goals are checked after every pulse.
+## 60 parameterised challenge levels in six chapters. Goals are checked after every pulse.
 
-const COUNT := 50
+const COUNT := 60
 ## Levels whose generated goal had no solution in the solver search (tools/solve_challenges.gd). Value replaces the goal value.
-const EASED := {32: 3, 42: 3}
+const EASED := {32: 3, 42: 3, 52: 3, 57: 4, 58: 9}
 ## Colour goals are named by shape: the shape of a stone stays the same in every theme and colour-blind mode.
 const SHAPE_NAMES := ["circle", "diamond", "square", "triangle", "hexagon", "star"]
 
@@ -46,18 +46,23 @@ static func get_level(number: int) -> Dictionary:
 	return {"id": number, "seed": 7000 + number * 31, "cfg": cfg, "goal": goal}
 
 
-static func goal_met(level: Dictionary, game: PulseGame) -> bool:
+## How far the goal is, in the unit of its value.
+static func progress(level: Dictionary, game: PulseGame) -> int:
 	var goal: Dictionary = level["goal"]
 	match goal["type"]:
 		"score":
-			return game.score >= int(goal["value"])
+			return game.score
 		"chain":
-			return game.best_chain >= int(goal["value"])
+			return game.best_chain
 		"color":
-			return game.cleared_by_color[int(goal["color"])] >= int(goal["value"])
+			return game.cleared_by_color[int(goal["color"])]
 		"cleared":
-			return game.total_cleared >= int(goal["value"])
-	return false
+			return game.total_cleared
+	return 0
+
+
+static func goal_met(level: Dictionary, game: PulseGame) -> bool:
+	return progress(level, game) >= int(level["goal"]["value"])
 
 
 static func describe(level: Dictionary) -> String:

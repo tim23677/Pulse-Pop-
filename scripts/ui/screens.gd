@@ -9,6 +9,8 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 			return challenges(main)
 		"bosses":
 			return bosses(main)
+		"events":
+			return events(main)
 		"profile":
 			return profile(main)
 		"achievements":
@@ -20,7 +22,7 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 		"leaderboards":
 			return leaderboards(main)
 		"shop":
-			return shop(main)
+			return cosmetics(main)
 		"help":
 			return help(main)
 		"rewards":
@@ -179,7 +181,7 @@ static func menu(main: Control) -> Control:
 	root.add_child(row2)
 	for group in [
 		[["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"]],
-		[["SETTINGS", "settings"], ["INFO", "about"]]
+		[["EVENTS", "events"], ["SETTINGS", "settings"], ["INFO", "about"]]
 	]:
 		var row3 := UIKit.hbox(16)
 		for entry in group:
@@ -201,13 +203,23 @@ static func challenges(main: Control) -> Control:
 	p[1].add_child(
 		UIKit.lbl(Loc.t("%d / %d completed") % [won, Challenges.COUNT], 34, Color(1, 1, 1, 0.7))
 	)
-	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p[1].add_child(grid)
+	var grid: GridContainer = null
 	for n in range(1, Challenges.COUNT + 1):
+		if (n - 1) % 10 == 0:
+			var earned := 0
+			for k in range(n, n + 10):
+				earned += int(Save.data["challenges"].get(str(k), 0))
+			p[1].add_child(
+				UIKit.lbl(
+					Loc.t("Chapter %d   %d / 30 stars") % [(n - 1) / 10 + 1, earned], 34, Color.WHITE
+				)
+			)
+			grid = GridContainer.new()
+			grid.columns = 5
+			grid.add_theme_constant_override("h_separation", 14)
+			grid.add_theme_constant_override("v_separation", 14)
+			grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			p[1].add_child(grid)
 		var stars := int(Save.data["challenges"].get(str(n), 0))
 		var col := Color("b266ff") if stars == 0 else Color("ffd34d")
 		var b := UIKit.btn(
@@ -251,6 +263,49 @@ static func bosses(main: Control) -> Control:
 				90,
 				34,
 				main.start_game.bind("boss", {"level": n})
+			)
+		)
+		c.add_child(UIKit.pad(v, 16))
+		p[1].add_child(c)
+	return p[0]
+
+
+# ---- events --------------------------------------------------------------------------------------
+
+
+static func events(main: Control) -> Control:
+	var p := page(main, "Events")
+	var day := Progression.effective_day(Save.data, SaveStore.day_number())
+	for i in Events.KINDS.size():
+		var kind: String = Events.KINDS[i]
+		var level := Events.current(kind, day)
+		var reward: Dictionary = Events.REWARDS[kind]
+		var stars := int(Save.data["events"].get(level["id"], 0))
+		var c := UIKit.card()
+		var v := UIKit.vbox(8)
+		v.add_child(
+			UIKit.lbl(
+				Loc.t("WEEKLY EVENT" if kind == "weekly" else "BOSS EVENT"), 28, Color(1, 1, 1, 0.6)
+			)
+		)
+		v.add_child(UIKit.lbl(String(level["name"]), 44, Color("ffb938")))
+		v.add_child(UIKit.lbl(Events.describe(level), 30, Color(1, 1, 1, 0.8)))
+		var status: String = (
+			Loc.t("Reward claimed") + "  " + "*".repeat(stars)
+			if Save.data["events"].has(level["id"])
+			else Loc.t("Reward: %d coins") % int(reward["coins"])
+		)
+		v.add_child(UIKit.lbl(status, 32, Color(1, 0.85, 0.3)))
+		v.add_child(
+			UIKit.lbl(Loc.t("%d days left") % Events.days_left(kind, day), 28, Color(1, 1, 1, 0.6))
+		)
+		v.add_child(
+			UIKit.btn(
+				"PLAY",
+				Color("ffb938"),
+				100,
+				38,
+				main.start_game.bind("event", {"level": i + 1, "day": Events.period(kind, day)})
 			)
 		)
 		c.add_child(UIKit.pad(v, 16))
@@ -595,6 +650,20 @@ static func cosmetics(main: Control) -> Control:
 		p[1].add_child(UIKit.lbl(Cosmetics.CATEGORY_NAMES[cat], 40, Color.WHITE))
 		for id in Cosmetics.items_in(cat):
 			p[1].add_child(_cosmetic_row(main, id))
+	var history: Array = Save.data["inventory"]["history"]
+	if not history.is_empty():
+		p[1].add_child(UIKit.lbl("Purchase history", 40, Color.WHITE))
+		for k in mini(history.size(), 20):
+			var entry: Dictionary = history[history.size() - 1 - k]
+			var date := Time.get_date_string_from_unix_time(int(entry["day"]) * 86400)
+			p[1].add_child(
+				UIKit.lbl(
+					"%s   %s   %s"
+					% [date, Loc.t(String(Cosmetics.item(entry["id"])["name"])), Loc.t("%d coins") % int(entry["price"])],
+					28,
+					Color(1, 1, 1, 0.7)
+				)
+			)
 	return p[0]
 
 
@@ -629,7 +698,7 @@ static func _cosmetic_row(main: Control, id: String) -> Control:
 					armed[0] = true
 					b.text = Loc.t("Tap again to buy for %d coins") % int(it["price"])
 					return
-				var r := Inventory.buy(Save.data, id)
+				var r := Inventory.buy(Save.data, id, SaveStore.day_number())
 				if r["ok"]:
 					Save.equip(id)
 				main.show_screen("cosmetics")
@@ -757,16 +826,4 @@ static func settings(main: Control) -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		links.add_child(b)
 	p[1].add_child(links)
-	return p[0]
-
-
-static func shop(main: Control) -> Control:
-	var p := page(main, "Shop")
-	p[1].add_child(
-		UIKit.lbl(
-			"Pulse Pop is free to play. This version contains no purchases and no ads.",
-			34,
-			Color(1, 1, 1, 0.8)
-		)
-	)
 	return p[0]

@@ -55,6 +55,7 @@ func _init() -> void:
 	SuiteServices.new().run(self)
 	SuiteOnline.new().run(self)
 	SuiteChallenges.new().run(self)
+	SuiteEvents.new().run(self)
 	test_greedy_bot_on_challenges()
 	print("")
 	print(

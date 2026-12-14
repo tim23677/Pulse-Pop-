@@ -29,7 +29,7 @@ const LIST: Array = [
 	["challenge_1", "Challenger", "Win a challenge.", "challenges_won", 1],
 	["challenge_10", "Challenge Seeker", "Win 10 challenges.", "challenges_won", 10],
 	["challenge_25", "Challenge Hunter", "Win 25 challenges.", "challenges_won", 25],
-	["challenge_50", "Perfect Challenge", "Win all 50 challenges.", "challenges_won", 50],
+	["challenge_50", "Perfect Challenge", "Win 50 challenges.", "challenges_won", 50],
 	["clean_slate", "Clean Slate", "Clear the whole board.", "perfect_total", 1],
 	[
 		"endless_50",

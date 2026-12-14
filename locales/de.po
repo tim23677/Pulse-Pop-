@@ -35,8 +35,14 @@ msgstr "%d / %d besiegt"
 msgid "%d / %d unlocked"
 msgstr "%d / %d freigeschaltet"
 
+msgid "%d coins"
+msgstr "%d Münzen"
+
 msgid "%d days ago"
 msgstr "vor %d Tagen"
+
+msgid "%d days left"
+msgstr "noch %d Tage"
 
 msgid "%d min"
 msgstr "%d Min."
@@ -122,6 +128,9 @@ msgstr "BESTE KETTE x%d"
 msgid "BOSS DEFEATED"
 msgstr "BOSS BESIEGT"
 
+msgid "BOSS EVENT"
+msgstr "BOSS-EVENT"
+
 msgid "BOSSES"
 msgstr "BOSSE"
 
@@ -136,6 +145,9 @@ msgstr "Beste Tagesserie"
 
 msgid "Bomb"
 msgstr "Bombe"
+
+msgid "Bomb Week"
+msgstr "Bombenwoche"
 
 msgid "Bomb stones"
 msgstr "Bombensteine"
@@ -196,6 +208,9 @@ msgstr "Aufgaben geschafft"
 
 msgid "Changes colour after every pulse."
 msgstr "Wechselt nach jedem Pulse die Farbe."
+
+msgid "Chapter %d   %d / 30 stars"
+msgstr "Kapitel %d   %d / 30 Sterne"
 
 msgid "Claim %d season rewards"
 msgstr "%d Saisonbelohnungen abholen"
@@ -329,6 +344,12 @@ msgstr "Treibende Kugeln"
 msgid "ENDLESS"
 msgstr "ENDLOS"
 
+msgid "EVENT COMPLETE"
+msgstr "EVENT GESCHAFFT"
+
+msgid "EVENTS"
+msgstr "EVENTS"
+
 msgid "Each popped cell pulls its direct neighbours in. New groups pop as the next chain level. A chain of 2 or 3 gives 1 pulse back, a chain of 4 or more gives 2."
 msgstr "Jedes gepoppte Feld zieht seine direkten Nachbarn nach. Neue Gruppen poppen als nächste Kettenstufe. Eine Kette von 2 oder 3 gibt 1 Pulse zurück, eine Kette ab 4 gibt 2."
 
@@ -358,6 +379,12 @@ msgstr "Endlos, Rekord"
 
 msgid "English"
 msgstr "English"
+
+msgid "Event reward: %d coins"
+msgstr "Event-Belohnung: %d Münzen"
+
+msgid "Events"
+msgstr "Events"
 
 msgid "Every popped cell pulls its neighbours in. If that makes a new group, it pops too. Chains multiply points and give pulses back."
 msgstr "Jedes gepoppte Feld zieht seine Nachbarn nach. Entsteht dadurch eine neue Gruppe, poppt auch sie. Ketten vervielfachen die Punkte und geben Pulse zurück."
@@ -416,6 +443,9 @@ msgstr "Frost"
 msgid "Frost Burst"
 msgstr "Froststoß"
 
+msgid "Frost Days"
+msgstr "Frosttage"
+
 msgid "Frost Dust"
 msgstr "Froststaub"
 
@@ -427,6 +457,9 @@ msgstr "Frostring"
 
 msgid "GAME OVER"
 msgstr "SPIEL VORBEI"
+
+msgid "GREAT PULSE!"
+msgstr "STARKER PULS!"
 
 msgid "Gives 1 pulse back and, in Time Attack, 3 seconds."
 msgstr "Gibt 1 Pulse zurück und im Zeitrennen 3 Sekunden."
@@ -488,6 +521,9 @@ msgstr "Große Schrift"
 msgid "Level %d"
 msgstr "Level %d"
 
+msgid "Long Wave"
+msgstr "Lange Welle"
+
 msgid "Longest run"
 msgstr "Längste Runde"
 
@@ -502,6 +538,9 @@ msgstr "MULTIPLIKATOR +1"
 
 msgid "Magnet"
 msgstr "Magnet"
+
+msgid "Many bombs on the board."
+msgstr "Viele Bomben auf dem Brett."
 
 msgid "Many special stones, few pulses."
 msgstr "Viele Spezialsteine, wenige Pulse."
@@ -586,6 +625,9 @@ msgstr "Ein Brett für alle, pro Tag zählt ein Versuch."
 
 msgid "One tap. One pulse. A chain reaction."
 msgstr "Ein Tipp. Ein Pulse. Eine Kettenreaktion."
+
+msgid "Only 3 colours and 10 pulses."
+msgstr "Nur 3 Farben und 10 Pulse."
 
 msgid "Only 3 colours, but each pulse is precious."
 msgstr "Nur 3 Farben, aber jeder Pulse zählt."
@@ -719,6 +761,9 @@ msgstr "Profil"
 msgid "Profile frames"
 msgstr "Profilrahmen"
 
+msgid "Progress: %d / %d"
+msgstr "Fortschritt: %d / %d"
+
 msgid "Pulls every stone within 2 cells towards the empty cells it leaves behind."
 msgstr "Zieht jeden Stein im Umkreis von 2 Feldern in die leeren Felder, die er hinterlässt."
 
@@ -745,6 +790,12 @@ msgstr "Abgefeuerte Pulse"
 
 msgid "Pulses only reach 2 cells."
 msgstr "Pulse reichen nur 2 Felder weit."
+
+msgid "Pulses reach 6 cells."
+msgstr "Pulse reichen 6 Felder weit."
+
+msgid "Purchase history"
+msgstr "Kaufverlauf"
 
 msgid "Purple"
 msgstr "Lila"
@@ -809,6 +860,12 @@ msgstr "Gesamten Fortschritt löschen"
 msgid "Result copied to clipboard"
 msgstr "Ergebnis in die Zwischenablage kopiert"
 
+msgid "Reward claimed"
+msgstr "Belohnung erhalten"
+
+msgid "Reward: %d coins"
+msgstr "Belohnung: %d Münzen"
+
 msgid "Rewards"
 msgstr "Belohnungen"
 
@@ -841,6 +898,9 @@ msgstr "ERGEBNIS TEILEN"
 
 msgid "SKIP"
 msgstr "ÜBERSPRINGEN"
+
+msgid "STAGE %d"
+msgstr "STUFE %d"
 
 msgid "START PLAYING"
 msgstr "LOS GEHT'S"
@@ -1016,6 +1076,9 @@ msgstr "Diese Version erfasst, überträgt oder teilt keine personenbezogenen Da
 msgid "Thousand Pulses"
 msgstr "Tausend Pulse"
 
+msgid "Three Colours"
+msgstr "Drei Farben"
+
 msgid "Three or more connected stones of the same colour pop. Score is 10 x n x (n - 2) x chain level for n stones."
 msgstr "Drei oder mehr verbundene Steine derselben Farbe poppen. Die Punkte sind 10 x n x (n - 2) x Kettenstufe bei n Steinen."
 
@@ -1039,6 +1102,9 @@ msgstr "Zeitrennen"
 
 msgid "Time Attack best"
 msgstr "Zeitrennen, Rekord"
+
+msgid "Time and freeze stones appear often."
+msgstr "Zeit- und Froststeine erscheinen häufig."
 
 msgid "Today"
 msgstr "Heute"
@@ -1094,6 +1160,9 @@ msgstr "Vibration"
 msgid "WATCH BEST RUN"
 msgstr "BESTE RUNDE ANSEHEN"
 
+msgid "WEEKLY EVENT"
+msgstr "WOCHEN-EVENT"
+
 msgid "Week of Pulses"
 msgstr "Woche der Pulse"
 
@@ -1115,11 +1184,11 @@ msgstr "Schaffe 25 Aufgaben."
 msgid "Win 3 challenges"
 msgstr "Schaffe 3 Aufgaben"
 
+msgid "Win 50 challenges."
+msgstr "Schaffe 50 Aufgaben."
+
 msgid "Win a challenge."
 msgstr "Schaffe eine Aufgabe."
-
-msgid "Win all 50 challenges."
-msgstr "Schaffe alle 50 Aufgaben."
 
 msgid "Yellow"
 msgstr "Gelb"

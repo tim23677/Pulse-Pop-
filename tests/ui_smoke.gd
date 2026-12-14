@@ -27,6 +27,7 @@ func _ready() -> void:
 	for screen_name in [
 		"challenges",
 		"bosses",
+		"events",
 		"profile",
 		"achievements",
 		"cosmetics",
@@ -365,6 +366,29 @@ func _regression_checks(main_scene: Control) -> void:
 	main_scene.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await frames(3)
 	check(bool(Save.setting("tutorial_done")), "back leaves the tutorial for good")
+	# both events start, show their progress and keep their period when restarted
+	for kind in Events.KINDS.size():
+		Save.data["resume"] = {}
+		var number := Events.period(Events.KINDS[kind], SaveStore.day_number())
+		main_scene.start_game("event", {"level": kind + 1, "day": number})
+		await frames(3)
+		gs = main_scene.current
+		check(gs.goal_label.text.contains("/"), "event %d shows its progress" % kind)
+		var board_before := gs.game.grid.duplicate()
+		var em: Vector2i = gs.game.valid_pulses()[0]
+		gs._on_tap(em.x, em.y)
+		await _settle(gs)
+		gs._save_and_leave()
+		await frames(3)
+		Screens._resume_round(main_scene)
+		await frames(3)
+		gs = main_scene.current
+		check(gs.mode == "event" and gs.game.pulses_used == 1, "event %d resumes" % kind)
+		gs._pause()
+		_find_button(gs, "RESTART").pressed.emit()
+		await frames(3)
+		gs = main_scene.current
+		check(gs.game.grid == board_before, "event %d restarts on the same board" % kind)
 	# Zen never runs out of pulses, so the player must be able to end a round and keep the score
 	Save.data["resume"] = {}
 	Save.data["highscores"]["zen"] = 0
@@ -427,7 +451,7 @@ func _layout_checks(main_scene: Control) -> void:
 			CosmeticFx.text_scale = scale
 			for screen_name in [
 				"menu", "settings", "help", "profile", "achievements", "cosmetics", "rewards",
-				"challenges", "bosses", "leaderboards", "shop", "about", "privacy", "support",
+				"challenges", "bosses", "events", "leaderboards", "shop", "about", "privacy", "support",
 				"tutorial", "classic", "zen"
 			]:
 				match screen_name:

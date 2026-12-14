@@ -49,6 +49,9 @@ func run(t: Object) -> void:
 		texts.append(st["text"])
 	for mode in GameModes.INFO:
 		texts.append(GameModes.INFO[mode])
+	for event in Events.WEEKLY:
+		texts.append(event["name"])
+		texts.append(event["rule"])
 	for c in Challenges.SHAPE_NAMES:
 		texts.append(c)
 	for text in texts:
