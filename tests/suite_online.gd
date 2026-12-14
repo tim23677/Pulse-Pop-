@@ -19,6 +19,8 @@ class MockTransport:
 	var server_payload: Dictionary = {}
 	var requests: Array = []
 	var issued := 0
+	## Number of save_cloud calls that another device gets in ahead of.
+	var conflicts := 0
 	var valid_token := ""
 	var refresh_reply: Dictionary = {}
 	var delete_status := 204
@@ -77,6 +79,9 @@ class MockTransport:
 				"status": 200, "body": [{"revision": server_revision, "payload": server_payload}]
 			}
 		if url.ends_with("/rpc/save_cloud"):
+			if conflicts > 0:
+				conflicts -= 1
+				server_revision += 1
 			if int(body["expected_revision"]) != server_revision:
 				return {"status": 400, "body": {"message": "revision_conflict"}}
 			server_revision += 1
@@ -295,6 +300,27 @@ func _session_tests(t: Object) -> void:
 		dead["reason"] == "session_expired" and not again.signed_in(), "dead session is cleared"
 	)
 	t.check(not FileAccess.file_exists(SESSION), "dead session file removed")
+	# two requests that both find the token expired share one renewal
+	await again.sign_in_anonymously()
+	again.expires_at = 1
+	var seen := tr.requests.size()
+	var answers: Array = []
+	var ask := func() -> void: answers.append(await again.download_save())
+	tr.refresh_reply = {}
+	tr.hold = true
+	ask.call()
+	ask.call()
+	tr.hold = false
+	for i in 4:
+		tr.release.emit()
+	var renewals := tr.requests.slice(seen).filter(
+		func(r: Dictionary) -> bool: return String(r["url"]).contains("grant_type=refresh_token")
+	)
+	t.check(renewals.size() == 1, "one renewal for two requests (%d sent)" % renewals.size())
+	t.check(
+		answers.size() == 2 and answers[0]["ok"] and answers[1]["ok"],
+		"both requests succeed after the shared renewal"
+	)
 
 
 func _sync_tests(t: Object) -> void:
@@ -359,6 +385,13 @@ func _sync_tests(t: Object) -> void:
 		"offline: local data untouched"
 	)
 	tr.reachable = true
+	tr.conflicts = 1
+	var raced: Dictionary = await s.sync(local, s.save_revision)
+	t.check(raced["ok"] and raced["merged"], "a conflict is retried once")
+	tr.conflicts = 2
+	raced = await s.sync(local, s.save_revision)
+	t.check(not raced["ok"] and raced["reason"] == "conflict", "a second conflict is reported")
+	tr.conflicts = 0
 	var up: Dictionary = await s.upload_save(local, 99)
 	t.check(not up["ok"] and up["reason"] == "conflict", "wrong expected revision reports conflict")
 	var store := SaveStore.new()

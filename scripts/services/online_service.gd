@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Sign-in state or the running operation changed.
 signal changed
+## A token renewal finished; other requests waiting for it receive the same answer.
+signal _refreshed(result: Dictionary)
 
 const CONFIG_PATH := "user://online_config.json"
 const SESSION_PATH := "user://online_session.json"
@@ -129,6 +131,7 @@ var expires_at := 0
 var save_revision := 0
 ## True while a sign-in, sync, submission, sign-out or deletion is running. A second one is refused.
 var busy := false
+var _refreshing := false
 
 
 ## The one instance the game uses, with the real transport. It makes no request by itself.
@@ -304,7 +307,19 @@ static func _reason(r: Dictionary) -> String:
 	return "rejected"
 
 
+## Only one renewal runs at a time: the server rotates the refresh token, so a second request with the old one
+## would fail and could end the session.
 func refresh_session() -> Dictionary:
+	if _refreshing:
+		return await _refreshed
+	_refreshing = true
+	var result: Dictionary = await _renew()
+	_refreshing = false
+	_refreshed.emit(result)
+	return result
+
+
+func _renew() -> Dictionary:
 	if not configured() or refresh_token == "":
 		return {"ok": false, "reason": "not_signed_in"}
 	var r: Dictionary = await _send(
@@ -552,24 +567,33 @@ func upload_save(data: Dictionary, expected_revision: int) -> Dictionary:
 ## damaged or reset local file cannot destroy it. Settings, unfinished rounds and purchases stay local.
 ## Returns {"ok", "data", "revision", "merged"}; on failure `data` is the unchanged local save. "merged" is true
 ## when another device had written since `known_revision`. The caller stores `data`, then calls
-## remember_revision(revision), or uses apply_sync() which does both.
+## remember_revision(revision), or uses apply_sync() which does both. If another device writes between
+## download and upload, the whole exchange is repeated once.
 func sync(local: Dictionary, known_revision: int = -1) -> Dictionary:
 	var known := save_revision if known_revision < 0 else known_revision
 	var failed := {"ok": false, "reason": "busy", "data": local, "revision": known, "merged": false}
 	if busy:
 		return failed
 	_begin()
+	var result: Dictionary = await _sync_once(local, known, failed)
+	if not result["ok"] and result["reason"] == "conflict":
+		result = await _sync_once(local, known, failed)
+	return _end(result)
+
+
+func _sync_once(local: Dictionary, known: int, failure: Dictionary) -> Dictionary:
+	var failed := failure.duplicate()
 	var remote: Dictionary = await download_save()
 	if not remote["ok"]:
 		failed["reason"] = remote["reason"]
-		return _end(failed)
+		return failed
 	var data := local
 	var payload: Dictionary = remote["payload"]
 	if not payload.is_empty():
 		var version: Variant = payload.get("version", 1)
 		if _is_number(version) and int(version) > SaveStore.FORMAT_VERSION:
 			failed["reason"] = "newer_version"
-			return _end(failed)
+			return failed
 		var probe := SaveStore.default_data()
 		SaveStore._merge_into(probe, payload)
 		SaveStore._migrate(probe)
@@ -581,9 +605,9 @@ func sync(local: Dictionary, known_revision: int = -1) -> Dictionary:
 	var up: Dictionary = await upload_save(data, int(remote["revision"]))
 	if not up["ok"]:
 		failed["reason"] = up["reason"]
-		return _end(failed)
+		return failed
 	var merged := not payload.is_empty() and int(remote["revision"]) != known
-	return _end({"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged})
+	return {"ok": true, "data": data, "revision": int(up["revision"]), "merged": merged}
 
 
 ## Writes a sync result into the save store. `before` is JSON.stringify of the data that was handed to sync().
