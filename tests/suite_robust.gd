@@ -279,7 +279,7 @@ func _new_modes(t: Object) -> void:
 		"pulse statistics are stored"
 	)
 	var long_taps: Array = []
-	for i in 500:
+	for i in SaveStore.MAX_REPLAY_TAPS + 1:
 		long_taps.append(1)
 	var run2 := base.duplicate()
 	run2["mode"] = "classic"
