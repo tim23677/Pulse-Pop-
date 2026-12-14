@@ -17,7 +17,10 @@ func run(t: Object) -> void:
 			var v := CosmeticFx.visual(id)
 			if v.is_empty() or String(v["cat"]) != cat:
 				missing.append(id)
-	t.check(missing.is_empty(), "every cosmetic has a visual description (%s)" % str(missing.slice(0, 6)))
+	t.check(
+		missing.is_empty(),
+		"every cosmetic has a visual description (%s)" % str(missing.slice(0, 6))
+	)
 	for shape in ["circle", "star"]:
 		var tex := CosmeticFx.particle_texture(shape)
 		t.check(tex != null and tex.get_width() == 32, "particle texture '%s' is generated" % shape)

@@ -8,6 +8,7 @@ var current: Control
 
 func _ready() -> void:
 	Loc.apply(String(Save.setting("language")))
+	CosmeticFx.apply_settings(Save.data["settings"])
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg = BackgroundFx.new()
 	add_child(bg)

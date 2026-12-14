@@ -79,6 +79,11 @@ static func menu(main: Control) -> Control:
 
 	var lv: int = Save.level()
 	var top := UIKit.hbox(16)
+	var badge := FrameBadge.new()
+	badge.setup(
+		String(Save.equipped("frame")), str(lv), accent, 110.0, not CosmeticFx.reduce_motion
+	)
+	top.add_child(badge)
 	var lv_label := UIKit.lbl(Loc.t("LEVEL %d") % lv, 34, Color(1, 1, 1, 0.8))
 	lv_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	lv_label.custom_minimum_size = Vector2(230, 0)
@@ -253,6 +258,17 @@ static func profile(main: Control) -> Control:
 	var s: Dictionary = Save.data["stats"]
 	var c := UIKit.card()
 	var inner := UIKit.vbox(14)
+	var pbadge := FrameBadge.new()
+	pbadge.setup(
+		String(Save.equipped("frame")),
+		str(Save.level()),
+		accent,
+		190.0,
+		not CosmeticFx.reduce_motion
+	)
+	var pcenter := CenterContainer.new()
+	pcenter.add_child(pbadge)
+	inner.add_child(pcenter)
 	inner.add_child(UIKit.lbl(Loc.t("LEVEL %d") % Save.level(), 72, accent))
 	inner.add_child(UIKit.bar(Save.level_progress(), accent, 28))
 	var next_xp := SaveStore.xp_for_level(Save.level() + 1)
@@ -585,6 +601,7 @@ static func _cosmetic_row(main: Control, id: String) -> Control:
 	var b := UIKit.btn(
 		label, col if st == "owned" or st == "buyable" else Color(1, 1, 1, 0.3), 90, 32
 	)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = st == "locked_level" or st == "season"
 	var armed := [false]
 	b.pressed.connect(
@@ -602,7 +619,12 @@ static func _cosmetic_row(main: Control, id: String) -> Control:
 					Save.equip(id)
 				main.show_screen("cosmetics")
 	)
-	return b
+	var row := UIKit.hbox(14)
+	var pv := CosmeticPreview.new()
+	pv.setup(id, 90.0)
+	row.add_child(pv)
+	row.add_child(b)
+	return row
 
 
 static func settings(main: Control) -> Control:
@@ -646,6 +668,45 @@ static func settings(main: Control) -> Control:
 				refresh.call()
 		)
 		p[1].add_child(b)
+	for entry in [
+		["Colour-blind mode", "colorblind"],
+		["High contrast", "high_contrast"],
+		["Reduce motion", "reduce_motion"]
+	]:
+		var akey: String = entry[1]
+		var ab := UIKit.btn("", accent, 110, 34)
+		var arefresh := func() -> void:
+			ab.text = (
+				"%s:  %s"
+				% [
+					Loc.t(String(entry[0])),
+					Loc.t("ON") if bool(Save.setting(akey)) else Loc.t("OFF")
+				]
+			)
+		arefresh.call()
+		ab.pressed.connect(
+			func() -> void:
+				Save.set_setting(akey, not bool(Save.setting(akey)))
+				CosmeticFx.apply_settings(Save.data["settings"])
+				arefresh.call()
+		)
+		p[1].add_child(ab)
+	var ts := UIKit.btn("", accent, 110, 34)
+	var ts_refresh := func() -> void:
+		ts.text = "%s:  %d%%" % [Loc.t("Large text"), int(CosmeticFx.text_scale * 100.0)]
+	ts_refresh.call()
+	ts.pressed.connect(
+		func() -> void:
+			var nxt := (
+				1.0
+				if CosmeticFx.text_scale >= 1.25
+				else (CosmeticFx.text_scale + 0.125 if CosmeticFx.text_scale >= 1.0 else 1.0)
+			)
+			Save.set_setting("text_scale", nxt)
+			CosmeticFx.apply_settings(Save.data["settings"])
+			main.show_screen("settings")
+	)
+	p[1].add_child(ts)
 	var lang := UIKit.btn("", accent, 110, 34)
 	var lang_refresh := func() -> void:
 		lang.text = (

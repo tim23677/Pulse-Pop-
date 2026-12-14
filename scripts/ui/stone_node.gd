@@ -8,6 +8,7 @@ var radius := 40.0
 var low_fx := false
 var cell := -1
 var kind := 0
+var skin := "classic"
 var _t := 0.0
 
 
@@ -69,7 +70,11 @@ static func shape_points(kind: int, r: float) -> PackedVector2Array:
 
 
 func _draw() -> void:
-	if not low_fx:
+	var style := String(CosmeticFx.visual(skin).get("style", "glow"))
+	if style == "flat":
+		_draw_flat()
+		return
+	if not low_fx and style != "crystal":
 		draw_circle(Vector2.ZERO, radius * 1.45, Color(color, 0.10))
 		draw_circle(Vector2.ZERO, radius * 1.22, Color(color, 0.16))
 	var pts := shape_points(color_index, radius)
@@ -84,9 +89,38 @@ func _draw() -> void:
 	draw_colored_polygon(core, color.lightened(0.55))
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, color.lightened(0.25), 3.0, true)
+	draw_polyline(
+		closed,
+		Color.WHITE if CosmeticFx.high_contrast else color.lightened(0.25),
+		6.0 if CosmeticFx.high_contrast else 3.0,
+		true
+	)
+	if style == "crystal":
+		for i in pts.size():
+			draw_line(Vector2.ZERO, pts[i] * 0.8, Color(1, 1, 1, 0.28), 1.5, true)
+		draw_colored_polygon(
+			PackedVector2Array([pts[0] * 0.8, pts[pts.size() / 3] * 0.8, Vector2.ZERO]),
+			Color(1, 1, 1, 0.22)
+		)
 	if kind != 0:
 		draw_arc(Vector2.ZERO, radius * 1.1, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 2.5, true)
+		_draw_special()
+
+
+## Flat skin: one solid shape with a thin outline, no halo, no inner glow.
+func _draw_flat() -> void:
+	var pts := shape_points(color_index, radius)
+	draw_colored_polygon(pts, color)
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	draw_polyline(
+		closed,
+		Color.WHITE if CosmeticFx.high_contrast else color.darkened(0.45),
+		6.0 if CosmeticFx.high_contrast else 4.0,
+		true
+	)
+	if kind != 0:
+		draw_arc(Vector2.ZERO, radius * 1.1, 0.0, TAU, 32, Color(1, 1, 1, 0.7), 2.5, true)
 		_draw_special()
 
 

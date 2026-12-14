@@ -50,6 +50,7 @@ func _init() -> void:
 	SuiteSave.new().run(self)
 	SuiteRobust.new().run(self)
 	SuiteLoc.new().run(self)
+	SuiteCosmetics.new().run(self)
 	SuiteTutorial.new().run(self)
 	SuiteServices.new().run(self)
 	SuiteOnline.new().run(self)

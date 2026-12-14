@@ -29,7 +29,36 @@ const SEASON_TINTS := {
 }
 const SEASON_SHAPES := {"a": "star", "b": "circle", "c": "square", "d": "star"}
 
+## Colour-blind safe palette (Okabe-Ito), used instead of the theme colours when the setting is on.
+const COLORBLIND_COLORS := [
+	Color("56b4e9"),
+	Color("cc79a7"),
+	Color("e69f00"),
+	Color("0072b2"),
+	Color("f0e442"),
+	Color("009e73")
+]
+
+## Accessibility flags, applied from the settings by CosmeticFx.apply_settings().
+static var colorblind := false
+static var high_contrast := false
+static var reduce_motion := false
+static var text_scale := 1.0
 static var _textures: Dictionary = {}
+
+
+static func apply_settings(settings: Dictionary) -> void:
+	colorblind = bool(settings.get("colorblind", false))
+	high_contrast = bool(settings.get("high_contrast", false))
+	reduce_motion = bool(settings.get("reduce_motion", false))
+	var ts: Variant = settings.get("text_scale", 1.0)
+	text_scale = clampf(float(ts), 0.8, 1.5) if typeof(ts) in [TYPE_INT, TYPE_FLOAT] else 1.0
+
+
+static func stone_tint(theme_id: String, color_index: int) -> Color:
+	if colorblind:
+		return COLORBLIND_COLORS[color_index % COLORBLIND_COLORS.size()]
+	return Cosmetics.stone_color(theme_id, color_index)
 
 
 ## Visual description of an item id (including the season items), or an empty dictionary.
@@ -84,8 +113,8 @@ static func particle_texture(shape: String) -> Texture2D:
 static func draw_background(
 	ci: CanvasItem, area: Vector2, bg_id: String, theme: Dictionary, t: float, low: bool
 ) -> void:
-	var top: Color = theme["bg2"]
-	var bottom: Color = theme["bg"]
+	var top: Color = theme["bg2"] if not high_contrast else Color(0.02, 0.02, 0.04)
+	var bottom: Color = theme["bg"] if not high_contrast else Color(0, 0, 0)
 	var pts := PackedVector2Array([Vector2.ZERO, Vector2(area.x, 0), area, Vector2(0, area.y)])
 	ci.draw_polygon(pts, PackedColorArray([top, top, bottom, bottom]))
 	var acc: Color = theme["accent"]

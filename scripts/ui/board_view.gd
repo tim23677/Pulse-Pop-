@@ -9,6 +9,9 @@ const STEP := 0.16
 var game: PulseGame
 var theme_id := "neon"
 var pulse_fx := "classic_fx"
+var skin_id := "classic"
+var particle_id := "round"
+var combo_id := "classic_combo"
 var low_fx := false
 var busy := false
 var stones: Dictionary = {}
@@ -52,11 +55,12 @@ func _center(row: int, col: int) -> Vector2:
 
 
 func _tint(color_index: int) -> Color:
-	return Cosmetics.stone_color(theme_id, color_index)
+	return CosmeticFx.stone_tint(theme_id, color_index)
 
 
 func _make_stone(row: int, col: int, color_index: int, kind: int = 0) -> StoneNode:
 	var s := StoneNode.new()
+	s.skin = skin_id
 	s.setup(color_index, _tint(color_index), cs * 0.34, low_fx, kind)
 	s.position = _center(row, col)
 	layer.add_child(s)
@@ -298,12 +302,7 @@ func _clears(run: Array) -> void:
 		var mid := origin + sum / cells.size()
 		_float_text("+%d" % ev["points"], mid, tint.lightened(0.4), 1.0 + 0.1 * minf(chain, 6))
 		if chain >= 2:
-			_float_text(
-				"CHAIN x%d" % chain,
-				mid + Vector2(0, -cs * 0.6),
-				Color.WHITE,
-				1.1 + 0.1 * minf(chain, 6)
-			)
+			_combo_effect(mid, chain)
 	pitch = 1.0 + 0.09 * (chain - 1)
 	Sfx.play("pop", pitch)
 	if chain >= 2:
@@ -312,6 +311,48 @@ func _clears(run: Array) -> void:
 	if biggest >= 5 or chain >= 3:
 		_shake(6.0 + 3.0 * mini(chain, 4))
 	await get_tree().create_timer(STEP * 1.5).timeout
+
+
+## Chain announcement. The equipped combo effect changes how it looks.
+func _combo_effect(mid: Vector2, chain: int) -> void:
+	var scale_f := 1.1 + 0.1 * minf(chain, 6)
+	var cv := CosmeticFx.visual(combo_id)
+	var style := String(cv.get("style", "classic"))
+	var pos := mid + Vector2(0, -cs * 0.6)
+	var text := Loc.t("CHAIN x%d") % chain
+	match style:
+		"shock":
+			_float_text(text, pos, Color(1, 0.95, 0.6), scale_f)
+			if not low_fx:
+				var ring := RingFx.new()
+				ring.position = mid
+				ring.color = Color(1, 1, 1, 0.9)
+				ring.width = 8.0
+				add_child(ring)
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(ring, "radius", cs * (2.0 + chain), STEP * 3.0).set_ease(
+					Tween.EASE_OUT
+				)
+				tw.tween_property(ring, "modulate:a", 0.0, STEP * 3.0)
+				tw.chain().tween_callback(ring.queue_free)
+			_shake(8.0 + 2.0 * chain)
+		"rainbow":
+			_float_text(text, pos, CosmeticFx.rainbow(chain * 0.13), scale_f * 1.1)
+			if not low_fx:
+				for k in 3:
+					_float_text(
+						text,
+						pos + Vector2(0, cs * 0.1 * (k + 1)),
+						CosmeticFx.rainbow(chain * 0.13 + 0.2 * (k + 1)),
+						scale_f * 0.8
+					)
+		"burst":
+			var tint: Color = cv.get("tint", Color.WHITE)
+			_float_text(text, pos, tint.lightened(0.3), scale_f)
+			if not low_fx:
+				_burst(mid, tint, 24 + chain * 4)
+		_:
+			_float_text(text, pos, Color.WHITE, scale_f)
 
 
 func _blasts(run: Array) -> void:
@@ -439,6 +480,11 @@ func _burst(pos: Vector2, tint: Color, amount: int) -> void:
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray([tint.lightened(0.3), Color(tint, 0.0)])
 	p.color_ramp = grad
+	var pv := CosmeticFx.visual(particle_id)
+	p.texture = CosmeticFx.particle_texture(String(pv.get("shape", "circle")))
+	if pv.has("tint"):
+		var mix: Color = pv["tint"]
+		grad.colors = PackedColorArray([mix.lightened(0.2), Color(mix, 0.0)])
 	add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
