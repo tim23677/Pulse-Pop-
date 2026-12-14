@@ -168,18 +168,18 @@ static func menu(main: Control) -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row2.add_child(b)
 	root.add_child(row2)
-	var row3 := UIKit.hbox(16)
-	for entry in [
-		["REWARDS", "rewards"],
-		["LOOKS", "cosmetics"],
-		["HOW TO PLAY", "help"],
-		["SETTINGS", "settings"],
-		["INFO", "about"]
+	for group in [
+		[["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"]],
+		[["SETTINGS", "settings"], ["INFO", "about"]]
 	]:
-		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row3.add_child(b)
-	root.add_child(row3)
+		var row3 := UIKit.hbox(16)
+		for entry in group:
+			var b := UIKit.btn(
+				entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1])
+			)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row3.add_child(b)
+		root.add_child(row3)
 	return root
 
 
