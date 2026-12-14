@@ -17,12 +17,14 @@ func run(t: Object) -> void:
 
 func _definitions(t: Object) -> void:
 	for kind in Events.KINDS:
-		var now := Events.current(kind, DAY)
-		t.check(now == Events.current(kind, DAY), "%s event is deterministic" % kind)
-		var later := Events.current(kind, DAY + Events.days_left(kind, DAY))
+		# the seasonal event only exists at its time of year, so it is checked on a winter day
+		var day := DAY if kind != "seasonal" else int(Time.get_unix_time_from_datetime_string("2026-12-14") / 86400)
+		var now := Events.current(kind, day)
+		t.check(now == Events.current(kind, day), "%s event is deterministic" % kind)
+		var later := Events.current(kind, day + Events.days_left(kind, day))
 		t.check(later["id"] != now["id"], "%s event changes when its time is over" % kind)
 		t.check(
-			Events.current(kind, DAY + Events.days_left(kind, DAY) - 1)["id"] == now["id"],
+			Events.current(kind, day + Events.days_left(kind, day) - 1)["id"] == now["id"],
 			"%s event lasts until then" % kind
 		)
 	for number in Events.WEEKLY.size() + Bosses.COUNT:

@@ -22,6 +22,9 @@ var preview := Vector2i(-1, -1)
 var pressing := false
 var hint_cell := Vector2i(-1, -1)
 var show_moves := true
+## Also outline the later chain steps and name the points (setting, off by default).
+var show_chain := false
+var _preview_chain: Dictionary = {}
 var overlay_layer: Control
 var rejected := Vector2i(-1, -1)
 var reject_t := 0.0
@@ -159,7 +162,7 @@ func _draw_overlay() -> void:
 		overlay_layer.draw_arc(c, cs * 0.42, 0.0, TAU, 40, col, 6.0, true)
 		overlay_layer.draw_line(c - Vector2(half, half), c + Vector2(half, half), col, 6.0, true)
 		overlay_layer.draw_line(c - Vector2(half, -half), c + Vector2(half, -half), col, 6.0, true)
-	if not show_moves or game == null or preview.x < 0 or busy:
+	if not (show_moves or show_chain) or game == null or preview.x < 0 or busy:
 		return
 	if preview != _preview_key:
 		_preview_key = preview
@@ -167,6 +170,11 @@ func _draw_overlay() -> void:
 		if game.would_move(preview.x, preview.y):
 			_preview_move_list = game.preview_moves(preview.x, preview.y)
 		_preview_pop_list = PulsePreview.pops(game, preview.x, preview.y)
+		_preview_chain = PulsePreview.chain(game, preview.x, preview.y) if show_chain else {}
+	if show_chain:
+		_draw_chain_preview()
+	if not show_moves:
+		return
 	for mv in _preview_move_list:
 		var a := origin + _center(mv["from"].x, mv["from"].y)
 		var b := origin + _center(mv["to"].x, mv["to"].y)
@@ -191,6 +199,25 @@ func _draw_overlay() -> void:
 			5.0,
 			true
 		)
+
+
+## Later chain steps as numbered orange rings, and the expected chain and points above the board.
+func _draw_chain_preview() -> void:
+	var steps: Array = _preview_chain.get("steps", [])
+	var font := ThemeDB.fallback_font
+	var fs := int(cs * 0.3)
+	for level in range(1, steps.size()):
+		for cell in steps[level]:
+			var c := origin + _center(cell / PulseGame.SIZE, cell % PulseGame.SIZE)
+			overlay_layer.draw_arc(c, cs * 0.33, 0.0, TAU, 32, Color(1, 0.55, 0.2, 0.95), 4.0, true)
+			overlay_layer.draw_string(
+				font, c + Vector2(-fs * 0.3, fs * 0.35), str(level + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, fs
+			)
+	if int(_preview_chain.get("chain", 0)) > 0:
+		var text := Loc.t("CHAIN x%d") % int(_preview_chain["chain"]) + "  +%d" % int(_preview_chain["points"])
+		var at := Vector2(0, origin.y - cs * 0.2)
+		overlay_layer.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, 8, Color.BLACK)
+		overlay_layer.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(1, 0.9, 0.4))
 
 
 ## A tap that moves nothing: short red mark on that cell.
@@ -285,10 +312,8 @@ func play(events: Array) -> void:
 				_float_text(Loc.t("+%d PULSE") % run[0]["pulses"], size / 2.0, Color.WHITE, 1.0)
 			"time":
 				_float_text(Loc.t("TIME STONE"), size / 2.0, Color(0.5, 1, 0.8), 1.1)
-				Sfx.play("charge")
 			"freeze":
 				_float_text(Loc.t("FREEZE"), size / 2.0, Color(0.6, 0.9, 1), 1.1)
-				Sfx.play("recolor", 0.8, 0.5)
 			"perfect":
 				_float_text(
 					Loc.t("PERFECT CLEAR!"), size / 2.0 - Vector2(0, cs), Color(1, 0.9, 0.3), 1.4
@@ -354,6 +379,8 @@ func _moves(run: Array) -> void:
 		var pulled := false
 		for ev in run:
 			pulled = pulled or ev.has("magnet")
+			if ev.has("magnet") and not low_fx:
+				_special_effect(PulseGame.MAGNET, origin + _center(ev["magnet"].x, ev["magnet"].y))
 		Sfx.play("magnet" if pulled else "move", 1.0, 0.7)
 		await get_tree().create_timer(STEP).timeout
 
@@ -450,26 +477,22 @@ func _blasts(run: Array) -> void:
 		var kind: int = ev["kind"]
 		var center: Vector2i = ev["cell"]
 		var accent: Color = Cosmetics.theme(theme_id)["accent"]
+		var at := origin + _center(center.x, center.y)
+		Sfx.play(String(Sfx.SPECIAL_SOUNDS.get(kind, "pop")))
+		if not low_fx:
+			_special_effect(kind, at)
 		match kind:
 			PulseGame.MULT:
-				_float_text(
-					Loc.t("MULTIPLIER +1"),
-					origin + _center(center.x, center.y),
-					Color(1, 0.9, 0.3),
-					1.1
-				)
-				Sfx.play("mult")
+				_float_text(Loc.t("MULTIPLIER +1"), at, Color(1, 0.9, 0.3), 1.1)
 				continue
 			PulseGame.BOMB, PulseGame.NOVA:
-				Sfx.play("bomb")
 				Sfx.vibrate(60)
 				_shake(10.0)
 			PulseGame.BOLT_H, PulseGame.BOLT_V:
-				Sfx.play("bolt")
 				Sfx.vibrate(40)
 				_bolt_line(center, kind == PulseGame.BOLT_H, accent)
 		if not low_fx:
-			_flash(origin + _center(center.x, center.y), accent)
+			_flash(at, accent)
 		var cells: Array = ev["cells"]
 		for k in cells.size():
 			var cell: Vector2i = cells[k]
@@ -493,6 +516,18 @@ func _blasts(run: Array) -> void:
 				"+%d" % int(ev["points"]), origin + _center(center.x, center.y), Color.WHITE, 1.2
 			)
 	await get_tree().create_timer(STEP * 1.6).timeout
+
+
+func _special_effect(kind: int, pos: Vector2) -> void:
+	var fx := SpecialFx.new()
+	fx.kind = kind
+	fx.unit = cs
+	fx.position = pos
+	fx.z_index = 12
+	add_child(fx)
+	var tw := fx.create_tween()
+	tw.tween_property(fx, "progress", 1.0, STEP * 2.6)
+	tw.tween_callback(fx.queue_free)
 
 
 func _bolt_line(center: Vector2i, horizontal: bool, tint: Color) -> void:
@@ -531,10 +566,14 @@ func _recolors(run: Array) -> void:
 		var node: StoneNode = stones.get(PulseGame.cell_index(cell.x, cell.y))
 		if node != null:
 			node.setup(int(ev["color"]), _tint(int(ev["color"])), cs * 0.34, low_fx, node.kind)
+			if not low_fx:
+				_special_effect(
+					PulseGame.PRISM if ev.has("prism") else PulseGame.CHAMELEON, origin + _center(cell.x, cell.y)
+				)
 			var tw := create_tween()
 			tw.tween_property(node, "scale", Vector2(1.25, 1.25), 0.06)
 			tw.tween_property(node, "scale", Vector2.ONE, 0.1)
-	Sfx.play("recolor", 1.0, 0.5)
+	Sfx.play("prism" if run[0].has("prism") else "recolor", 1.0, 0.5)
 
 
 func _spawns(run: Array) -> void:

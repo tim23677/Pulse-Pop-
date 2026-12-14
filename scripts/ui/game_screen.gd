@@ -25,10 +25,16 @@ var day := 0
 var processing := false
 var undo_btn: Button
 var hint_btn: Button
+var ad_btn: Button
+var _ad_used := false
 var great_pulses := 0
 ## One entry per pulse that can still be undone: what it added outside the rules state.
 var _undo_extras: Array = []
 var replaying := false
+var replay_paused := false
+var replay_speed := 1.0
+var replay_index := 0
+var _replay_steps := 0
 var _last_tick := 0
 var run_id := 0
 ## Set as soon as the outcome is decided and recorded, which can be before the last animation ends.
@@ -165,16 +171,24 @@ func _build() -> void:
 	board.low_fx = bool(Save.setting("low_fx")) or bool(Save.setting("reduce_motion"))
 	root.add_child(board)
 	board.show_moves = bool(Save.setting("move_preview"))
+	board.show_chain = bool(Save.setting("chain_preview"))
 	board.bind(game)
 	board.cell_tapped.connect(_on_tap)
 
+	if replaying:
+		root.add_child(_replay_bar(accent))
 	var bar := UIKit.hbox(14)
+	bar.visible = not replaying
 	undo_btn = UIKit.btn("", Color(1, 1, 1, 0.8), 90, 36, _undo)
 	undo_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_btn = UIKit.btn("HINT", accent, 90, 36, _hint)
 	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(undo_btn)
 	bar.add_child(hint_btn)
+	if can_offer_rewarded_undo():
+		ad_btn = UIKit.btn("UNDO FOR AD", Color("ffb938"), 90, 30, _rewarded_undo)
+		ad_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.add_child(ad_btn)
 	root.add_child(bar)
 
 	if _has_goal():
@@ -212,11 +226,19 @@ func _goal_text() -> String:
 
 func _run_replay() -> void:
 	goal_label.text = Loc.t("REPLAY")
-	for t in opts["replay"]["taps"]:
-		await get_tree().create_timer(0.8).timeout
+	var taps: Array = opts["replay"]["taps"]
+	var waited := 0.0
+	while replay_index < taps.size():
+		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		var cell := int(t)
+		waited += get_process_delta_time() * replay_speed
+		if _replay_steps == 0 and (replay_paused or waited < 0.8):
+			continue
+		waited = 0.0
+		_replay_steps = maxi(0, _replay_steps - 1)
+		var cell := int(taps[replay_index])
+		replay_index += 1
 		if cell < 0:
 			if game.undo():
 				board.sync_all()
@@ -229,6 +251,35 @@ func _run_replay() -> void:
 				return
 			_update_hud()
 	goal_label.text = Loc.t("Replay finished")
+
+
+func _replay_bar(accent: Color) -> HBoxContainer:
+	var bar := UIKit.hbox(14)
+	var pause_replay := UIKit.btn("PAUSE", accent, 90, 36)
+	pause_replay.pressed.connect(
+		func() -> void:
+			replay_paused = not replay_paused
+			pause_replay.text = "PLAY ON" if replay_paused else "PAUSE"
+	)
+	var step := UIKit.btn(
+		"STEP",
+		Color(1, 1, 1, 0.8),
+		90,
+		36,
+		func() -> void:
+			if replay_paused and not board.busy:
+				_replay_steps = 1
+	)
+	var speed := UIKit.btn("1x", Color(1, 1, 1, 0.8), 90, 36)
+	speed.pressed.connect(
+		func() -> void:
+			replay_speed = 1.0 if replay_speed >= 4.0 else replay_speed * 2.0
+			speed.text = "%dx" % int(replay_speed)
+	)
+	for b in [pause_replay, step, speed]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.add_child(b)
+	return bar
 
 
 func _highscore() -> int:
@@ -316,6 +367,23 @@ func _undo() -> void:
 		Sfx.play("charge")
 		_update_hud(false)
 		goal_label.text = Loc.t("Undone")
+
+
+## One per round, only with a working ad provider, and never in a mode that can reach a leaderboard
+## (the server replays those runs with the normal number of undos).
+func can_offer_rewarded_undo() -> bool:
+	return (
+		Services.ads.provider.available() and not replaying and not _ad_used and not (mode in GameModes.RANKED)
+	)
+
+
+func _rewarded_undo() -> void:
+	if _ad_used or finished or paused or processing or board.busy or overlay != null:
+		return
+	if Services.ads.request_rewarded_undo(game)["granted"]:
+		_ad_used = true
+		ad_btn.disabled = true
+		_update_hud(false)
 
 
 func _hint() -> void:
@@ -419,6 +487,7 @@ func _record(won: bool) -> void:
 		"stars": Challenges.stars_for(level_def, game) if won else 0,
 		"best_pulse": game.best_pulse,
 		"great_pulses": great_pulses,
+		"chain_hist": game.chain_hist.duplicate(),
 		"taps": game.tap_log.duplicate(),
 		"seed": game.initial_seed,
 		"resume_id": run_id,
@@ -474,6 +543,23 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 			Loc.t("+%d XP   LEVEL %d") % [summary["xp"], summary["level"]], 38, Color(1, 1, 1, 0.8)
 		)
 	)
+	if summary["leveled_up"]:
+		var lu := UIKit.lbl("LEVEL UP!", 60, Color(0.6, 1, 0.7))
+		box.add_child(lu)
+		if not CosmeticFx.reduce_motion:
+			lu.modulate.a = 0.0
+			var lt := lu.create_tween()
+			lt.tween_interval(0.3)
+			lt.tween_property(lu, "modulate:a", 1.0, 0.25)
+			lt.tween_property(lu, "scale", Vector2(1.15, 1.15), 0.15)
+			lt.tween_property(lu, "scale", Vector2.ONE, 0.2)
+		Sfx.play("levelup")
+	for rank_name in summary["mastery_ranks"]:
+		box.add_child(UIKit.lbl(Loc.t("Combo mastery: %s") % Loc.t(rank_name), 34, Color(1, 0.85, 0.3)))
+	for item in summary["items"]:
+		box.add_child(
+			UIKit.lbl(Loc.t("New look: %s") % Loc.t(String(Cosmetics.item(item)["name"])), 34, Color(0.7, 0.9, 1))
+		)
 	box.add_child(
 		UIKit.lbl(
 			(

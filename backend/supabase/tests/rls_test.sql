@@ -14,6 +14,13 @@ begin
 exception when insufficient_privilege then
   return true;
 end $$;
+create function test.invalid(statement text) returns boolean language plpgsql as $$
+begin
+  execute statement;
+  return false;
+exception when raise_exception or check_violation then
+  return true;
+end $$;
 create function test.today() returns integer language sql as
   $$ select (floor(extract(epoch from now()))::bigint / 86400)::integer $$;
 create function test.record(u uuid, nonce int, hash int, mode text, day int, score int) returns text
@@ -106,6 +113,25 @@ set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
 select test.ok((select count(*) from public.saves) = 0, 'B cannot read the save of A');
 select test.ok((select bool_and(user_id = auth.uid()) from public.scores), 'B reads own scores only');
 select test.ok((select count(*) from public.profiles) = 1, 'B sees only the own profile');
+-- ---- names and purchases --------------------------------------------------------------------------
+set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
+select test.ok(public.set_display_name('Puls Fan_1') = 'Puls Fan_1', 'sets the own display name');
+select test.ok(test.invalid($q$select public.set_display_name(' x ')$q$), 'rejects padded names');
+select test.ok(test.invalid($q$select public.set_display_name('<script>')$q$), 'rejects markup');
+select test.ok(test.invalid($q$update public.profiles set display_name = E'a\nb'$q$), 'constraint also covers updates');
+select test.ok(test.denied($q$insert into public.purchases (user_id, store, transaction_id, product_id)
+  values (auth.uid(), 'google', 'x', 'season_pass')$q$), 'cannot insert a purchase');
+select test.ok(test.denied($q$select public.record_purchase(auth.uid(), 'google', 'x', 'season_pass')$q$),
+  'cannot call record_purchase');
+reset role;
+set role test_server;
+select test.ok(public.record_purchase(:A, 'google', 'tx-1', 'season_pass') ->> 'status' = 'recorded', 'records a purchase');
+select test.ok(public.record_purchase(:A, 'google', 'tx-1', 'season_pass') ->> 'status' = 'already_owned', 'repeat is harmless');
+select test.ok(public.record_purchase(:B, 'google', 'tx-1', 'season_pass') ->> 'status' = 'used_by_other', 'no sharing');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000002';
+select test.ok((select count(*) from public.purchases) = 0, 'B cannot see purchases of A');
 set request.jwt.claim.sub = 'aaaaaaaa-0000-0000-0000-000000000001';
 select public.delete_my_account();
 reset role;

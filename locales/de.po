@@ -14,14 +14,23 @@ msgstr "   Serie %d"
 msgid "  (%d coins)"
 msgstr "  (%d Münzen)"
 
+msgid "  (boss trophy)"
+msgstr "  (Boss-Trophäe)"
+
 msgid "  (equipped)"
 msgstr "  (aktiv)"
 
 msgid "  (level %d)"
 msgstr "  (Level %d)"
 
+msgid "  (season pass)"
+msgstr "  (Saisonpass)"
+
 msgid "  (season reward)"
 msgstr "  (Saisonbelohnung)"
+
+msgid "  (seasonal event)"
+msgstr "  (Saison-Event)"
 
 msgid "%d / %d XP"
 msgstr "%d / %d EP"
@@ -31,6 +40,9 @@ msgstr "%d / %d geschafft"
 
 msgid "%d / %d defeated"
 msgstr "%d / %d besiegt"
+
+msgid "%d / %d points to the next rank (+%d coins)"
+msgstr "%d / %d Punkte bis zum nächsten Rang (+%d Münzen)"
 
 msgid "%d / %d unlocked"
 msgstr "%d / %d freigeschaltet"
@@ -46,6 +58,9 @@ msgstr "noch %d Tage"
 
 msgid "%d min"
 msgstr "%d Min."
+
+msgid "%d points"
+msgstr "%d Punkte"
 
 msgid "%d s"
 msgstr "%d s"
@@ -92,6 +107,9 @@ msgstr "In ein Gastkonto kann man sich nicht erneut anmelden. Seine Cloud-Daten 
 msgid "A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard."
 msgstr "Ein Gastkonto braucht weder Namen noch E-Mail. Beim Synchronisieren wird dein Fortschritt an den Server gesendet. Eingereichte Punkte und ihre Züge werden dort gespeichert, und die Punktzahl wird öffentlich angezeigt. Der Server sieht deine IP-Adresse, auch wenn du eine Bestenliste öffnest."
 
+msgid "A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard. An e-mail address is stored only if you add one to recover the account."
+msgstr "Ein Gastkonto braucht weder Namen noch E-Mail. Beim Synchronisieren wird dein Fortschritt an den Server gesendet. Ein eingereichter Wert und seine Züge werden dort gespeichert, der Wert ist öffentlich sichtbar. Der Server sieht deine IP-Adresse, auch beim Öffnen einer Bestenliste. Eine E-Mail-Adresse wird nur gespeichert, wenn du eine zur Kontowiederherstellung hinterlegst."
+
 msgid "A stone with a bomb clears the 3 by 3 area around it when it pops. Tap the glowing cell."
 msgstr "Ein Stein mit Bombe räumt beim Poppen das 3 x 3 große Feld um sich herum ab. Tippe auf das leuchtende Feld."
 
@@ -101,11 +119,20 @@ msgstr "NOCHMAL"
 msgid "About"
 msgstr "Über das Spiel"
 
+msgid "Account restored. Sync to load your progress."
+msgstr "Konto wiederhergestellt. Synchronisiere, um deinen Fortschritt zu laden."
+
 msgid "Achievement: %s"
 msgstr "Erfolg: %s"
 
+msgid "Add an e-mail to restore this account on another device."
+msgstr "Hinterlege eine E-Mail, um dieses Konto auf einem anderen Gerät wiederherzustellen."
+
 msgid "Adds 1 to the chain multiplier of that pop."
 msgstr "Erhöht den Kettenmultiplikator dieses Poppens um 1."
+
+msgid "Already secured your account with an e-mail?"
+msgstr "Hast du dein Konto schon mit einer E-Mail gesichert?"
 
 msgid "Another device saved at the same time. Sync again."
 msgstr "Ein anderes Gerät hat gleichzeitig gespeichert. Synchronisiere nochmal."
@@ -127,6 +154,12 @@ msgstr "Aurora"
 
 msgid "Automatic"
 msgstr "Automatisch"
+
+msgid "Autumn Harvest"
+msgstr "Herbsternte"
+
+msgid "Average pulses per round"
+msgstr "Impulse pro Runde im Schnitt"
 
 msgid "Average score"
 msgstr "Durchschnittliche Punktzahl"
@@ -154,6 +187,18 @@ msgstr "Beste Kette"
 
 msgid "Best daily streak"
 msgstr "Beste Tagesserie"
+
+msgid "Best single pulse"
+msgstr "Bester einzelner Impuls"
+
+msgid "Blast Shards"
+msgstr "Sprengsplitter"
+
+msgid "Blossom"
+msgstr "Blüten"
+
+msgid "Bolt Flare"
+msgstr "Blitzfackel"
 
 msgid "Bomb"
 msgstr "Bombe"
@@ -191,14 +236,26 @@ msgstr "AUFGABEN"
 msgid "CLASSIC"
 msgstr "KLASSISCH"
 
+msgid "CONFIRM E-MAIL"
+msgstr "E-MAIL BESTÄTIGEN"
+
 msgid "Candy"
 msgstr "Bonbon"
 
 msgid "Chain Reaction"
 msgstr "Kettenreaktion"
 
+msgid "Chain preview"
+msgstr "Kettenvorschau"
+
 msgid "Chain reactions"
 msgstr "Kettenreaktionen"
+
+msgid "Chains of %d"
+msgstr "%der-Ketten"
+
+msgid "Chains of %d or more"
+msgstr "Ketten ab %d"
 
 msgid "Challenge"
 msgstr "Aufgabe"
@@ -223,6 +280,12 @@ msgstr "Wechselt nach jedem Pulse die Farbe."
 
 msgid "Chapter %d   %d / 30 stars"
 msgstr "Kapitel %d   %d / 30 Sterne"
+
+msgid "Check your e-mail for the code."
+msgstr "Der Code ist in deinem E-Mail-Postfach."
+
+msgid "Chroma Frame"
+msgstr "Chromarahmen"
 
 msgid "Claim %d season rewards"
 msgstr "%d Saisonbelohnungen abholen"
@@ -263,6 +326,9 @@ msgstr "Räumt beim Poppen seine ganze Spalte ab."
 msgid "Clears its whole row when popped."
 msgstr "Räumt beim Poppen seine ganze Zeile ab."
 
+msgid "Code from the e-mail"
+msgstr "Code aus der E-Mail"
+
 msgid "Coins: %d"
 msgstr "Münzen: %d"
 
@@ -277,6 +343,15 @@ msgstr "Kombo-Meister"
 
 msgid "Combo effects"
 msgstr "Kombo-Effekte"
+
+msgid "Combo mastery"
+msgstr "Kombo-Meisterschaft"
+
+msgid "Combo mastery: %s"
+msgstr "Kombo-Meisterschaft: %s"
+
+msgid "Core Breaker"
+msgstr "Kernbrecher"
 
 msgid "Cosmetics never change rules or score. Coins: %d"
 msgstr "Aussehen ändert nie Regeln oder Punkte. Münzen: %d"
@@ -311,6 +386,9 @@ msgstr "Tagespuls"
 msgid "Daily Pulse, last 7 days"
 msgstr "Tagespuls, letzte 7 Tage"
 
+msgid "Daily Pulses played"
+msgstr "Gespielte Tagespulse"
+
 msgid "Daily Streak"
 msgstr "Tagesserie"
 
@@ -328,6 +406,9 @@ msgstr "Tagesserie"
 
 msgid "Dawn Burst"
 msgstr "Morgenstoß"
+
+msgid "Dawn Crown"
+msgstr "Morgenkrone"
 
 msgid "Dawn Dust"
 msgstr "Morgenstaub"
@@ -359,6 +440,9 @@ msgstr "Doppelring"
 msgid "Drifting Orbs"
 msgstr "Treibende Kugeln"
 
+msgid "E-mail confirmed."
+msgstr "E-Mail bestätigt."
+
 msgid "ENDLESS"
 msgstr "ENDLOS"
 
@@ -376,6 +460,9 @@ msgstr "Glut"
 
 msgid "Ember Burst"
 msgstr "Glutstoß"
+
+msgid "Ember Crown"
+msgstr "Glutkrone"
 
 msgid "Ember Dust"
 msgstr "Glutstaub"
@@ -398,6 +485,9 @@ msgstr "Endlos, Rekord"
 msgid "English"
 msgstr "English"
 
+msgid "Enter a valid e-mail address."
+msgstr "Gib eine gültige E-Mail-Adresse ein."
+
 msgid "Event reward: %d coins"
 msgstr "Event-Belohnung: %d Münzen"
 
@@ -406,6 +496,9 @@ msgstr "Events"
 
 msgid "Every popped cell pulls its neighbours in. If that makes a new group, it pops too. Chains multiply points and give pulses back."
 msgstr "Jedes gepoppte Feld zieht seine Nachbarn nach. Entsteht dadurch eine neue Gruppe, poppt auch sie. Ketten vervielfachen die Punkte und geben Pulse zurück."
+
+msgid "Exclusive look: %s"
+msgstr "Exklusiver Look: %s"
 
 msgid "FIGHT"
 msgstr "KÄMPFEN"
@@ -458,8 +551,14 @@ msgstr "Flach"
 msgid "Freeze"
 msgstr "Frost"
 
+msgid "Freeze stones appear often."
+msgstr "Froststeine erscheinen häufig."
+
 msgid "Frost Burst"
 msgstr "Froststoß"
+
+msgid "Frost Crown"
+msgstr "Frostkrone"
 
 msgid "Frost Days"
 msgstr "Frosttage"
@@ -491,6 +590,12 @@ msgstr "Goldring"
 msgid "Gravity"
 msgstr "Schwerkraft"
 
+msgid "Gravity stones appear often."
+msgstr "Schwerkraftsteine erscheinen häufig."
+
+msgid "Great pulses"
+msgstr "Starke Impulse"
+
 msgid "Green"
 msgstr "Grün"
 
@@ -499,6 +604,9 @@ msgstr "TIPP"
 
 msgid "HOW TO PLAY"
 msgstr "SO WIRD GESPIELT"
+
+msgid "Harvest Ring"
+msgstr "Erntering"
 
 msgid "Having a problem or an idea?"
 msgstr "Ein Problem oder eine Idee?"
@@ -526,6 +634,9 @@ msgstr "Falls später Online-Funktionen (globale Bestenlisten, Cloud-Speichersta
 
 msgid "LEVEL %d"
 msgstr "LEVEL %d"
+
+msgid "LEVEL UP!"
+msgstr "LEVELAUFSTIEG!"
 
 msgid "LOOKS"
 msgstr "AUSSEHEN"
@@ -608,6 +719,12 @@ msgstr "KEINE ZÜGE MEHR"
 msgid "NOT QUITE"
 msgstr "FAST"
 
+msgid "Name on the leaderboards"
+msgstr "Name in den Bestenlisten"
+
+msgid "Name saved."
+msgstr "Name gespeichert."
+
 msgid "Neon"
 msgstr "Neon"
 
@@ -620,6 +737,9 @@ msgstr "Neon-Raster"
 msgid "Never slides. Pulls a stone of its colour from 2 cells away next to it."
 msgstr "Gleitet nie. Zieht einen Stein seiner Farbe aus 2 Feldern Entfernung neben sich."
 
+msgid "New look: %s"
+msgstr "Neuer Look: %s"
+
 msgid "No connection to the server. The game keeps working offline."
 msgstr "Keine Verbindung zum Server. Das Spiel funktioniert offline weiter."
 
@@ -628,6 +748,9 @@ msgstr "Kein Rahmen"
 
 msgid "No pressure. Plenty of undo. Plays until no move is left."
 msgstr "Ohne Druck. Viele Züge zurück. Läuft, bis kein Zug mehr möglich ist."
+
+msgid "No rank yet"
+msgstr "Noch kein Rang"
 
 msgid "No scores yet."
 msgstr "Noch keine Einträge."
@@ -640,6 +763,9 @@ msgstr "Kein Zurück, keine Rückgabe, nur die Bestmarke zählt."
 
 msgid "Nova"
 msgstr "Nova"
+
+msgid "Novas appear often."
+msgstr "Novas erscheinen häufig."
 
 msgid "OFF"
 msgstr "AUS"
@@ -677,6 +803,9 @@ msgstr "Orange"
 msgid "Overload"
 msgstr "Überlastung"
 
+msgid "PAUSE"
+msgstr "PAUSE"
+
 msgid "PAUSED"
 msgstr "PAUSE"
 
@@ -688,6 +817,9 @@ msgstr "SPIELEN"
 
 msgid "PLAY AGAIN"
 msgstr "NOCHMAL"
+
+msgid "PLAY ON"
+msgstr "WEITER"
 
 msgid "PRACTICE RUN, FIRST TRY COUNTS"
 msgstr "ÜBUNGSRUNDE, DER ERSTE VERSUCH ZÄHLT"
@@ -791,6 +923,9 @@ msgstr "Poppt das 3 x 3 große Feld um sich, wenn er Teil einer gepoppten Gruppe
 msgid "Prism"
 msgstr "Prisma"
 
+msgid "Prisms appear often."
+msgstr "Prismen erscheinen häufig."
+
 msgid "Privacy"
 msgstr "Datenschutz"
 
@@ -850,6 +985,9 @@ msgstr "TUTORIAL WIEDERHOLEN"
 
 msgid "RESTART"
 msgstr "NEUSTART"
+
+msgid "RESTORE ACCOUNT"
+msgstr "KONTO WIEDERHERSTELLEN"
 
 msgid "RESUME"
 msgstr "WEITER"
@@ -911,8 +1049,14 @@ msgstr "Belohnung: %d Münzen"
 msgid "Rewards"
 msgstr "Belohnungen"
 
+msgid "Rewards you have reached are paid out when the season ends."
+msgstr "Erreichte Belohnungen werden am Saisonende ausgezahlt."
+
 msgid "Ring"
 msgstr "Ring"
+
+msgid "Ripple"
+msgstr "Welle"
 
 msgid "Rising Star"
 msgstr "Aufsteiger"
@@ -929,8 +1073,17 @@ msgstr "Königsgold"
 msgid "SAVE AND LEAVE"
 msgstr "SPEICHERN UND VERLASSEN"
 
+msgid "SAVE NAME"
+msgstr "NAMEN SPEICHERN"
+
 msgid "SCORES"
 msgstr "BESTENLISTEN"
+
+msgid "SEASONAL EVENT"
+msgstr "SAISON-EVENT"
+
+msgid "SEND CODE"
+msgstr "CODE SENDEN"
 
 msgid "SETTINGS"
 msgstr "EINSTELLUNGEN"
@@ -952,6 +1105,9 @@ msgstr "STUFE %d"
 
 msgid "START PLAYING"
 msgstr "LOS GEHT'S"
+
+msgid "STEP"
+msgstr "SCHRITT"
 
 msgid "SUBMIT SCORE"
 msgstr "PUNKTE EINREICHEN"
@@ -1010,6 +1166,15 @@ msgstr "Bestenlisten"
 msgid "Season pass (cosmetic track)"
 msgstr "Saisonpass (kosmetische Leiste)"
 
+msgid "Season pass active."
+msgstr "Saisonpass aktiv."
+
+msgid "Season pass, tier %d: %s"
+msgstr "Saisonpass, Stufe %d: %s"
+
+msgid "Season rewards"
+msgstr "Saisonbelohnungen"
+
 msgid "Season: %s (%d days left)"
 msgstr "Saison: %s (noch %d Tage)"
 
@@ -1043,8 +1208,14 @@ msgstr "Abgemeldet."
 msgid "Skips the next spawn of new stones. Up to 2 freezes can be stored."
 msgstr "Überspringt das nächste Nachrücken neuer Steine. Bis zu 2 Frostladungen werden gespeichert."
 
+msgid "Snowfall Ring"
+msgstr "Schneering"
+
 msgid "Sound effects"
 msgstr "Soundeffekte"
+
+msgid "Spark"
+msgstr "Funke"
 
 msgid "Spark Burst"
 msgstr "Funkenstoß"
@@ -1052,8 +1223,14 @@ msgstr "Funkenstoß"
 msgid "Special stones"
 msgstr "Spezialsteine"
 
+msgid "Special stones fired"
+msgstr "Ausgelöste Spezialsteine"
+
 msgid "Speed Demon"
 msgstr "Tempoteufel"
+
+msgid "Spring Bloom"
+msgstr "Frühlingsblüte"
 
 msgid "Stardust"
 msgstr "Sternenstaub"
@@ -1073,17 +1250,32 @@ msgstr "Gepoppte Steine"
 msgid "Stones spawn fast: 5 per pulse."
 msgstr "Steine rücken schnell nach: 5 pro Pulse."
 
+msgid "Storm"
+msgstr "Sturm"
+
 msgid "Storm Front"
 msgstr "Sturmfront"
 
 msgid "Streak freezes: %d (one is earned every 7 days, it covers one missed day)"
 msgstr "Serienschutz: %d (alle 7 Tage gibt es einen, er deckt einen verpassten Tag ab)"
 
+msgid "Summer Heat"
+msgstr "Sommerhitze"
+
+msgid "Sunburst"
+msgstr "Sonnenstrahl"
+
 msgid "Sunset"
 msgstr "Sonnenuntergang"
 
+msgid "Supernova"
+msgstr "Supernova"
+
 msgid "Support"
 msgstr "Support"
+
+msgid "Surge"
+msgstr "Woge"
 
 msgid "Survival"
 msgstr "Überleben"
@@ -1136,6 +1328,9 @@ msgstr "Tippe auf das leuchtende Feld."
 msgid "Tap the glowing empty cell. Stones in line with it slide towards it. Three connected stones of one colour pop."
 msgstr "Tippe auf das leuchtende leere Feld. Steine in einer Linie mit ihm gleiten darauf zu. Drei verbundene Steine einer Farbe poppen."
 
+msgid "That code is wrong or has expired."
+msgstr "Der Code ist falsch oder abgelaufen."
+
 msgid "That pulse moves nothing. It costs no pulse."
 msgstr "Dieser Pulse bewegt nichts. Er kostet keinen Pulse."
 
@@ -1153,6 +1348,9 @@ msgstr "Das Konto wurde nicht gelöscht."
 
 msgid "The cloud save is from a newer version. Update the game first."
 msgstr "Der Cloud-Speicherstand stammt aus einer neueren Version. Aktualisiere zuerst das Spiel."
+
+msgid "The season pass cannot be bought in this version."
+msgstr "Der Saisonpass kann in dieser Version nicht gekauft werden."
 
 msgid "The server did not answer in time."
 msgstr "Der Server hat nicht rechtzeitig geantwortet."
@@ -1202,6 +1400,9 @@ msgstr "Drei oder mehr verbundene Steine derselben Farbe poppen. Die Punkte sind
 msgid "Tide Burst"
 msgstr "Gezeitenstoß"
 
+msgid "Tide Crown"
+msgstr "Gezeitenkrone"
+
 msgid "Tide Dust"
 msgstr "Gezeitenstaub"
 
@@ -1210,6 +1411,9 @@ msgstr "Gezeitenring"
 
 msgid "Tier %d of %d. Rewards are cosmetic and coins only."
 msgstr "Stufe %d von %d. Die Belohnungen sind nur Aussehen und Münzen."
+
+msgid "Tier %d: %s"
+msgstr "Stufe %d: %s"
 
 msgid "Time"
 msgstr "Zeit"
@@ -1271,11 +1475,20 @@ msgstr "Trophäen"
 msgid "UNDO (%d)"
 msgstr "ZURÜCK (%d)"
 
+msgid "UNDO FOR AD"
+msgstr "ZURÜCK PER WERBUNG"
+
 msgid "Undone"
 msgstr "Zurückgenommen"
 
 msgid "Update the game to submit scores."
 msgstr "Aktualisiere das Spiel, um Punkte einzureichen."
+
+msgid "Use 2 to 20 letters, digits, spaces, dots, underscores or hyphens."
+msgstr "2 bis 20 Buchstaben, Ziffern, Leerzeichen, Punkte, Unter- oder Bindestriche."
+
+msgid "Vault Frame"
+msgstr "Tresorrahmen"
 
 msgid "Veteran"
 msgstr "Veteran"
@@ -1315,6 +1528,12 @@ msgstr "Schaffe 50 Aufgaben."
 
 msgid "Win a challenge."
 msgstr "Schaffe eine Aufgabe."
+
+msgid "Winter Lights"
+msgstr "Winterlichter"
+
+msgid "Without a confirmed e-mail you cannot sign in to this account again. To remove its data, delete the account."
+msgstr "Ohne bestätigte E-Mail kannst du dich in diesem Konto nicht wieder anmelden. Lösche das Konto, um seine Daten zu entfernen."
 
 msgid "Working..."
 msgstr "Einen Moment..."

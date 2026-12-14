@@ -217,10 +217,58 @@ static func season_reward(season_idx: int, tier: int) -> Dictionary:
 	return {"coins": coins, "item": item}
 
 
+## Premium track: more coins on every tier and one exclusive frame on the last one. Cosmetic only.
+static func premium_reward(season_idx: int, tier: int) -> Dictionary:
+	var item := ""
+	if tier == SEASON_TIERS:
+		item = "premium_" + ["a", "b", "c", "d"][season_idx % 4]
+	return {"coins": 10 + tier, "item": item}
+
+
 static func ensure_season(data: Dictionary, day: int) -> void:
 	var info := season_info(day)
-	if data["season"]["id"] != info["id"]:
-		data["season"] = {"id": info["id"], "xp": 0, "claimed": {}}
+	if data["season"]["id"] == info["id"]:
+		return
+	# rewards that were reached but not collected are paid out when a season ends
+	var old_id := String(data["season"]["id"])
+	if old_id.begins_with("s") and old_id.substr(1).is_valid_int() and old_id.substr(1).to_int() < int(info["index"]):
+		for tier in range(1, season_tier(int(data["season"]["xp"])) + 1):
+			_pay_tier(data, old_id.substr(1).to_int(), tier)
+	data["season"] = {"id": info["id"], "xp": 0, "claimed": {}}
+
+
+## Pays whatever of a tier is still open: the free reward, and the premium one for owners of the season pass.
+## Returns {ok, coins, item, premium_item}.
+static func _pay_tier(data: Dictionary, season_idx: int, tier: int) -> Dictionary:
+	var claimed: Dictionary = data["season"]["claimed"]
+	var out := {"ok": false, "coins": 0, "item": "", "premium_item": ""}
+	var tracks := [["", season_reward(season_idx, tier), "item"]]
+	if PurchaseService.owns(data, "season_pass"):
+		tracks.append(["p", premium_reward(season_idx, tier), "premium_item"])
+	for track in tracks:
+		var key: String = track[0] + str(tier)
+		if claimed.has(key):
+			continue
+		var rw: Dictionary = track[1]
+		claimed[key] = true
+		out["ok"] = true
+		out["coins"] += int(rw["coins"])
+		Inventory.add_coins(data, int(rw["coins"]))
+		if rw["item"] != "":
+			out[track[2]] = rw["item"]
+			Inventory.grant(data, rw["item"])
+	return out
+
+
+## Number of rewards (free and premium) that can be claimed right now.
+static func claimable_count(data: Dictionary) -> int:
+	var n := 0
+	for tier in range(1, season_tier(int(data["season"]["xp"])) + 1):
+		if not data["season"]["claimed"].has(str(tier)):
+			n += 1
+		if PurchaseService.owns(data, "season_pass") and not data["season"]["claimed"].has("p%d" % tier):
+			n += 1
+	return n
 
 
 static func add_season_xp(data: Dictionary, day: int, xp: int) -> void:
@@ -231,17 +279,6 @@ static func add_season_xp(data: Dictionary, day: int, xp: int) -> void:
 static func claim_season_tier(data: Dictionary, device_day: int, tier: int) -> Dictionary:
 	var day := effective_day(data, device_day)
 	ensure_season(data, day)
-	var s: Dictionary = data["season"]
-	if (
-		tier < 1
-		or tier > SEASON_TIERS
-		or tier > season_tier(int(s["xp"]))
-		or s["claimed"].has(str(tier))
-	):
+	if tier < 1 or tier > SEASON_TIERS or tier > season_tier(int(data["season"]["xp"])):
 		return {"ok": false}
-	var rw := season_reward(season_index(day), tier)
-	s["claimed"][str(tier)] = true
-	Inventory.add_coins(data, int(rw["coins"]))
-	if rw["item"] != "":
-		Inventory.grant(data, rw["item"])
-	return {"ok": true, "coins": rw["coins"], "item": rw["item"]}
+	return _pay_tier(data, season_index(day), tier)

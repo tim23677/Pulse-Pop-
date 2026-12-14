@@ -279,8 +279,8 @@ static func bosses(main: Control) -> Control:
 static func events(main: Control) -> Control:
 	var p := page(main, "Events")
 	var day := Progression.effective_day(Save.data, SaveStore.day_number())
-	for i in Events.KINDS.size():
-		var kind: String = Events.KINDS[i]
+	for kind in Events.active_kinds(day):
+		var i := Events.KINDS.find(kind)
 		var level := Events.current(kind, day)
 		var reward: Dictionary = Events.REWARDS[kind]
 		var stars := int(Save.data["events"].get(level["id"], 0))
@@ -288,7 +288,9 @@ static func events(main: Control) -> Control:
 		var v := UIKit.vbox(8)
 		v.add_child(
 			UIKit.lbl(
-				Loc.t("WEEKLY EVENT" if kind == "weekly" else "BOSS EVENT"), 28, Color(1, 1, 1, 0.6)
+				Loc.t({"weekly": "WEEKLY EVENT", "monthly": "BOSS EVENT", "seasonal": "SEASONAL EVENT"}[kind]),
+				28,
+				Color(1, 1, 1, 0.6)
 			)
 		)
 		v.add_child(UIKit.lbl(String(level["name"]), 44, Color("ffb938")))
@@ -299,6 +301,13 @@ static func events(main: Control) -> Control:
 			else Loc.t("Reward: %d coins") % int(reward["coins"])
 		)
 		v.add_child(UIKit.lbl(status, 32, Color(1, 0.85, 0.3)))
+		var item := Events.reward_item(kind, day)
+		if item != "":
+			v.add_child(
+				UIKit.lbl(
+					Loc.t("Exclusive look: %s") % Loc.t(String(Cosmetics.item(item)["name"])), 28, Color(0.7, 0.9, 1)
+				)
+			)
 		v.add_child(
 			UIKit.lbl(Loc.t("%d days left") % Events.days_left(kind, day), 28, Color(1, 1, 1, 0.6))
 		)
@@ -368,6 +377,19 @@ static func profile(main: Control) -> Control:
 		["Survival best", str(int(Save.data["highscores"]["survival"]))],
 		["Bosses defeated", "%d / %d" % [int(s["bosses_won"]), Bosses.COUNT]],
 	]
+	p[1].add_child(_mastery_card())
+	for length in range(2, 7):
+		rows.append(
+			[
+				Loc.t("Chains of %d or more") % length if length == 6 else Loc.t("Chains of %d") % length,
+				str(int(Save.data["chain_counts"].get(str(length), 0)))
+			]
+		)
+	rows.append(["Special stones fired", str(int(s["specials"]))])
+	rows.append(["Best single pulse", str(int(s["best_pulse"]))])
+	rows.append(["Great pulses", str(int(s["great_pulses"]))])
+	rows.append(["Average pulses per round", str(int(s["pulses"]) / rounds) if int(s["rounds"]) > 0 else "-"])
+	rows.append(["Daily Pulses played", str(int(s["daily_played"]))])
 	var stats := UIKit.card()
 	var list := UIKit.vbox(10)
 	for r in rows:
@@ -380,6 +402,32 @@ static func profile(main: Control) -> Control:
 	stats.add_child(UIKit.pad(list))
 	p[1].add_child(stats)
 	return p[0]
+
+
+static func _mastery_card() -> Control:
+	var accent := UIKit.accent()
+	var pts := Mastery.points(Save.data["chain_counts"])
+	var rank := Mastery.rank(pts)
+	var c := UIKit.card()
+	var v := UIKit.vbox(8)
+	v.add_child(UIKit.lbl("Combo mastery", 40, Color.WHITE))
+	var title := Loc.t(String(Mastery.RANKS[rank - 1][0])) if rank > 0 else Loc.t("No rank yet")
+	v.add_child(UIKit.lbl(title, 48, accent))
+	if rank < Mastery.RANKS.size():
+		var from := int(Mastery.RANKS[rank - 1][1]) if rank > 0 else 0
+		var to := int(Mastery.RANKS[rank][1])
+		v.add_child(UIKit.bar(float(pts - from) / float(to - from), accent, 20))
+		v.add_child(
+			UIKit.lbl(
+				Loc.t("%d / %d points to the next rank (+%d coins)") % [pts, to, int(Mastery.RANKS[rank][2])],
+				28,
+				Color(1, 1, 1, 0.65)
+			)
+		)
+	else:
+		v.add_child(UIKit.lbl(Loc.t("%d points") % pts, 28, Color(1, 1, 1, 0.65)))
+	c.add_child(UIKit.pad(v))
+	return c
 
 
 static func leaderboards(main: Control) -> Control:
@@ -452,6 +500,7 @@ static func achievements(main: Control) -> Control:
 			Color(1, 1, 1, 0.7)
 		)
 	)
+	var stats := Save.achievement_stats()
 	for a in Achievements.LIST:
 		var ok := have.has(a[0])
 		var c := UIKit.card(Color(UIKit.accent(), 0.12) if ok else Color(1, 1, 1, 0.04))
@@ -465,6 +514,10 @@ static func achievements(main: Control) -> Control:
 			)
 		)
 		v.add_child(UIKit.lbl(a[2], 28, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT))
+		if not ok:
+			var pr := Achievements.progress(stats, a)
+			v.add_child(UIKit.bar(float(pr[0]) / float(pr[1]), UIKit.accent(), 12))
+			v.add_child(UIKit.value("%d / %d" % [pr[0], pr[1]], 26, Color(1, 1, 1, 0.55)))
 		c.add_child(UIKit.pad(v, 16))
 		p[1].add_child(c)
 	return p[0]
@@ -587,10 +640,7 @@ static func rewards(main: Control) -> Control:
 		else 1.0
 	)
 	p[1].add_child(UIKit.bar(into, accent, 20))
-	var claimable := 0
-	for t in range(1, tier + 1):
-		if not Save.data["season"]["claimed"].has(str(t)):
-			claimable += 1
+	var claimable := Progression.claimable_count(Save.data)
 	var cb := UIKit.btn(
 		(
 			Loc.t("Claim %d season rewards") % claimable
@@ -615,7 +665,41 @@ static func rewards(main: Control) -> Control:
 			main.show_screen("rewards")
 	)
 	p[1].add_child(cb)
+	p[1].add_child(_season_overview(day, tier))
 	return p[0]
+
+
+## Every tier that carries a look, plus the next coin reward, and the state of the premium track.
+static func _season_overview(day: int, tier: int) -> Control:
+	var idx := Progression.season_index(day)
+	var premium := PurchaseService.owns(Save.data, "season_pass")
+	var c := UIKit.card()
+	var v := UIKit.vbox(8)
+	v.add_child(UIKit.lbl("Season rewards", 36, Color.WHITE))
+	for t in [10, 20, 30]:
+		var rw := Progression.season_reward(idx, t)
+		var line := Loc.t("Tier %d: %s") % [t, Loc.t(String(Cosmetics.item(rw["item"])["name"]))]
+		v.add_child(UIKit.lbl(("[x] " if tier >= t else "[ ] ") + line, 30, Color(1, 1, 1, 0.8)))
+	var top := Progression.premium_reward(idx, Progression.SEASON_TIERS)
+	v.add_child(
+		UIKit.lbl(
+			Loc.t("Season pass, tier %d: %s") % [Progression.SEASON_TIERS, Loc.t(String(Cosmetics.item(top["item"])["name"]))],
+			30,
+			Color(1, 0.85, 0.4)
+		)
+	)
+	v.add_child(
+		UIKit.lbl(
+			"Season pass active." if premium else "The season pass cannot be bought in this version.",
+			26,
+			Color(1, 1, 1, 0.55)
+		)
+	)
+	v.add_child(
+		UIKit.lbl("Rewards you have reached are paid out when the season ends.", 26, Color(1, 1, 1, 0.55))
+	)
+	c.add_child(UIKit.pad(v, 16))
+	return c
 
 
 static func _quest_row(main: Control, scope: String, index: int, it: Dictionary) -> Control:
@@ -685,7 +769,13 @@ static func _cosmetic_row(main: Control, id: String) -> Control:
 		"locked_level":
 			label += Loc.t("  (level %d)") % int(it["level"])
 		_:
-			label += Loc.t("  (season reward)")
+			label += Loc.t(
+				{
+					"event": "  (seasonal event)",
+					"boss": "  (boss trophy)",
+					"premium": "  (season pass)",
+				}.get(it.get("source", ""), "  (season reward)")
+			)
 	var b := UIKit.btn(
 		label, col if st == "owned" or st == "buyable" else Color(1, 1, 1, 0.3), 90, 32
 	)
@@ -738,6 +828,7 @@ static func settings(main: Control) -> Control:
 		["Mute all sound", "mute"],
 		["Vibration", "vibration"],
 		["Move preview", "move_preview"],
+		["Chain preview", "chain_preview"],
 		["Reduced effects (saves battery)", "low_fx"]
 	]:
 		var key: String = entry[1]

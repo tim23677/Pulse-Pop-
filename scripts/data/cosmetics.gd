@@ -184,6 +184,22 @@ const ITEMS: Dictionary = {
 	"classic_combo": {"cat": "combo", "name": "Classic Pop", "rarity": "common", "level": 1},
 	"shock": {"cat": "combo", "name": "Shockwave", "rarity": "rare", "level": 9},
 	"rainbow": {"cat": "combo", "name": "Rainbow Text", "rarity": "epic", "price": 450},
+	# Seasonal events (earned by winning the event of that time of year)
+	"event_winter": {"cat": "frame", "name": "Snowfall Ring", "rarity": "epic", "source": "event"},
+	"event_spring": {"cat": "particles", "name": "Blossom", "rarity": "epic", "source": "event"},
+	"event_summer": {"cat": "combo", "name": "Sunburst", "rarity": "epic", "source": "event"},
+	"event_autumn": {"cat": "frame", "name": "Harvest Ring", "rarity": "epic", "source": "event"},
+	# Boss trophies (first win)
+	"boss_1": {"cat": "frame", "name": "Vault Frame", "rarity": "rare", "source": "boss"},
+	"boss_2": {"cat": "particles", "name": "Blast Shards", "rarity": "rare", "source": "boss"},
+	"boss_3": {"cat": "combo", "name": "Bolt Flare", "rarity": "epic", "source": "boss"},
+	"boss_4": {"cat": "frame", "name": "Chroma Frame", "rarity": "epic", "source": "boss"},
+	"boss_5": {"cat": "combo", "name": "Core Breaker", "rarity": "legendary", "source": "boss"},
+	# Premium season track (needs the season pass, one frame per season set)
+	"premium_a": {"cat": "frame", "name": "Dawn Crown", "rarity": "legendary", "source": "premium"},
+	"premium_b": {"cat": "frame", "name": "Tide Crown", "rarity": "legendary", "source": "premium"},
+	"premium_c": {"cat": "frame", "name": "Ember Crown", "rarity": "legendary", "source": "premium"},
+	"premium_d": {"cat": "frame", "name": "Frost Crown", "rarity": "legendary", "source": "premium"},
 	# Season rewards (4 rotating sets of 3, granted by the season track)
 	"season_a1": {"cat": "frame", "name": "Dawn Ring", "rarity": "rare", "source": "season"},
 	"season_a2": {"cat": "particles", "name": "Dawn Dust", "rarity": "epic", "source": "season"},

@@ -11,6 +11,20 @@ var _music: AudioStreamPlayer
 var _ready_done := false
 var _last_played: Dictionary = {}
 const MIN_GAP_MS := 35
+## Every special stone has its own sound (bank entry), keyed by PulseGame special kind.
+const SPECIAL_SOUNDS := {
+	PulseGame.BOMB: "bomb",
+	PulseGame.BOLT_H: "bolt",
+	PulseGame.BOLT_V: "bolt_v",
+	PulseGame.MULT: "mult",
+	PulseGame.CHAMELEON: "recolor",
+	PulseGame.MAGNET: "magnet",
+	PulseGame.PRISM: "prism",
+	PulseGame.NOVA: "nova",
+	PulseGame.TIME: "time",
+	PulseGame.FREEZE: "freeze",
+	PulseGame.GRAVITY: "gravity",
+}
 
 
 func _ready() -> void:
@@ -75,7 +89,6 @@ func vibrate(ms: int) -> void:
 	if (
 		save != null
 		and bool(save.data["settings"]["vibration"])
-		and not bool(save.data["settings"]["mute"] and false)
 	):
 		Input.vibrate_handheld(ms)
 
@@ -100,6 +113,12 @@ func _build_bank() -> void:
 	_bank["mult"] = _arp([392.0, 587.33, 783.99], 0.05, 0.5)
 	_bank["recolor"] = _tone([[760.0, 980.0]], 0.08, 0.3, 24.0)
 	_bank["magnet"] = _tone([[140.0, 260.0]], 0.22, 0.5, 10.0)
+	_bank["bolt_v"] = _tone([[300.0, 1700.0]], 0.28, 0.55, 8.0)
+	_bank["prism"] = _arp([987.77, 1244.51, 1567.98, 1975.53], 0.04, 0.4)
+	_bank["nova"] = _noise(0.6, 0.6, 5.0, 160.0)
+	_bank["time"] = _arp([1046.5, 783.99, 1046.5, 1567.98], 0.06, 0.45)
+	_bank["freeze"] = _tone([[2200.0, 2600.0]], 0.4, 0.35, 6.0)
+	_bank["gravity"] = _tone([[420.0, 60.0]], 0.45, 0.65, 5.0)
 	_bank["levelup"] = _arp([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.08, 0.55)
 	_bank["achievement"] = _arp([784.0, 988.0, 1175.0, 1568.0], 0.07, 0.5)
 	_bank["coin"] = _tone([[1200.0, 1700.0]], 0.1, 0.4, 18.0)

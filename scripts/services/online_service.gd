@@ -60,6 +60,7 @@ class HttpTransport:
 	const METHODS := {
 		"GET": HTTPClient.METHOD_GET,
 		"POST": HTTPClient.METHOD_POST,
+		"PUT": HTTPClient.METHOD_PUT,
 		"PATCH": HTTPClient.METHOD_PATCH,
 		"DELETE": HTTPClient.METHOD_DELETE,
 	}
@@ -398,6 +399,107 @@ func delete_account() -> Dictionary:
 	if int(r["status"]) in [200, 204]:
 		clear_session()
 		return _end({"ok": true})
+	return _end({"ok": false, "reason": _reason(r)})
+
+
+# ---- display name and account recovery ------------------------------------------------------------------
+
+
+## Mirrors the database constraint of migration 0003.
+static func is_valid_display_name(name: String) -> bool:
+	var rx := RegEx.create_from_string("^[\\p{L}\\p{N}_.-][\\p{L}\\p{N} _.-]{0,18}[\\p{L}\\p{N}_.-]$")
+	return rx.search(name) != null
+
+
+static func is_valid_email(email: String) -> bool:
+	return email.length() <= 254 and RegEx.create_from_string("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").search(email) != null
+
+
+static func is_valid_code(code: String) -> bool:
+	return RegEx.create_from_string("^[0-9]{6,10}$").search(code) != null
+
+
+func set_display_name(name: String) -> Dictionary:
+	if not is_valid_display_name(name):
+		return {"ok": false, "reason": "invalid_name"}
+	return await _account_call("POST", "/rest/v1/rpc/set_display_name", {"new_name": name})
+
+
+## Step 1 of securing a guest account: the server mails a code to the address.
+func link_email(email: String) -> Dictionary:
+	if not is_valid_email(email):
+		return {"ok": false, "reason": "invalid_email"}
+	return await _account_call("PUT", "/auth/v1/user", {"email": email})
+
+
+## Step 2: the code proves the address belongs to the player.
+func confirm_email(email: String, code: String) -> Dictionary:
+	if not is_valid_email(email) or not is_valid_code(code):
+		return {"ok": false, "reason": "invalid_code"}
+	if not signed_in():
+		return {"ok": false, "reason": "not_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var body := {"type": "email_change", "email": email, "token": code}
+	var r: Dictionary = await _send_signed("POST", "/auth/v1/verify", body)
+	if int(r["status"]) == 200:
+		_accept_session(r["body"])
+		return _end({"ok": true})
+	return _end({"ok": false, "reason": _code_reason(r)})
+
+
+## New device, step 1: mail a sign-in code to an address that already has an account.
+func request_recovery(email: String) -> Dictionary:
+	if not configured():
+		return {"ok": false, "reason": "not_configured"}
+	if not is_valid_email(email):
+		return {"ok": false, "reason": "invalid_email"}
+	if signed_in():
+		return {"ok": false, "reason": "already_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var r: Dictionary = await _send("POST", "/auth/v1/otp", {"email": email, "create_user": false})
+	var status := int(r["status"])
+	# an unknown address gets the same answer as a known one, so accounts cannot be probed
+	if status in [200, 204, 400, 422]:
+		return _end({"ok": true})
+	return _end({"ok": false, "reason": _reason(r)})
+
+
+## New device, step 2.
+func recover_account(email: String, code: String) -> Dictionary:
+	if not configured():
+		return {"ok": false, "reason": "not_configured"}
+	if not is_valid_email(email) or not is_valid_code(code):
+		return {"ok": false, "reason": "invalid_code"}
+	if signed_in():
+		return {"ok": false, "reason": "already_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var r: Dictionary = await _send("POST", "/auth/v1/verify", {"type": "email", "email": email, "token": code})
+	if int(r["status"]) == 200 and _accept_session(r["body"]):
+		return _end({"ok": true})
+	return _end({"ok": false, "reason": _code_reason(r)})
+
+
+static func _code_reason(r: Dictionary) -> String:
+	return "invalid_code" if int(r["status"]) in [400, 401, 403, 422] else _reason(r)
+
+
+func _account_call(method: String, path: String, body: Dictionary) -> Dictionary:
+	if not configured() or not signed_in():
+		return {"ok": false, "reason": "not_signed_in"}
+	if busy:
+		return {"ok": false, "reason": "busy"}
+	_begin()
+	var r: Dictionary = await _send_signed(method, path, body)
+	if int(r["status"]) in [200, 204]:
+		return _end({"ok": true})
+	if "invalid_name" in str(r["body"]):
+		return _end({"ok": false, "reason": "invalid_name"})
 	return _end({"ok": false, "reason": _reason(r)})
 
 

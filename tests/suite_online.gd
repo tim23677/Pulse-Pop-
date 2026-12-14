@@ -52,8 +52,18 @@ class MockTransport:
 				"status": 200,
 				"body": [{"display_name": "A", "score": 10}, {"display_name": 5}, "junk"]
 			}
+		if url.ends_with("/auth/v1/otp"):
+			return {"status": 200, "body": {}}
+		if url.ends_with("/auth/v1/verify") and body["type"] == "email":
+			return _session() if body["token"] == "123456" else {"status": 403, "body": {"message": "otp_expired"}}
 		if headers["Authorization"] != "Bearer " + valid_token:
 			return {"status": 401, "body": {"message": "bad jwt"}}
+		if url.ends_with("/auth/v1/user"):
+			return {"status": 200, "body": {}}
+		if url.ends_with("/auth/v1/verify"):
+			return _session() if body["token"] == "123456" else {"status": 403, "body": {"message": "otp_expired"}}
+		if url.ends_with("/rpc/set_display_name"):
+			return {"status": 200, "body": body["new_name"]}
 		if url.contains("/auth/v1/logout"):
 			return {"status": 204, "body": null}
 		if url.ends_with("/rpc/delete_my_account"):
@@ -97,6 +107,7 @@ func run(t: Object) -> void:
 	await _service(t)
 	await _session_tests(t)
 	await _sync_tests(t)
+	await _recovery_tests(t)
 	await _account_tests(t)
 	await _score_tests(t)
 	_wipe()
@@ -423,6 +434,33 @@ func _finished_game(mode: String, seed_value: int) -> PulseGame:
 			break
 		g.apply_pulse(cell.x, cell.y)
 	return g
+
+
+func _recovery_tests(t: Object) -> void:
+	print("[online names and recovery]")
+	_wipe()
+	for good in ["Ab", "Puls Fan_1", "Jürgen.K", "abcdefghijklmnopqrst"]:
+		t.check(OnlineService.is_valid_display_name(good), "name '%s' is accepted" % good)
+	for bad in ["a", " ab", "ab ", "<b>", "a\nb", "abcdefghijklmnopqrstu"]:
+		t.check(not OnlineService.is_valid_display_name(bad), "name '%s' is refused" % bad.c_escape())
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	await s.sign_in_anonymously()
+	var sent := tr.requests.size()
+	t.check((await s.set_display_name("<x>"))["reason"] == "invalid_name", "bad names are not sent")
+	t.check(tr.requests.size() == sent, "no request for a bad name")
+	t.check((await s.set_display_name("Puls Fan"))["ok"], "name is saved")
+	t.check((await s.link_email("a@example.com"))["ok"], "e-mail link requested")
+	t.check(tr.requests[-1]["method"] == "PUT", "the address is added to the current account")
+	t.check((await s.confirm_email("a@example.com", "000000"))["reason"] == "invalid_code", "wrong code")
+	t.check((await s.confirm_email("a@example.com", "123456"))["ok"], "right code confirms")
+	t.check((await s.request_recovery("a@example.com"))["reason"] == "already_signed_in", "no recovery while signed in")
+	s.clear_session()
+	t.check((await s.request_recovery("a@example.com"))["ok"], "sign-in code requested")
+	t.check(tr.requests[-1]["body"]["create_user"] == false, "recovery never creates an account")
+	t.check((await s.recover_account("a@example.com", "000000"))["reason"] == "invalid_code", "wrong recovery code")
+	t.check((await s.recover_account("a@example.com", "123456"))["ok"] and s.signed_in(), "account restored")
+	_wipe()
 
 
 func _score_tests(t: Object) -> void:

@@ -98,6 +98,80 @@ func _ready() -> void:
 	get_tree().quit(1 if failures > 0 else 0)
 
 
+## Chain preview, special effects, rewarded undo gating, replay controls and the events screen.
+func _feature_checks(main_scene: Control) -> void:
+	Save.set_setting("chain_preview", true)
+	Save.data["resume"] = {}
+	main_scene.start_game("zen")
+	await frames(3)
+	var gs: GameScreen = main_scene.current
+	check(gs.board.show_chain, "chain preview follows the setting")
+	var m: Vector2i = gs.game.valid_pulses()[0]
+	gs.board.preview = Vector2i(m.x, m.y)
+	gs.board.overlay_layer.queue_redraw()
+	await frames(3)
+	check(not gs.board._preview_chain.is_empty(), "chain preview is computed for the held cell")
+	for kind in Sfx.SPECIAL_SOUNDS:
+		gs.board._special_effect(kind, Vector2(100, 100))
+	await frames(6)
+	check(gs.ad_btn == null, "no rewarded button without an ad provider")
+	Services.ads = AdService.new()
+	Services.ads.provider = AdService.TestProvider.new()
+	main_scene.start_game("zen", {"new": true})
+	await frames(3)
+	gs = main_scene.current
+	check(gs.ad_btn != null, "rewarded button appears with a provider")
+	var undos: int = gs.game.undo_charges
+	gs._rewarded_undo()
+	gs._rewarded_undo()
+	check(gs.game.undo_charges == undos + 1, "one rewarded undo per round")
+	main_scene.start_game("classic", {"new": true})
+	await frames(3)
+	check((main_scene.current as GameScreen).ad_btn == null, "ranked modes never offer the rewarded undo")
+	Services.ads = AdService.new()
+	Save.set_setting("chain_preview", false)
+	var seed_value := 4242
+	var source := PulseGame.new()
+	source.setup(seed_value, GameModes.config("classic"))
+	var taps: Array = []
+	for i in 3:
+		var mv: Vector2i = source.valid_pulses()[0]
+		source.apply_pulse(mv.x, mv.y)
+		taps.append(PulseGame.cell_index(mv.x, mv.y))
+	main_scene.start_game("classic", {"replay": {"seed": seed_value, "taps": taps, "mode": "classic"}})
+	await frames(3)
+	gs = main_scene.current
+	gs.replay_paused = true
+	await get_tree().create_timer(1.2).timeout
+	check(gs.replay_index == 0, "a paused replay does not move")
+	gs._replay_steps = 1
+	await frames(5)
+	check(gs.replay_index == 1, "step plays exactly one pulse")
+	gs.replay_paused = false
+	gs.replay_speed = 4.0
+	var wait := 0
+	while gs.replay_index < 3 and wait < 2000:
+		await frames(1)
+		wait += 1
+	check(gs.replay_index == 3, "replay runs to the end")
+	# online page, signed out and signed in (no request is made by building it)
+	var svc := OnlineService.new()
+	svc.base_url = "https://example.invalid"
+	svc.anon_key = "anon-test-value"
+	for token in ["", "token"]:
+		svc.access_token = token
+		var page := OnlineScreen.build(main_scene, svc)
+		add_child(page)
+		await frames(3)
+		check(page.find_children("*", "LineEdit", true, false).size() >= 2, "online page offers the e-mail form")
+		page.queue_free()
+	main_scene.show_screen("events")
+	await frames(3)
+	check(main_scene.current.is_inside_tree(), "events screen builds with the active events")
+	main_scene.show_menu()
+	await frames(3)
+
+
 func _extra_checks(main_scene: Control) -> void:
 	# rewards screen: claim the daily reward through the screen's own button path
 	var coins_before := Inventory.coins(Save.data)
@@ -185,6 +259,7 @@ func _extra_checks(main_scene: Control) -> void:
 	main_scene.show_menu()
 	await frames(3)
 	await _regression_checks(main_scene)
+	await _feature_checks(main_scene)
 	# language switch rebuilds every screen in German
 	Save.set_setting("language", "de")
 	Loc.apply("de")

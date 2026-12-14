@@ -66,3 +66,9 @@ static func goal_met(level: Dictionary, game: PulseGame) -> bool:
 
 static func describe(level: Dictionary) -> String:
 	return "%s %s" % [Loc.t(String(level["rule"])), Challenges.describe(level)]
+
+
+## Cosmetic trophy for the first win against a boss.
+static func reward_item(n: int) -> String:
+	var id := "boss_%d" % n
+	return id if Cosmetics.ITEMS.has(id) else ""

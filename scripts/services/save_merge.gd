@@ -25,6 +25,11 @@ static func merge(local: Dictionary, remote: Dictionary) -> Dictionary:
 		out["bosses"][id] = maxi(int(out["bosses"].get(id, 0)), int(other["bosses"][id]))
 	for id in other.get("events", {}):
 		out["events"][id] = maxi(int(out["events"].get(id, 0)), int(other["events"][id]))
+	for length in other.get("chain_counts", {}):
+		out["chain_counts"][length] = maxi(
+			int(out["chain_counts"].get(length, 0)), int(other["chain_counts"][length])
+		)
+	out["mastery_paid"] = maxi(int(out.get("mastery_paid", 0)), int(other.get("mastery_paid", 0)))
 	for id in other["inventory"]["owned"]:
 		out["inventory"]["owned"][id] = true
 	for key in [

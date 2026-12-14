@@ -11,11 +11,18 @@ class Provider:
 	func show_rewarded(_placement: String) -> Dictionary:
 		return {"completed": false, "token": "", "reason": "no_provider"}
 
+	## False hides every ad button.
+	func available() -> bool:
+		return false
+
 
 class TestProvider:
 	extends Provider
 	var complete := true
 	var counter := 0
+
+	func available() -> bool:
+		return true
 
 	func show_rewarded(_placement: String) -> Dictionary:
 		counter += 1

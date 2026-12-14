@@ -23,7 +23,7 @@ const STATUS: Readonly<Record<string, number>> = {
   wrong_day: 422,
 };
 
-function reply(status: number, body: Record<string, unknown>): Response {
+export function reply(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -31,7 +31,7 @@ function reply(status: number, body: Record<string, unknown>): Response {
 }
 
 /** Reads at most `limit` bytes; null if the body is larger. */
-async function readBody(req: Request, limit: number): Promise<string | null> {
+export async function readBody(req: Request, limit: number): Promise<string | null> {
   if (req.body === null) return "";
   const reader = req.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -56,7 +56,7 @@ async function readBody(req: Request, limit: number): Promise<string | null> {
 }
 
 /** Asks Supabase Auth who owns the token. Returns null unless it is a valid signed-in user. */
-async function userId(deps: Deps, req: Request): Promise<string | null> {
+export async function userId(deps: Deps, req: Request): Promise<string | null> {
   const match = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/.exec(req.headers.get("Authorization") ?? "");
   if (match === null) return null;
   const res = await deps.fetch(`${deps.env.url}/auth/v1/user`, {
@@ -68,7 +68,7 @@ async function userId(deps: Deps, req: Request): Promise<string | null> {
   return typeof user.id === "string" ? user.id : null;
 }
 
-async function rpc(deps: Deps, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+export async function rpc(deps: Deps, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await deps.fetch(`${deps.env.url}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: deps.env.secretKey, "Content-Type": "application/json" },

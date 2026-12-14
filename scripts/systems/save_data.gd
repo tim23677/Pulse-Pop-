@@ -48,6 +48,7 @@ static func default_data() -> Dictionary:
 			"vibration": true,
 			"low_fx": false,
 			"move_preview": true,
+			"chain_preview": false,
 			"reduce_motion": false,
 			"perf": "auto",
 			"analytics_consent": false,
@@ -87,6 +88,8 @@ static func default_data() -> Dictionary:
 		"bosses": {},
 		"events": {},
 		"replays": {},
+		"chain_counts": {},
+		"mastery_paid": 0,
 		"daily_scores": {},
 		"xp": 0,
 		"achievements": {},
@@ -245,10 +248,11 @@ static func _sanitize(d: Dictionary) -> void:
 	var claimed: Dictionary = {}
 	if season.get("claimed") is Dictionary:
 		for key in season["claimed"]:
+			var number := String(key).trim_prefix("p")
 			if (
-				String(key).is_valid_int()
-				and int(String(key)) >= 1
-				and int(String(key)) <= Progression.SEASON_TIERS
+				number.is_valid_int()
+				and int(number) >= 1
+				and int(number) <= Progression.SEASON_TIERS
 			):
 				claimed[String(key)] = true
 	season["claimed"] = claimed
@@ -361,7 +365,7 @@ static func _sanitize_collections(d: Dictionary) -> void:
 				bosses[String(id)] = _int_of(d["bosses"][id], 0, 0, 3)
 	d["bosses"] = bosses
 	var events: Dictionary = {}
-	var key_format := RegEx.create_from_string("^[wm][0-9]{1,6}$")
+	var key_format := RegEx.create_from_string("^[wms][0-9]{1,6}$")
 	if d.get("events") is Dictionary:
 		for id in d["events"]:
 			if key_format.search(String(id)) != null:
@@ -385,6 +389,13 @@ static func _sanitize_collections(d: Dictionary) -> void:
 			if String(day).is_valid_int():
 				daily[String(day)] = _int_of(d["daily_scores"][day], 0, 0, PulseGame.MAX_SCORE)
 	d["daily_scores"] = daily
+	var chains: Dictionary = {}
+	if d.get("chain_counts") is Dictionary:
+		for length in range(2, 7):
+			if d["chain_counts"].has(str(length)):
+				chains[str(length)] = _int_of(d["chain_counts"][str(length)], 0, 0, 2000000000)
+	d["chain_counts"] = chains
+	d["mastery_paid"] = _int_of(d.get("mastery_paid"), 0, 0, Mastery.RANKS.size())
 
 
 static func _sanitize_quests(d: Dictionary) -> void:
@@ -602,6 +613,7 @@ func record_run(run: Dictionary) -> Dictionary:
 	var coins := mini(50, 5 + score / 200)
 	var new_best := false
 	var event_coins := 0
+	var items: Array = []
 	# Daily Pulse: one try per day counts, later rounds on the same board are practice
 	var practice: bool = mode == "daily" and data["daily_scores"].has(str(int(run["day"])))
 	stats["rounds"] += 1
@@ -663,6 +675,9 @@ func record_run(run: Dictionary) -> Dictionary:
 						coins += event_coins
 						gained_xp += int(Events.REWARDS[kind]["xp"])
 					data["events"][id] = maxi(int(data["events"].get(id, 0)), int(run["stars"]))
+					var item := Events.reward_item(kind, today)
+					if item != "" and Inventory.grant(data, item):
+						items.append(item)
 		"boss":
 			if bool(run.get("won", false)):
 				var bid := str(int(run["challenge"]))
@@ -672,6 +687,9 @@ func record_run(run: Dictionary) -> Dictionary:
 					gained_xp += 60
 					coins += 40
 				data["bosses"][bid] = maxi(old_boss, int(run["stars"]))
+				var trophy := Bosses.reward_item(int(run["challenge"]))
+				if trophy != "" and Inventory.grant(data, trophy):
+					items.append(trophy)
 				gained_xp += int(run["stars"]) * 15
 		"challenge":
 			if bool(run.get("won", false)):
@@ -685,6 +703,8 @@ func record_run(run: Dictionary) -> Dictionary:
 				if stars > old_stars:
 					data["challenges"][cid] = stars
 				gained_xp += stars * 10
+	var ranks := Mastery.record(data, run.get("chain_hist", []))
+	var level_before := level()
 	Inventory.add_coins(data, coins)
 	data["xp"] = int(data["xp"]) + gained_xp
 	Progression.add_season_xp(data, today, gained_xp)
@@ -704,7 +724,7 @@ func record_run(run: Dictionary) -> Dictionary:
 	)
 	var unlocked: Array = []
 	for pass_number in 2:
-		for a in Achievements.newly_unlocked(_achievement_stats(), data["achievements"]):
+		for a in Achievements.newly_unlocked(achievement_stats(), data["achievements"]):
 			data["achievements"][a[0]] = true
 			data["xp"] = int(data["xp"]) + 15
 			Inventory.add_coins(data, Achievements.reward(a[0]))
@@ -720,7 +740,10 @@ func record_run(run: Dictionary) -> Dictionary:
 		"unlocked": unlocked,
 		"level": level(),
 		"practice": practice,
-		"event_coins": event_coins
+		"event_coins": event_coins,
+		"leveled_up": level() > level_before,
+		"mastery_ranks": ranks,
+		"items": items
 	}
 
 
@@ -736,7 +759,8 @@ func _store_replay(mode: String, run: Dictionary) -> void:
 		}
 
 
-func _achievement_stats() -> Dictionary:
+## Stats as the achievements see them (the level is derived from XP).
+func achievement_stats() -> Dictionary:
 	var s: Dictionary = data["stats"].duplicate()
 	s["level"] = level()
 	return s
@@ -829,7 +853,8 @@ static func _merge_into(target: Dictionary, source: Dictionary) -> void:
 						"transactions",
 						"bosses",
 						"events",
-						"replays"
+						"replays",
+						"chain_counts"
 					]
 				)
 			):

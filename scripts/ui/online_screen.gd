@@ -20,6 +20,9 @@ const MESSAGES := {
 	"already_submitted": "Today's Daily Pulse score was already submitted.",
 	"wrong_day": "This Daily Pulse board is over.",
 	"wrong_rules_version": "Update the game to submit scores.",
+	"invalid_name": "Use 2 to 20 letters, digits, spaces, dots, underscores or hyphens.",
+	"invalid_email": "Enter a valid e-mail address.",
+	"invalid_code": "That code is wrong or has expired.",
 }
 ## Shown before the first request that identifies the player. Keep in step with docs/PRIVACY_POLICY.md.
 const CONSENT := (
@@ -28,6 +31,9 @@ const CONSENT := (
 	+ "The server sees your IP address, also when you open a leaderboard."
 )
 const FALLBACK_MESSAGE := "The server refused the request."
+## Kept while the account box is rebuilt, so the address survives the step from "send code" to "confirm".
+static var _typed_email := ""
+
 const GOOD := Color(0.6, 1, 0.7)
 const BAD := Color(1, 0.6, 0.4)
 
@@ -98,8 +104,39 @@ static func _fill_account(svc: OnlineService, box: VBoxContainer, status: Label)
 		)
 		sign_in.disabled = svc.busy
 		box.add_child(sign_in)
+		box.add_child(_text("Already secured your account with an e-mail?", 30))
+		_email_form(
+			box,
+			status,
+			"SEND CODE",
+			"RESTORE ACCOUNT",
+			func(email: String) -> Dictionary: return await svc.request_recovery(email),
+			func(email: String, code: String) -> Dictionary: return await svc.recover_account(email, code),
+			"Account restored. Sync to load your progress."
+		)
 		return
-	box.add_child(_text("Signed in as guest.", 34, GOOD))
+	box.add_child(_text("Signed in.", 34, GOOD))
+	box.add_child(_text("Name on the leaderboards", 30))
+	var name_edit := _edit("Player", 20)
+	box.add_child(name_edit)
+	var save_name := UIKit.btn("SAVE NAME", accent, 100, 32)
+	save_name.pressed.connect(
+		func() -> void:
+			var chosen := name_edit.text.strip_edges()
+			_report(status, func() -> Dictionary: return await svc.set_display_name(chosen), "Name saved.")
+	)
+	save_name.disabled = svc.busy
+	box.add_child(save_name)
+	box.add_child(_text("Add an e-mail to restore this account on another device.", 30))
+	_email_form(
+		box,
+		status,
+		"SEND CODE",
+		"CONFIRM E-MAIL",
+		func(email: String) -> Dictionary: return await svc.link_email(email),
+		func(email: String, code: String) -> Dictionary: return await svc.confirm_email(email, code),
+		"E-mail confirmed."
+	)
 	var sync_button := UIKit.btn(
 		"SYNC PROGRESS", accent, 120, 42, func() -> void: _sync(svc, status)
 	)
@@ -108,7 +145,7 @@ static func _fill_account(svc: OnlineService, box: VBoxContainer, status: Label)
 	var leave := _confirm_button(
 		"SIGN OUT",
 		"Tap again to sign out",
-		"A guest account cannot be signed in again. Its cloud data stays on the server. To remove it, delete the account.",
+		"Without a confirmed e-mail you cannot sign in to this account again. To remove its data, delete the account.",
 		status,
 		func() -> void: _sign_out(svc, status)
 	)
@@ -123,6 +160,61 @@ static func _fill_account(svc: OnlineService, box: VBoxContainer, status: Label)
 	)
 	delete.disabled = svc.busy
 	box.add_child(delete)
+
+
+static func _edit(placeholder: String, max_length: int) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = placeholder
+	e.max_length = max_length
+	e.custom_minimum_size = Vector2(0, 90)
+	e.add_theme_font_size_override("font_size", 36)
+	return e
+
+
+## Address, "send code", code, "confirm". The fields survive until the account state changes.
+static func _email_form(
+	box: VBoxContainer,
+	status: Label,
+	send_text: String,
+	confirm_text: String,
+	send: Callable,
+	confirm: Callable,
+	done: String
+) -> void:
+	var email := _edit("name@example.com", 254)
+	email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	email.text = _typed_email
+	email.text_changed.connect(func(value: String) -> void: _typed_email = value)
+	var code := _edit("Code from the e-mail", 10)
+	code.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	var send_button := UIKit.btn(send_text, UIKit.accent(), 100, 32)
+	send_button.pressed.connect(
+		func() -> void:
+			var address := email.text.strip_edges()
+			_report(
+				status,
+				func() -> Dictionary: return await send.call(address),
+				"Check your e-mail for the code."
+			)
+	)
+	var confirm_button := UIKit.btn(confirm_text, UIKit.accent(), 100, 32)
+	confirm_button.pressed.connect(
+		func() -> void:
+			var address := email.text.strip_edges()
+			var entered := code.text.strip_edges()
+			_report(status, func() -> Dictionary: return await confirm.call(address, entered), done)
+	)
+	for control in [email, send_button, code, confirm_button]:
+		box.add_child(control)
+
+
+static func _report(status: Label, action: Callable, done: String) -> void:
+	_say(status, "Working...", Color.WHITE)
+	var r: Dictionary = await action.call()
+	if r["ok"]:
+		_say(status, done, GOOD)
+	else:
+		_say(status, message(r["reason"]), BAD)
 
 
 ## Two presses: the first one only explains and arms the button.
