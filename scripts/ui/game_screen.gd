@@ -197,7 +197,11 @@ func _rewarded_undo() -> void:
 	if not game.has_history():
 		goal_label.text = Loc.t("Make a pulse first.")
 		return
-	if Services.ads.request_rewarded_undo(game)["granted"]:
+	var res: Dictionary = await Services.ads.request_rewarded_undo(game)
+	# the round may have ended or been left while the ad was running
+	if not is_inside_tree() or finished:
+		return
+	if res["granted"]:
 		_ad_used = true
 		ad_btn.disabled = true
 		_update_hud(false)

@@ -49,24 +49,40 @@ class TestProvider:
 
 var provider: Provider = Provider.new()
 ## Callable(product_id, receipt, transaction_id) -> {"valid": bool, "product_id": String, "transaction_id": String}.
-## Must call a server. The default rejects everything.
+## Must call a server; it may await. The default rejects everything.
 var verifier: Callable = func(_p: String, _r: String, _t: String) -> Dictionary:
 	return {"valid": false}
 
+var _busy := false
 
+
+## Providers and the verifier may await store and network signals, so buying and restoring must be awaited.
 func buy(data: Dictionary, product_id: String) -> Dictionary:
 	if not PRODUCTS.has(product_id):
 		return {"ok": false, "reason": "unknown_product"}
-	var res := provider.purchase(product_id)
-	if not bool(res.get("ok", false)):
-		return {"ok": false, "reason": String(res.get("reason", "failed"))}
-	return _grant(data, product_id, String(res["receipt"]), String(res["transaction_id"]))
+	if _busy:
+		return {"ok": false, "reason": "busy"}
+	_busy = true
+	var result: Dictionary
+	@warning_ignore("redundant_await")
+	var res: Dictionary = await provider.purchase(product_id)
+	if bool(res.get("ok", false)):
+		result = await _grant(data, product_id, String(res["receipt"]), String(res["transaction_id"]))
+	else:
+		result = {"ok": false, "reason": String(res.get("reason", "failed"))}
+	_busy = false
+	return result
 
 
 func restore(data: Dictionary) -> Dictionary:
+	if _busy:
+		return {"restored": 0, "reason": "busy"}
+	_busy = true
 	var restored := 0
-	for item in provider.restore():
-		var r := _grant(
+	@warning_ignore("redundant_await")
+	var owned: Array = await provider.restore()
+	for item in owned:
+		var r: Dictionary = await _grant(
 			data,
 			String(item["product_id"]),
 			String(item["receipt"]),
@@ -75,6 +91,7 @@ func restore(data: Dictionary) -> Dictionary:
 		)
 		if bool(r["ok"]) and bool(r["new"]):
 			restored += 1
+	_busy = false
 	return {"restored": restored}
 
 
@@ -83,7 +100,8 @@ func _grant(
 ) -> Dictionary:
 	if not PRODUCTS.has(product_id):
 		return {"ok": false, "reason": "unknown_product"}
-	var v: Dictionary = verifier.call(product_id, receipt, tx)
+	@warning_ignore("redundant_await")
+	var v: Dictionary = await verifier.call(product_id, receipt, tx)
 	if (
 		not bool(v.get("valid", false))
 		or String(v.get("product_id", "")) != product_id

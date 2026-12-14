@@ -7,7 +7,8 @@ extends RefCounted
 class Provider:
 	extends RefCounted
 
-	## Returns {"completed": bool, "token": String, "reason": String}. Real SDK adapters implement this.
+	## Returns {"completed": bool, "token": String, "reason": String}. Real SDK adapters implement this; they may
+	## await the SDK's signals before returning.
 	func show_rewarded(_placement: String) -> Dictionary:
 		return {"completed": false, "token": "", "reason": "no_provider"}
 
@@ -33,11 +34,17 @@ class TestProvider:
 
 var provider: Provider = Provider.new()
 var _used_tokens: Dictionary = {}
+var _showing := false
 
 
 ## placement "undo": grants one undo charge to `game` after a confirmed view.
 func request_rewarded_undo(game: PulseGame) -> Dictionary:
-	var res := provider.show_rewarded("undo")
+	if _showing:
+		return {"granted": false, "reason": "busy"}
+	_showing = true
+	@warning_ignore("redundant_await")
+	var res: Dictionary = await provider.show_rewarded("undo")
+	_showing = false
 	if not bool(res.get("completed", false)):
 		return {"granted": false, "reason": String(res.get("reason", "not_completed"))}
 	var token := String(res.get("token", ""))

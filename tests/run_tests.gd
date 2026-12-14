@@ -52,7 +52,7 @@ func _init() -> void:
 	SuiteLoc.new().run(self)
 	SuiteCosmetics.new().run(self)
 	SuiteTutorial.new().run(self)
-	SuiteServices.new().run(self)
+	await SuiteServices.new().run(self)
 	SuiteOnline.new().run(self)
 	SuiteMerge.new().run(self)
 	SuiteRelease.new().run(self)
