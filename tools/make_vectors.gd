@@ -145,7 +145,7 @@ func _play(seed_value: int, config: Dictionary, max_steps: int, variant: int) ->
 			break
 		var m: Vector2i = moves[pick.next_int(moves.size())]
 		if variant % 2 == 0:
-			m = g.suggest()
+			m = _strongest_move(g)
 		var res := g.apply_pulse(m.x, m.y)
 		_cover(res["events"])
 		steps.append([m.x * PulseGame.SIZE + m.y, g.score, g.pulses_left, _hash(state_text(g))])
@@ -153,6 +153,21 @@ func _play(seed_value: int, config: Dictionary, max_steps: int, variant: int) ->
 		_count("over_" + g.over_reason)
 	rec["final"] = _final_state(g)
 	return rec
+
+
+## Picks by trying every pulse including its spawns. This is for long, varied test runs only. The in-game hint
+## (PulseGame.suggest) deliberately does not look that far.
+func _strongest_move(g: PulseGame) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_value := -1
+	for m in g.valid_pulses():
+		var probe := g.clone()
+		probe.apply_pulse(m.x, m.y)
+		var value := probe.score - g.score + (probe.pulses_left - g.pulses_left + 1) * 40
+		if value > best_value:
+			best_value = value
+			best = m
+	return best
 
 
 func _cover(events: Array) -> void:

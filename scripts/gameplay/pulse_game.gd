@@ -434,19 +434,39 @@ func preview_moves(row: int, col: int) -> Array[Dictionary]:
 	return out
 
 
-## Best immediate move (highest score gain, pulse refunds valued), or (-1, -1) if none.
+## Best immediate move judged by what the player can see, or (-1, -1) if none. Only the part of a pulse before
+## new stones spawn is evaluated, so the random state is never used. Ties go to the board with more same-colour
+## neighbours left over, then to the first cell.
 func suggest() -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_value := -1
 	for m in valid_pulses():
 		var probe := clone()
-		var before := probe.pulses_left
-		probe.apply_pulse(m.x, m.y)
-		var value := probe.score - score + (probe.pulses_left - before + 1) * 40
+		var events: Array = []
+		probe._slide(m.x, m.y, int(cfg["range"]), events)
+		probe._magnet_pull(events)
+		probe._resolve(events, true)
+		var gain := probe.score - score
+		if probe.stone_count() == 0:
+			gain += PERFECT_BONUS
+		# 1000 keeps the tie-break (at most 84 neighbour pairs) below one point
+		var value := (gain + (probe.pulses_left - pulses_left) * 40) * 1000 + probe._neighbour_pairs()
 		if value > best_value:
 			best_value = value
 			best = m
 	return best
+
+
+func _neighbour_pairs() -> int:
+	var n := 0
+	for cell in CELLS:
+		if grid[cell] == EMPTY:
+			continue
+		if cell % SIZE < SIZE - 1 and grid[cell + 1] == grid[cell]:
+			n += 1
+		if cell < CELLS - SIZE and grid[cell + SIZE] == grid[cell]:
+			n += 1
+	return n
 
 
 # ---- the pulse ---------------------------------------------------------------------------------------

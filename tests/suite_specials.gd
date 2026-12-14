@@ -23,6 +23,7 @@ func run(t: Object) -> void:
 	_serialization(t)
 	_replay(t)
 	_preview_and_hint(t)
+	_hint_sees_only_the_board(t)
 	_preview_pops(t)
 	_undo_counters(t)
 
@@ -316,6 +317,25 @@ func _preview_and_hint(t: Object) -> void:
 	t.check(h.x >= 0 and g.would_move(h.x, h.y), "hint is a valid pulse")
 	var done := blank()
 	t.check(done.suggest() == Vector2i(-1, -1), "no hint on a board without moves")
+
+
+## The hint must not know which stones will spawn: two games that look the same get the same hint.
+func _hint_sees_only_the_board(t: Object) -> void:
+	print("[hint without future knowledge]")
+	var differs := 0
+	for s in 150:
+		var g := PulseGame.new()
+		g.setup(s, {"special_after": 0, "special_rate": 30})
+		var other := g.clone()
+		other.rng.state = PulseRng.new(s + 9999).state
+		if g.suggest() != other.suggest():
+			differs += 1
+	t.check(differs == 0, "hint ignores the random state (%d of 150 boards differ)" % differs)
+	var h := PulseGame.new()
+	h.setup(21)
+	var state := h.rng.state
+	h.suggest()
+	t.check(h.rng.state == state and h.tap_log.is_empty(), "asking for a hint changes nothing")
 
 
 func _clone_keeps_log(t: Object) -> void:
