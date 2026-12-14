@@ -359,6 +359,9 @@ msgstr "Jedes gepoppte Feld zieht seine Nachbarn nach. Entsteht dadurch eine neu
 msgid "FIGHT"
 msgstr "KÄMPFEN"
 
+msgid "FINISH ROUND"
+msgstr "RUNDE BEENDEN"
+
 msgid "FREEZE"
 msgstr "FROST"
 
@@ -596,6 +599,9 @@ msgstr "SPIELEN"
 msgid "PLAY AGAIN"
 msgstr "NOCHMAL"
 
+msgid "PRACTICE RUN, FIRST TRY COUNTS"
+msgstr "ÜBUNGSRUNDE, DER ERSTE VERSUCH ZÄHLT"
+
 msgid "PROFILE"
 msgstr "PROFIL"
 
@@ -751,6 +757,9 @@ msgstr "RUNDE FORTSETZEN"
 
 msgid "REWARDS"
 msgstr "BELOHNUNGEN"
+
+msgid "ROUND COMPLETE"
+msgstr "RUNDE BEENDET"
 
 msgid "Rainbow Text"
 msgstr "Regenbogenschrift"

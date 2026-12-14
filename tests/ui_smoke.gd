@@ -179,9 +179,10 @@ func _extra_checks(main_scene: Control) -> void:
 	await frames(3)
 	var gs2: GameScreen = main_scene.current
 	check(gs2 is GameScreen and gs2.game.grid == grid_at_leave, "resumed round has the same board")
-	check(not Save.has_resume(), "resume is consumed")
+	check(Save.has_resume(), "saved round stays stored until it is finished")
 	main_scene.show_menu()
 	await frames(3)
+	await _regression_checks(main_scene)
 	# language switch rebuilds every screen in German
 	Save.set_setting("language", "de")
 	Loc.apply("de")
@@ -234,3 +235,99 @@ func _extra_checks(main_scene: Control) -> void:
 	Loc.apply("en")
 	main_scene.show_menu()
 	await frames(3)
+
+
+func _settle(gs: GameScreen) -> void:
+	while gs.processing or gs.board.busy:
+		await frames(1)
+
+
+func _find_button(node: Node, text: String) -> Button:
+	if node is Button and node.text == text:
+		return node
+	for c in node.get_children():
+		var found := _find_button(c, text)
+		if found != null:
+			return found
+	return null
+
+
+func _regression_checks(main_scene: Control) -> void:
+	# a round is stored after every pulse, so a killed app loses nothing
+	Save.data["resume"] = {}
+	main_scene.start_game("classic")
+	await frames(3)
+	var gs: GameScreen = main_scene.current
+	var m: Vector2i = gs.game.valid_pulses()[0]
+	gs._on_tap(m.x, m.y)
+	check(Save.has_resume(), "round is stored right after a pulse")
+	await _settle(gs)
+	# restarting a resumed round starts a new one instead of reloading the snapshot
+	Screens._resume_round(main_scene)
+	await frames(3)
+	gs = main_scene.current
+	check(gs.game.pulses_used == 1, "resumed round continues")
+	gs._pause()
+	_find_button(gs, "RESTART").pressed.emit()
+	await frames(3)
+	gs = main_scene.current
+	check(gs.game.pulses_used == 0, "restart after resume starts a fresh round")
+	check(not Save.has_resume(), "restart drops the stored round")
+	# Android back: handled by the game, it must not quit the app
+	check(not get_tree().quit_on_go_back, "back key does not quit the app")
+	gs.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(gs.paused, "back pauses a round")
+	gs.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not gs.paused, "back again resumes")
+	main_scene.show_screen("settings")
+	await frames(3)
+	var settings_screen: Control = main_scene.current
+	main_scene.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await frames(3)
+	check(main_scene.current != settings_screen, "back leaves a sub screen")
+	# Time Attack: undo takes back the seconds the pulse earned, and the clock stays capped
+	main_scene.start_game("time_attack")
+	await frames(3)
+	gs = main_scene.current
+	_time_stone_board(gs)
+	gs.time_left = 30.0
+	gs._on_tap(3, 2)
+	await _settle(gs)
+	check(gs.time_left > 31.0, "time stone adds seconds")
+	gs._undo()
+	check(gs.time_left <= 30.0, "undo takes the earned seconds back")
+	_time_stone_board(gs)
+	gs.time_left = TimeBonus.MAX_CLOCK - 0.5
+	gs._on_tap(3, 2)
+	await _settle(gs)
+	check(gs.time_left <= TimeBonus.MAX_CLOCK, "time stones respect the clock cap")
+	# Zen never runs out of pulses, so the player must be able to end a round and keep the score
+	Save.data["resume"] = {}
+	Save.data["highscores"]["zen"] = 0
+	main_scene.start_game("zen")
+	await frames(3)
+	gs = main_scene.current
+	_time_stone_board(gs)
+	gs._on_tap(3, 2)
+	await _settle(gs)
+	gs._pause()
+	var finish := _find_button(gs, "FINISH ROUND")
+	check(finish != null, "zen offers to finish the round")
+	if finish != null:
+		finish.pressed.emit()
+		await frames(3)
+		check(int(Save.data["highscores"]["zen"]) > 0, "zen score is recorded")
+	Save.data["resume"] = {}
+	main_scene.show_menu()
+	await frames(3)
+
+
+## Three stones that slide together and pop, one of them a time stone.
+func _time_stone_board(gs: GameScreen) -> void:
+	for r in PulseGame.SIZE:
+		for c in PulseGame.SIZE:
+			gs.game.set_cell(r, c, PulseGame.EMPTY)
+	gs.game.set_cell(3, 4, 0, PulseGame.TIME)
+	gs.game.set_cell(3, 5, 0)
+	gs.game.set_cell(3, 6, 0)
+	gs.board.sync_all()

@@ -21,6 +21,8 @@ var legacy_path := "user://pulse_pop_save.json"
 var data: Dictionary = {}
 ## Describes what the last load did: "new", "ok", "migrated", "backup", "defaults", "future".
 var last_load_result := "new"
+## True while the file on disk comes from a newer version of the game. It is then never replaced.
+var read_only := false
 
 
 func _ready() -> void:
@@ -130,6 +132,7 @@ func load_data() -> void:
 			last_load_result = "migrated"
 	_migrate(data)
 	_sanitize(data)
+	read_only = last_load_result == "future"
 	changed.emit()
 
 
@@ -398,7 +401,7 @@ static func _sanitize_resume(d: Dictionary) -> void:
 		d["resume"] = {}
 		return
 	var opts: Dictionary = {}
-	for k in ["level", "day"]:
+	for k in ["level", "day", "great"]:
 		if r.get("opts", {}).has(k):
 			opts[k] = _int_of(r["opts"][k], 0, 0, 10000000)
 	d["resume"] = {
@@ -458,6 +461,9 @@ static func _sanitize_replays(d: Dictionary) -> void:
 ## Writes atomically: temp file, verified read-back, previous file kept as .bak, then rename.
 ## Returns false if the write could not be completed (the old file is then still intact).
 func save() -> bool:
+	if read_only:
+		push_warning("Pulse Pop: the save file is from a newer version and is left untouched")
+		return false
 	var body := JSON.stringify(data)
 	var text := "%s%d %s\n%s" % [MAGIC, FORMAT_VERSION, body.sha256_text(), body]
 	var tmp := path + ".tmp"
@@ -471,12 +477,14 @@ func save() -> bool:
 		push_warning("Pulse Pop: save verification failed, keeping previous file")
 		DirAccess.remove_absolute(tmp)
 		return false
-	if FileAccess.file_exists(path):
+	# only a readable file may replace the backup, otherwise a damaged file would destroy it
+	if _read_file(path).has("data"):
 		_copy_file(path, path + ".bak")
 	return DirAccess.rename_absolute(tmp, path) == OK
 
 
 func reset_all() -> void:
+	read_only = false
 	data = default_data()
 	save()
 	changed.emit()
@@ -556,6 +564,8 @@ func record_run(run: Dictionary) -> Dictionary:
 	var gained_xp := 20 + score / 50 + int(run.get("chain", 0)) * 10
 	var coins := mini(50, 5 + score / 200)
 	var new_best := false
+	# Daily Pulse: one try per day counts, later rounds on the same board are practice
+	var practice: bool = mode == "daily" and data["daily_scores"].has(str(int(run["day"])))
 	stats["rounds"] += 1
 	stats["pulses"] += int(run["pulses"])
 	stats["cleared"] += int(run["cleared"])
@@ -590,22 +600,19 @@ func record_run(run: Dictionary) -> Dictionary:
 			if mode == "time_attack":
 				stats["time_best"] = maxi(int(stats["time_best"]), score)
 		"daily":
-			var day: int = int(run["day"])
-			var key := str(day)
-			if score > int(data["daily_scores"].get(key, 0)):
-				data["daily_scores"][key] = score
-				new_best = true
-			stats["daily_played"] += 1
-			gained_xp += 50
-			var last: int = int(stats["last_daily"])
-			if last == day:
-				pass
-			elif last == day - 1:
-				stats["daily_streak"] += 1
-			else:
-				stats["daily_streak"] = 1
-			stats["last_daily"] = day
-			stats["best_streak"] = maxi(int(stats["best_streak"]), int(stats["daily_streak"]))
+			if not practice:
+				var day: int = int(run["day"])
+				data["daily_scores"][str(day)] = score
+				new_best = score > 0
+				stats["daily_played"] += 1
+				gained_xp += 50
+				var last: int = int(stats["last_daily"])
+				if last == day - 1:
+					stats["daily_streak"] += 1
+				elif last != day:
+					stats["daily_streak"] = 1
+				stats["last_daily"] = day
+				stats["best_streak"] = maxi(int(stats["best_streak"]), int(stats["daily_streak"]))
 		"boss":
 			if bool(run.get("won", false)):
 				var bid := str(int(run["challenge"]))
@@ -640,7 +647,7 @@ func record_run(run: Dictionary) -> Dictionary:
 			"chain": int(run.get("chain", 0)),
 			"specials": int(run.get("specials", 0)),
 			"perfect": int(run.get("perfect", 0)),
-			"daily": 1 if mode == "daily" else 0,
+			"daily": 1 if mode == "daily" and not practice else 0,
 			"challenge": 1 if bool(run.get("won", false)) and mode == "challenge" else 0,
 			"pulses": int(run["pulses"])
 		}
@@ -653,7 +660,8 @@ func record_run(run: Dictionary) -> Dictionary:
 			Inventory.add_coins(data, Achievements.reward(a[0]))
 			unlocked.append(a)
 	stats["level"] = level()
-	clear_resume()
+	if resume_matches(mode, int(run.get("challenge", 0)), int(run.get("day", 0))):
+		clear_resume()
 	save()
 	changed.emit()
 	return {
@@ -661,7 +669,8 @@ func record_run(run: Dictionary) -> Dictionary:
 		"xp": gained_xp,
 		"coins": coins,
 		"unlocked": unlocked,
-		"level": level()
+		"level": level(),
+		"practice": practice
 	}
 
 
@@ -693,6 +702,29 @@ func store_resume(
 		"mode": mode, "opts": opts, "game": game_state, "elapsed": elapsed, "time_left": time_left
 	}
 	save()
+
+
+## Stores the running round after every move, so that a killed app loses nothing. A saved round of another
+## mode or level is left alone; only leaving the game (or SAVE AND LEAVE) replaces it.
+func autosave_resume(
+	mode: String, opts: Dictionary, game_state: Dictionary, elapsed: float, time_left: float
+) -> void:
+	var level_no := int(opts.get("level", 0))
+	if has_resume() and not resume_matches(mode, level_no, int(opts.get("day", 0))):
+		return
+	store_resume(mode, opts, game_state, elapsed, time_left)
+
+
+## True if the stored round is the one described by mode, level (challenge, boss) and day (daily).
+func resume_matches(mode: String, level_no: int = 0, day: int = 0) -> bool:
+	if not has_resume() or String(data["resume"].get("mode", "")) != mode:
+		return false
+	var opts: Dictionary = data["resume"].get("opts", {})
+	if mode == "challenge" or mode == "boss":
+		return int(opts.get("level", 0)) == level_no
+	if mode == "daily":
+		return int(opts.get("day", 0)) == day
+	return true
 
 
 func clear_resume() -> void:

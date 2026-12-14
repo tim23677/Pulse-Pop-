@@ -131,7 +131,7 @@ static func menu(main: Control) -> Control:
 	elif played_today > 0:
 		daily_text += "   %d" % played_today
 	root.add_child(
-		UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: main.start_game("daily"))
+		UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: _play_daily(main))
 	)
 	root.add_child(
 		UIKit.btn(
@@ -408,10 +408,19 @@ static func achievements(main: Control) -> Control:
 	return p[0]
 
 
+## An interrupted round of today continues, so that the one ranked try cannot be restarted from the menu.
+static func _play_daily(main: Control) -> void:
+	if Save.resume_matches("daily", 0, SaveStore.day_number()):
+		_resume_round(main)
+	else:
+		main.start_game("daily")
+
+
 static func _resume_round(main: Control) -> void:
+	if not Save.has_resume():
+		return
+	# the stored round stays until it is finished or restarted, so a crash cannot lose it
 	var r: Dictionary = Save.data["resume"].duplicate(true)
-	Save.clear_resume()
-	Save.save()
 	var o: Dictionary = r.get("opts", {}).duplicate()
 	o["resume"] = r
 	main.start_game(String(r["mode"]), o)

@@ -26,6 +26,8 @@ var processing := false
 var undo_btn: Button
 var hint_btn: Button
 var great_pulses := 0
+## One entry per pulse that can still be undone: what it added outside the rules state.
+var _undo_extras: Array = []
 var replaying := false
 
 
@@ -58,6 +60,7 @@ func _start_game() -> void:
 			elapsed = float(r.get("elapsed", 0.0))
 			time_left = float(r.get("time_left", 60.0))
 			started = true
+			great_pulses = int(opts.get("great", 0))
 			if mode == "daily":
 				day = int(opts.get("day", SaveStore.day_number()))
 			if mode == "challenge":
@@ -246,6 +249,11 @@ func _undo() -> void:
 	if replaying or finished or paused or processing or board.busy or overlay != null:
 		return
 	if game.undo():
+		if not _undo_extras.is_empty():
+			var extra: Dictionary = _undo_extras.pop_back()
+			time_left = maxf(0.0, time_left - float(extra["seconds"]))
+			great_pulses -= int(extra["great"])
+		_autosave()
 		board.sync_all()
 		Sfx.play("charge")
 		_update_hud(false)
@@ -271,19 +279,24 @@ func _on_tap(row: int, col: int) -> void:
 		return
 	processing = true
 	var sm := PulseGame.summarize(res["events"])
+	var extra := {"seconds": 0.0, "great": 0}
 	if int(sm["chain"]) >= 3:
 		great_pulses += 1
+		extra["great"] = 1
 	started = true
 	if mode == "time_attack":
 		var gain := (
 			TimeBonus.seconds_for(int(sm["chain"]), bool(sm["perfect"])) + float(sm["seconds"])
 		)
 		if gain > 0.0:
-			time_left = (
-				TimeBonus.add(time_left, int(sm["chain"]), bool(sm["perfect"]))
-				+ float(sm["seconds"])
-			)
+			var before := time_left
+			time_left = minf(TimeBonus.MAX_CLOCK, time_left + gain)
+			extra["seconds"] = time_left - before
 			board.float_note("+%d s" % int(gain), Color(0.5, 1, 0.8))
+	_undo_extras.append(extra)
+	if not (mode == "challenge" and Challenges.goal_met(level_def, game)):
+		if not (mode == "boss" and Bosses.goal_met(level_def, game)):
+			_autosave()
 	if int(sm["chain"]) >= 2:
 		board.float_note(
 			Loc.t("CHAIN x%d") % int(sm["chain"]) + "  +%d" % int(sm["points"]), Color(1, 0.9, 0.4)
@@ -354,6 +367,8 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 	overlay.add_child(box)
 	box.add_child(UIKit.lbl(title, 72, accent))
 	box.add_child(UIKit.lbl(_fmt(game.score), 140, Color.WHITE))
+	if summary["practice"]:
+		box.add_child(UIKit.lbl("PRACTICE RUN, FIRST TRY COUNTS", 34, Color(1, 1, 1, 0.7)))
 	if summary["new_best"]:
 		var nb := UIKit.lbl("NEW RECORD", 56, Color(1, 0.9, 0.3))
 		box.add_child(nb)
@@ -412,7 +427,7 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 	)
 	if mode != "daily":
 		buttons.add_child(
-			UIKit.btn(again, accent, 120, 44, func() -> void: main.start_game(mode, opts))
+			UIKit.btn(again, accent, 120, 44, _restart)
 		)
 	else:
 		buttons.add_child(UIKit.btn("SHARE RESULT", accent, 120, 44, _share))
@@ -434,11 +449,51 @@ func _share() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if not finished and not paused and not replaying and is_inside_tree():
-			if not processing and started and not game.game_over:
-				Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+	if not is_inside_tree():
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if finished or replaying:
+			main.show_menu()
+		elif paused:
+			_resume()
+		else:
+			_store_round()
 			_pause()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and not finished and not replaying:
+		_store_round()
+		_pause()
+
+
+func _can_store() -> bool:
+	return started and not finished and not replaying and not game.game_over
+
+
+## Explicit save (leaving the app or the round): replaces whatever round was stored before.
+func _store_round() -> void:
+	if _can_store():
+		Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+
+
+func _autosave() -> void:
+	if _can_store():
+		Save.autosave_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+
+
+## A fresh round of the same mode and level: never the resume snapshot or replay this screen started from.
+func _restart() -> void:
+	if Save.resume_matches(mode, int(opts.get("level", 0)), day):
+		Save.clear_resume()
+		Save.save()
+	var fresh := opts.duplicate()
+	for key in ["resume", "replay", "great", "day"]:
+		fresh.erase(key)
+	main.start_game(mode, fresh)
+
+
+## Zen has practically unlimited pulses, so the player decides when the round is over.
+func _finish_round() -> void:
+	_resume()
+	_finish("ROUND COMPLETE")
 
 
 func _pause() -> void:
@@ -465,15 +520,14 @@ func _pause() -> void:
 	box.add_child(wrap)
 	buttons.add_child(UIKit.btn("RESUME", accent, 120, 46, _resume))
 	if mode != "daily":
-		buttons.add_child(
-			UIKit.btn("RESTART", accent, 110, 42, func() -> void: main.start_game(mode, opts))
-		)
+		buttons.add_child(UIKit.btn("RESTART", accent, 110, 42, _restart))
+	if mode == "zen" and started:
+		buttons.add_child(UIKit.btn("FINISH ROUND", accent, 110, 42, _finish_round))
 	buttons.add_child(UIKit.btn("SAVE AND LEAVE", Color(1, 1, 1, 0.8), 110, 42, _save_and_leave))
 
 
 func _save_and_leave() -> void:
-	if not processing and not finished and started and not game.game_over:
-		Save.store_resume(mode, _resume_opts(), game.to_dict(), elapsed, time_left)
+	_store_round()
 	main.show_menu()
 
 
@@ -483,6 +537,7 @@ func _resume_opts() -> Dictionary:
 		o["level"] = int(opts["level"])
 	if mode == "daily":
 		o["day"] = day
+	o["great"] = great_pulses
 	return o
 
 

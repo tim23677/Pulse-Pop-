@@ -4,6 +4,7 @@ extends Control
 var holder: MarginContainer
 var bg: Control
 var current: Control
+var on_menu := false
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _swap(screen: Control) -> void:
 	if current != null:
 		current.queue_free()
 	current = screen
+	on_menu = false
 	screen.modulate.a = 0.0
 	holder.add_child(screen)
 	var tw := screen.create_tween()
@@ -76,6 +78,7 @@ func show_splash() -> void:
 
 func show_menu() -> void:
 	_swap(Screens.menu(self))
+	on_menu = true
 
 
 func show_screen(screen_name: String, arg: Variant = null) -> void:
@@ -92,6 +95,16 @@ func start_game(mode: String, opts: Dictionary = {}) -> void:
 	var g := GameScreen.new()
 	g.setup(self, mode, opts)
 	_swap(g)
+
+
+## Android back button. A running round handles it itself (pause and continue).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or current is GameScreen:
+		return
+	if on_menu:
+		get_tree().quit()
+	else:
+		show_menu()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

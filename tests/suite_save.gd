@@ -35,6 +35,10 @@ func run(t: Object) -> void:
 	_progression(t)
 	_resume(t)
 	_time_bonus(t)
+	_newer_file_is_protected(t)
+	_corrupt_main_keeps_backup(t)
+	_resume_slot(t)
+	_daily_counts_once(t)
 	_clean()
 
 
@@ -480,3 +484,87 @@ func _time_bonus(t: Object) -> void:
 	var ev := [{"type": "clear", "chain": 1}, {"type": "clear", "chain": 3}, {"type": "perfect"}]
 	var sm := TimeBonus.summarize(ev)
 	t.check(int(sm["chain"]) == 3 and bool(sm["perfect"]), "events summarised")
+
+
+func _run_of(mode: String, extra: Dictionary = {}) -> Dictionary:
+	var run := {
+		"mode": mode,
+		"score": 100,
+		"pulses": 5,
+		"cleared": 5,
+		"chain": 1,
+		"duration": 20.0,
+		"today": 20600
+	}
+	run.merge(extra, true)
+	return run
+
+
+func _newer_file_is_protected(t: Object) -> void:
+	print("[newer save format]")
+	_clean()
+	var newer := "PULSEPOP9 abc\n{\"xp\": 999999}"
+	_write(TMP, newer)
+	var s := _store()
+	s.load_data()
+	t.check(s.last_load_result == "future", "newer format detected")
+	t.check(not s.save(), "save refuses to replace a newer file")
+	s.set_setting("mute", true)
+	s.record_run(_run_of("classic"))
+	t.check(FileAccess.get_file_as_string(TMP) == newer, "newer file is untouched after playing")
+	s.reset_all()
+	t.check(FileAccess.get_file_as_string(TMP) != newer, "an explicit reset may replace it")
+	t.check(FileAccess.get_file_as_string(TMP + ".future") == newer, "copy of the newer file kept")
+	s.free()
+
+
+func _corrupt_main_keeps_backup(t: Object) -> void:
+	print("[corrupt main file]")
+	_clean()
+	var s := _store()
+	s.load_data()
+	s.data["xp"] = 500
+	s.save()
+	s.save()
+	var good_backup := FileAccess.get_file_as_string(TMP + ".bak")
+	_write(TMP, "PULSEPOP2 0000\n{broken")
+	var s2 := _store()
+	s2.load_data()
+	t.check(s2.last_load_result == "backup" and int(s2.data["xp"]) == 500, "backup used")
+	s2.save()
+	t.check(
+		FileAccess.get_file_as_string(TMP + ".bak") == good_backup,
+		"a damaged file is never copied over the good backup"
+	)
+	s.free()
+	s2.free()
+
+
+func _resume_slot(t: Object) -> void:
+	print("[resume slot]")
+	_clean()
+	var s := _store()
+	s.load_data()
+	s.store_resume("classic", {}, {"x": 1}, 3.0, 0.0)
+	s.record_run(_run_of("challenge", {"challenge": 2}))
+	t.check(s.has_resume(), "finishing another mode keeps the saved round")
+	s.record_run(_run_of("classic"))
+	t.check(not s.has_resume(), "finishing the saved mode clears it")
+	s.store_resume("challenge", {"level": 3}, {"x": 1}, 3.0, 0.0)
+	s.record_run(_run_of("challenge", {"challenge": 2}))
+	t.check(s.has_resume(), "finishing another level keeps the saved round")
+	s.free()
+
+
+func _daily_counts_once(t: Object) -> void:
+	print("[daily counts once]")
+	_clean()
+	var s := _store()
+	s.load_data()
+	var first := s.record_run(_run_of("daily", {"day": 20600, "score": 300}))
+	var again := s.record_run(_run_of("daily", {"day": 20600, "score": 900}))
+	t.check(int(s.data["daily_scores"]["20600"]) == 300, "only the first try of a day is ranked")
+	t.check(int(s.data["stats"]["daily_played"]) == 1, "a day is counted once")
+	t.check(int(again["xp"]) < int(first["xp"]), "no daily bonus for a repeat")
+	t.check(not bool(again["new_best"]), "a repeat is not a record")
+	s.free()
