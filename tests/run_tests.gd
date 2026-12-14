@@ -54,6 +54,7 @@ func _init() -> void:
 	SuiteTutorial.new().run(self)
 	SuiteServices.new().run(self)
 	SuiteOnline.new().run(self)
+	SuiteMerge.new().run(self)
 	SuiteChallenges.new().run(self)
 	SuiteEvents.new().run(self)
 	SuiteFeatures.new().run(self)
