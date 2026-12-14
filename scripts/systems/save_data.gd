@@ -606,6 +606,12 @@ static func day_number() -> int:
 	return int(Time.get_unix_time_from_system()) / 86400
 
 
+## Local clock time at which the UTC day (Daily board and streak) changes; `bias_minutes` is the offset to UTC.
+static func day_change_clock(bias_minutes: int) -> String:
+	var minute := posmod(bias_minutes, 1440)
+	return "%02d:%02d" % [minute / 60, minute % 60]
+
+
 static func daily_seed(day: int) -> int:
 	return (day * 2654435761 + 12345) % 2147483647
 

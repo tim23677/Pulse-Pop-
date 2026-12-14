@@ -73,6 +73,10 @@ static func build(main: Control) -> Control:
 	root.add_child(
 		UIKit.btn(daily_text, Color("ff9a2e"), 130, 46, func() -> void: Screens._play_daily(main))
 	)
+	var change := SaveStore.day_change_clock(int(Time.get_time_zone_from_system()["bias"]))
+	root.add_child(
+		UIKit.lbl(Loc.t("New Daily and streak day at %s") % change, 26, Color(1, 1, 1, 0.55))
+	)
 	root.add_child(
 		UIKit.btn(
 			"CHALLENGES", Color("b266ff"), 130, 46, func() -> void: main.show_screen("challenges")
@@ -103,24 +107,21 @@ static func build(main: Control) -> Control:
 		row_more.add_child(b)
 	root.add_child(row_more)
 	var row2 := UIKit.hbox(16)
-	for entry in [["SCORES", "leaderboards"], ["PROFILE", "profile"], ["TROPHIES", "achievements"]]:
-		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.85), 100, 30, main.show_screen.bind(entry[1]))
+	for entry in [["EVENTS", "events"], ["PROGRESS", "progress"]]:
+		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.85), 100, 34, main.show_screen.bind(entry[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row2.add_child(b)
 	root.add_child(row2)
-	var last_row := [["EVENTS", "events"], ["SETTINGS", "settings"], ["INFO", "about"]]
+	var last_row := [["HOW TO PLAY", "help"], ["SETTINGS", "settings"], ["INFO", "about"]]
 	# the online page only exists where the operator has configured a backend
 	if OnlineScreen.available():
 		last_row.append(["ONLINE", "online"])
-	for group in [[["REWARDS", "rewards"], ["LOOKS", "cosmetics"], ["HOW TO PLAY", "help"]], last_row]:
-		var row3 := UIKit.hbox(16)
-		for entry in group:
-			var b := UIKit.btn(
-				entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1])
-			)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row3.add_child(b)
-		root.add_child(row3)
+	var row3 := UIKit.hbox(16)
+	for entry in last_row:
+		var b := UIKit.btn(entry[0], Color(1, 1, 1, 0.6), 90, 28, main.show_screen.bind(entry[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row3.add_child(b)
+	root.add_child(row3)
 	return root
 
 

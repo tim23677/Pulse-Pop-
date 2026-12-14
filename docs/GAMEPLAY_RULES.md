@@ -39,6 +39,8 @@ After popping, `spawn` new stones (default 3) appear on random empty cells, chos
 | Challenge | 6 to 16 to start (+refunds) | 1 | 60 levels in six chapters; goal types: score, chain, stones of one shape, stones popped. 3 stars for finishing with at least half of the starting pulses left, 2 for a quarter |
 | Boss | 10 to 18 | 1 (board 5: none) | 5 boards: pulse range 2; many special stones; 3 colours; 5 spawns per pulse; no undo and no refunds |
 
+Challenges are a map: a level opens once the one before it is won. Levels solved earlier stay open.
+
 `scripts/gameplay/game_modes.gd` and `scripts/data/challenges.gd` / `bosses.gd` are the source of the numbers.
 
 ## Events

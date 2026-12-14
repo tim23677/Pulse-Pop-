@@ -23,11 +23,13 @@ static func build(main: Control) -> Control:
 		v.add_child(UIKit.lbl(String(level["name"]), 44, Color("ffb938")))
 		v.add_child(UIKit.lbl(Events.describe(level), 30, Color(1, 1, 1, 0.8)))
 		var status: String = (
-			Loc.t("Reward claimed") + "  " + "*".repeat(stars)
+			Loc.t("Reward claimed")
 			if Save.data["events"].has(level["id"])
 			else Loc.t("Reward: %d coins") % int(reward["coins"])
 		)
 		v.add_child(UIKit.lbl(status, 32, Color(1, 0.85, 0.3)))
+		if Save.data["events"].has(level["id"]):
+			v.add_child(StarRow.make(stars, 40))
 		var item := Events.reward_item(kind, day)
 		if item != "":
 			v.add_child(

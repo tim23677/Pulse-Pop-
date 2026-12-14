@@ -96,6 +96,7 @@ func show_menu() -> void:
 	if Consent.required() and not Consent.asked(Save.data["settings"]):
 		show_screen("consent")
 		return
+	Sfx.start_music("menu")
 	_swap(MenuPage.build(self))
 	on_menu = true
 
@@ -120,6 +121,7 @@ func start_game(mode: String, opts: Dictionary = {}) -> void:
 		if value >= 0:
 			opts["ranked_seed"] = value
 		online.fetch_seed(mode)
+	Sfx.start_music("game")
 	g.setup(self, mode, opts)
 	_swap(g)
 

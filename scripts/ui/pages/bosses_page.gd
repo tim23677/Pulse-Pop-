@@ -17,8 +17,12 @@ static func build(main: Control) -> Control:
 		var stars := int(Save.data["bosses"].get(str(n), 0))
 		var c := UIKit.card()
 		var v := UIKit.vbox(6)
-		var head := Loc.t(String(def["name"])) + ("   " + "*".repeat(stars) if stars > 0 else "")
+		var head := Loc.t(String(def["name"]))
 		v.add_child(UIKit.lbl(head, 40, Color("ffb938"), HORIZONTAL_ALIGNMENT_LEFT))
+		if stars > 0:
+			var earned := StarRow.make(stars, 40)
+			earned.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			v.add_child(earned)
 		v.add_child(
 			UIKit.lbl(Bosses.describe(def), 28, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_LEFT)
 		)

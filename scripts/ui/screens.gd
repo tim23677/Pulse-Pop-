@@ -27,6 +27,8 @@ static func build(main: Control, screen_name: String, _arg: Variant = null) -> C
 			return CosmeticsPage.build(main)
 		"help":
 			return HelpPage.build(main)
+		"progress":
+			return ProgressPage.build(main)
 		"rewards":
 			return RewardsPage.build(main)
 		"about":

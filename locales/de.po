@@ -749,6 +749,9 @@ msgstr "Neon-Raster"
 msgid "Never slides. Pulls a stone of its colour from 2 cells away next to it."
 msgstr "Gleitet nie. Zieht einen Stein seiner Farbe aus 2 Feldern Entfernung neben sich."
 
+msgid "New Daily and streak day at %s"
+msgstr "Neues Daily und neuer Serientag um %s Uhr"
+
 msgid "New look: %s"
 msgstr "Neuer Look: %s"
 
@@ -844,6 +847,9 @@ msgstr "ÜBUNGSRUNDE, DER ERSTE VERSUCH ZÄHLT"
 
 msgid "PROFILE"
 msgstr "PROFIL"
+
+msgid "PROGRESS"
+msgstr "FORTSCHRITT"
 
 msgid "PULSE POP"
 msgstr "PULSE POP"

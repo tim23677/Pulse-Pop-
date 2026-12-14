@@ -18,14 +18,10 @@ static func build(main: Control) -> Control:
 		var ok := have.has(a[0])
 		var c := UIKit.card(Color(UIKit.accent(), 0.12) if ok else Color(1, 1, 1, 0.04))
 		var v := UIKit.vbox(4)
-		v.add_child(
-			UIKit.lbl(
-				("[x] " if ok else "[ ] ") + Loc.t(a[1]),
-				40,
-				Color.WHITE if ok else Color(1, 1, 1, 0.5),
-				HORIZONTAL_ALIGNMENT_LEFT
-			)
+		var name_label := UIKit.lbl(
+			Loc.t(a[1]), 40, Color.WHITE if ok else Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_LEFT
 		)
+		v.add_child(CheckMark.row(ok, name_label, 40))
 		v.add_child(UIKit.lbl(a[2], 28, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT))
 		if not ok:
 			var pr := Achievements.progress(stats, a)

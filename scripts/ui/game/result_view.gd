@@ -6,13 +6,10 @@ extends RefCounted
 static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, stars: int) -> void:
 	var accent := UIKit.accent()
 	s.overlay = ColorRect.new()
-	s.overlay.color = Color(0, 0, 0, 0.78)
+	s.overlay.color = Color(0, 0, 0, 0.9)
 	s.overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	s.add_child(s.overlay)
-	var box := UIKit.vbox(22)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	s.overlay.add_child(box)
+	var box := UIKit.scrolling_column(s.overlay, 22)
 	box.add_child(UIKit.lbl(title, 72, accent))
 	box.add_child(UIKit.lbl(s._fmt(s.game.score), 140, Color.WHITE))
 	if int(summary["event_coins"]) > 0:
@@ -29,7 +26,7 @@ static func show(s: GameScreen, title: String, summary: Dictionary, won: bool, s
 		tw.tween_property(nb, "scale", Vector2(1.08, 1.08), 0.5)
 		tw.tween_property(nb, "scale", Vector2.ONE, 0.5)
 	if won:
-		box.add_child(UIKit.lbl("*".repeat(stars) + "-".repeat(3 - stars), 80, Color(1, 0.85, 0.2)))
+		box.add_child(StarRow.make(stars, 110))
 	box.add_child(
 		UIKit.lbl(
 			Loc.t("+%d XP   LEVEL %d") % [summary["xp"], summary["level"]], 38, Color(1, 1, 1, 0.8)

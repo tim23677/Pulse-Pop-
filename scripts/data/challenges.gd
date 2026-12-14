@@ -16,6 +16,11 @@ static func all() -> Array:
 	return list
 
 
+## A level is open once the one before it is won. Levels solved earlier stay open.
+static func unlocked(progress: Dictionary, number: int) -> bool:
+	return number == 1 or progress.has(str(number - 1)) or progress.has(str(number))
+
+
 static func get_level(number: int) -> Dictionary:
 	var i := number - 1
 	var tier := i / 10

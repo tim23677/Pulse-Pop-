@@ -115,6 +115,7 @@ func _feature_checks(main_scene: Control) -> void:
 		gs.board._special_effect(kind, Vector2(100, 100))
 	await frames(6)
 	check(gs.ad_btn == null, "no rewarded button without an ad provider")
+	await _interface_checks(main_scene)
 	Services.ads = AdService.new()
 	Services.ads.provider = AdService.TestProvider.new()
 	await _consent_checks(main_scene)
@@ -382,6 +383,118 @@ func _splash_checks(main_scene: Control) -> void:
 	var shown: Control = main_scene.current
 	await main_scene.get_tree().create_timer(1.6).timeout
 	check(main_scene.current == shown, "the splash timer does nothing after a skip")
+	main_scene.show_menu()
+	await frames(3)
+
+
+func _count(node: Node, script_class: String) -> int:
+	var script: Script = node.get_script()
+	var n := 1 if script != null and script.get_global_name() == script_class else 0
+	for c in node.get_children():
+		n += _count(c, script_class)
+	return n
+
+
+func _texts(node: Node, out: Array) -> Array:
+	if node is Label or node is Button:
+		out.append(String(node.text))
+	for c in node.get_children():
+		_texts(c, out)
+	return out
+
+
+func _scroll_parent(node: Node) -> ScrollContainer:
+	while node != null and not node is ScrollContainer:
+		node = node.get_parent()
+	return node as ScrollContainer
+
+
+## Every button of an overlay is either on the screen or can be scrolled to, and none is wider than the screen.
+func _buttons_reachable(node: Node, width: float, label: String) -> void:
+	if node is Button and node.is_visible_in_tree():
+		var scroll := _scroll_parent(node)
+		check(scroll != null, "%s: '%s' can be scrolled to" % [label, node.text])
+		var rect: Rect2 = node.get_global_rect()
+		check(rect.position.x >= 0.0 and rect.end.x <= width + 1.0, "%s: '%s' fits the width" % [label, node.text])
+	for c in node.get_children():
+		_buttons_reachable(c, width, label)
+
+
+func _interface_checks(main_scene: Control) -> void:
+	Save.reset_all()
+	Save.set_setting("tutorial_done", true)
+
+	# stars and check marks are drawn, not typed
+	Save.data["challenges"] = {"1": 2}
+	Save.data["bosses"] = {"1": 3}
+	for screen_name in ["challenges", "bosses", "achievements", "rewards"]:
+		main_scene.show_screen(screen_name)
+		await frames(3)
+		var typed := _texts(main_scene.current, []).filter(
+			func(s: String) -> bool: return s.contains("*") or s.contains("[x]") or s.contains("[ ]")
+		)
+		check(typed.is_empty(), "%s draws its marks: %s" % [screen_name, str(typed.slice(0, 3))])
+	main_scene.show_screen("challenges")
+	await frames(3)
+	check(_count(main_scene.current, "StarRow") == 60, "every level on the map has its stars")
+	var second := _find_button(main_scene.current, "2")
+	var third := _find_button(main_scene.current, "3")
+	check(second != null and not second.disabled, "the level after a solved one is open")
+	check(third != null and third.disabled, "levels further on are locked")
+	main_scene.show_screen("achievements")
+	await frames(3)
+	check(_count(main_scene.current, "CheckMark") == Achievements.LIST.size(), "trophies use check marks")
+
+	# the menu shows game modes, progress has its own page
+	main_scene.show_menu()
+	await frames(3)
+	for text in ["SCORES", "PROFILE", "TROPHIES", "REWARDS", "LOOKS"]:
+		check(_find_button(main_scene.current, text) == null, "menu without %s" % text)
+	var progress := _find_button(main_scene.current, "PROGRESS")
+	check(progress != null, "menu leads to progress")
+	if progress != null:
+		progress.pressed.emit()
+		await frames(3)
+		for text in ["SCORES", "PROFILE", "TROPHIES", "REWARDS", "LOOKS"]:
+			check(_find_button(main_scene.current, text) != null, "progress has %s" % text)
+	main_scene.show_menu()
+	await frames(3)
+	var bias := int(Time.get_time_zone_from_system()["bias"])
+	var clock := SaveStore.day_change_clock(bias)
+	check(
+		_texts(main_scene.current, []).any(func(s: String) -> bool: return s.contains(clock)),
+		"the menu says when the Daily changes"
+	)
+
+	# one music loop for the menu, another one for rounds
+	check(Sfx.track == "menu", "menu music in the menu")
+	var menu_stream: AudioStream = Sfx._music.stream
+	main_scene.start_game("classic")
+	await frames(3)
+	check(Sfx.track == "game" and Sfx._music.stream != menu_stream, "rounds have their own loop")
+
+	# pause and result in German with the largest text
+	Loc.apply("de")
+	CosmeticFx.text_scale = 1.5
+	main_scene.start_game("classic")
+	await frames(3)
+	var gs: GameScreen = main_scene.current
+	var width: float = get_viewport().get_visible_rect().size.x
+	gs._pause()
+	await frames(3)
+	_buttons_reachable(gs.overlay, width, "pause")
+	gs._resume()
+	await frames(3)
+	var summary := {
+		"event_coins": 40, "practice": false, "new_best": true, "xp": 120, "level": 9, "leveled_up": true,
+		"mastery_ranks": [], "items": [], "unlocked": Achievements.LIST.slice(0, 5)
+	}
+	ResultView.show(gs, "CHALLENGE COMPLETE", summary, true, 2)
+	await frames(3)
+	_buttons_reachable(gs.overlay, width, "result")
+	check(_count(gs.overlay, "StarRow") == 1, "result shows drawn stars")
+	CosmeticFx.text_scale = 1.0
+	Loc.apply("en")
 	main_scene.show_menu()
 	await frames(3)
 

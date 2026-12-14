@@ -114,7 +114,8 @@ static func _season_overview(day: int, tier: int) -> Control:
 	for t in [10, 20, 30]:
 		var rw := Progression.season_reward(idx, t)
 		var line := Loc.t("Tier %d: %s") % [t, Loc.t(String(Cosmetics.item(rw["item"])["name"]))]
-		v.add_child(UIKit.lbl(("[x] " if tier >= t else "[ ] ") + line, 30, Color(1, 1, 1, 0.8)))
+		var label := UIKit.lbl(line, 30, Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_LEFT)
+		v.add_child(CheckMark.row(tier >= t, label, 34))
 	var top := Progression.premium_reward(idx, Progression.SEASON_TIERS)
 	v.add_child(
 		UIKit.lbl(

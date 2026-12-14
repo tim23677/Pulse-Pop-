@@ -305,6 +305,8 @@ for en, de in [
     ('That code is wrong or has expired.', 'Der Code ist falsch oder abgelaufen.'),
     ('Without a confirmed e-mail you cannot sign in to this account again. To remove its data, delete the account.', 'Ohne bestätigte E-Mail kannst du dich in diesem Konto nicht wieder anmelden. Lösche das Konto, um seine Daten zu entfernen.'),
     ('A guest account needs no name or e-mail. Syncing sends your progress to the server. A submitted score and its moves are stored there, and the score is shown publicly. The server sees your IP address, also when you open a leaderboard. An e-mail address is stored only if you add one to recover the account.', 'Ein Gastkonto braucht weder Namen noch E-Mail. Beim Synchronisieren wird dein Fortschritt an den Server gesendet. Ein eingereichter Wert und seine Züge werden dort gespeichert, der Wert ist öffentlich sichtbar. Der Server sieht deine IP-Adresse, auch beim Öffnen einer Bestenliste. Eine E-Mail-Adresse wird nur gespeichert, wenn du eine zur Kontowiederherstellung hinterlegst.'),
+    ('PROGRESS', 'FORTSCHRITT'),
+    ('New Daily and streak day at %s', 'Neues Daily und neuer Serientag um %s Uhr'),
 ]:
     D[en] = de
 

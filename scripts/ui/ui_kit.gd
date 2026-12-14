@@ -76,6 +76,20 @@ static func btn(
 	return b
 
 
+## A centred column over the whole of `parent` that scrolls once it is taller than the screen.
+static func scrolling_column(parent: Control, separation: int) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	var column := vbox(separation)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	scroll.add_child(column)
+	return column
+
+
 static func card(color: Color = Color(1, 1, 1, 0.06)) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", style(color, Color(1, 1, 1, 0.12), 32, 2))

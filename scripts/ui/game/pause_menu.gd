@@ -16,10 +16,7 @@ static func open(s: GameScreen) -> void:
 	(s.overlay as ColorRect).color = Color(0, 0, 0, 0.8)
 	s.overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	s.add_child(s.overlay)
-	var box := UIKit.vbox(24)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	s.overlay.add_child(box)
+	var box := UIKit.scrolling_column(s.overlay, 24)
 	box.add_child(UIKit.lbl("PAUSED", 90, accent))
 	var wrap := CenterContainer.new()
 	var buttons := UIKit.vbox(18)

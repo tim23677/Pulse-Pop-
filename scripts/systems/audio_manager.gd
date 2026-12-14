@@ -8,9 +8,27 @@ var _bank: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
+## Which loop is playing: "menu" or "game".
+var track := "menu"
+var _loops: Dictionary = {}
 var _ready_done := false
 var _last_played: Dictionary = {}
 const MIN_GAP_MS := 35
+## Chords of the two loops: Am F C G in the menu, Dm Bb F C during a round.
+const CHORDS := {
+	"menu": [
+		[220.0, 261.63, 329.63],
+		[174.61, 220.0, 261.63],
+		[196.0, 261.63, 329.63],
+		[196.0, 246.94, 293.66]
+	],
+	"game": [
+		[220.0, 293.66, 349.23],
+		[233.08, 293.66, 349.23],
+		[220.0, 261.63, 349.23],
+		[196.0, 261.63, 329.63]
+	]
+}
 ## Every special stone has its own sound (bank entry), keyed by PulseGame special kind.
 const SPECIAL_SOUNDS := {
 	PulseGame.BOMB: "bomb",
@@ -76,10 +94,15 @@ func play(name: String, pitch: float = 1.0, volume: float = 1.0) -> void:
 	p.play()
 
 
-func start_music() -> void:
-	if _music.playing:
+func start_music(which: String = "") -> void:
+	if which == "":
+		which = track
+	if which == track and _music.playing:
 		return
-	_music.stream = _make_music()
+	track = which
+	if not _loops.has(which):
+		_loops[which] = _make_music(CHORDS[which])
+	_music.stream = _loops[which]
 	_apply_volumes()
 	_music.play()
 
@@ -186,15 +209,9 @@ func _arp(notes: Array, step: float, vol: float) -> AudioStreamWAV:
 	return _wav(out)
 
 
-## 8 second ambient loop at 11 kHz: slow chord pad (Am F C G) with a soft pluck on top.
-func _make_music() -> AudioStreamWAV:
+## 8 second ambient loop at 11 kHz: slow chord pad with a soft pluck on top.
+func _make_music(chords: Array) -> AudioStreamWAV:
 	var rate := 11025
-	var chords := [
-		[220.0, 261.63, 329.63],
-		[174.61, 220.0, 261.63],
-		[196.0, 261.63, 329.63],
-		[196.0, 246.94, 293.66]
-	]
 	var seg := rate * 2
 	var out := PackedFloat32Array()
 	out.resize(seg * 4)
