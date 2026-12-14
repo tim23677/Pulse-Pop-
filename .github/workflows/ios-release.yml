@@ -1,17 +1,187 @@
-# UNTESTED: skeleton only. iOS builds need a macOS runner, an Apple Developer account, a
-# signing certificate and provisioning profile (as repository secrets) and Godot export templates.
+# Exports an Xcode project with Godot 4.5 and, only when signing secrets exist, archives an .ipa with xcodebuild.
+#
+# STATUS: UNTESTED. It was written without access to macOS, Xcode or an Apple Developer account. Expect to fix
+# details (scheme name, export options, profile names) on the first real run. Nothing here uploads to App Store Connect.
+#
+# What you need from Apple, stored as repository secrets (never in the repo):
+#   APPLE_TEAM_ID                       10 character Team ID of the Apple Developer account
+#   IOS_CERTIFICATE_BASE64              base64 of the "Apple Distribution" certificate + private key (.p12): base64 -i dist.p12
+#   IOS_CERTIFICATE_PASSWORD            password of that .p12
+#   IOS_PROVISIONING_PROFILE_BASE64     base64 of the App Store provisioning profile for com.pulsepop.game (.mobileprovision)
+#   IOS_PROVISIONING_PROFILE_NAME       the profile's name as shown in the Apple Developer portal
+# Without them the workflow still exports the Xcode project (using a placeholder team id) and uploads it as an artifact,
+# and the signed build steps are skipped with a notice.
 name: iOS release build
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.5-stable"
+  GODOT_TEMPLATE_VERSION: "4.5.stable"
 
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - name: Not configured
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check which signing secrets exist
+        id: secrets
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_PROVISIONING_PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
         run: |
-          echo "Godot exports an Xcode project here; signing and archiving need Apple credentials."
-          echo "See docs/RELEASE_CHECKLIST.md before enabling this job."
-          exit 1
+          missing=""
+          for name in APPLE_TEAM_ID IOS_CERTIFICATE_BASE64 IOS_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 IOS_PROVISIONING_PROFILE_NAME; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=iOS signing skipped::Missing secrets:${missing}. Only the unsigned Xcode project export will run."
+          else
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache Godot downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT_VERSION }}-macos-templates
+
+      # Downloads are cached but verified against the official SHA512-SUMS.txt on every run.
+      - name: Install Godot and export templates (checksum verified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          mkdir -p "$HOME/godot-dl" "$HOME/godot-app"
+          cd "$HOME/godot-dl"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          fetch() {
+            local file="$1"
+            grep -F " ${file}" SHA512-SUMS.txt > "${file}.sum"
+            [ -s "${file}.sum" ] || { echo "no checksum for ${file}"; exit 1; }
+            if ! shasum -a 512 -c "${file}.sum" >/dev/null 2>&1; then
+              rm -f "$file"
+              curl -fsSL --retry 3 -O "$base/$file"
+            fi
+            shasum -a 512 -c "${file}.sum"
+          }
+          fetch "Godot_v${GODOT_VERSION}_macos.universal.zip"
+          fetch "Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -oq "Godot_v${GODOT_VERSION}_macos.universal.zip" -d "$HOME/godot-app"
+          printf '#!/bin/sh\nexec "%s/godot-app/Godot.app/Contents/MacOS/Godot" "$@"\n' "$HOME" > "$HOME/godot-app/godot"
+          chmod +x "$HOME/godot-app/godot"
+          echo "$HOME/godot-app" >> "$GITHUB_PATH"
+          tpl="$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_VERSION}"
+          mkdir -p "$tpl"
+          tmp="$(mktemp -d)"
+          unzip -q "Godot_v${GODOT_VERSION}_export_templates.tpz" -d "$tmp"
+          cp -R "$tmp/templates/." "$tpl/"
+          rm -rf "$tmp"
+
+      - name: Export Xcode project
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          team="${APPLE_TEAM_ID:-AAAAAAAAAA}"   # placeholder lets the unsigned export run without secrets
+          sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"${team}\"/" export_presets.cfg
+          mkdir -p export/ios
+          godot --headless --path . --import
+          godot --headless --path . --export-release "iOS" export/ios/PulsePop.xcodeproj
+          ls export/ios
+
+      - name: Import signing certificate and provisioning profile
+        if: steps.secrets.outputs.signed == 'true'
+        shell: bash
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          keychain_pw="$(uuidgen)"
+          printf '%s' "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          security create-keychain -p "$keychain_pw" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_pw" "$keychain"
+          security import "$RUNNER_TEMP/dist.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_pw" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision")")"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${uuid}.mobileprovision"
+
+      - name: Archive and export IPA with xcodebuild
+        if: steps.secrets.outputs.signed == 'true'
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_PROVISIONING_PROFILE_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_NAME }}
+        run: |
+          set -euo pipefail
+          cd export/ios
+          xcodebuild archive \
+            -project PulsePop.xcodeproj -scheme PulsePop -configuration Release \
+            -archivePath "$RUNNER_TEMP/PulsePop.xcarchive" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" PROVISIONING_PROFILE_SPECIFIER="$IOS_PROVISIONING_PROFILE_NAME"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>com.pulsepop.game</key><string>${IOS_PROVISIONING_PROFILE_NAME}</string></dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PulsePop.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/ipa"
+          mkdir -p "$GITHUB_WORKSPACE/export/ipa"
+          cp "$RUNNER_TEMP"/ipa/*.ipa "$GITHUB_WORKSPACE/export/ipa/"
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/build.keychain-db" ]; then security delete-keychain "$RUNNER_TEMP/build.keychain-db"; fi
+          rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/profile.mobileprovision"
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles"
+
+      - name: Upload Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-pop-xcode-project
+          path: export/ios
+          if-no-files-found: error
+
+      - name: Upload IPA
+        if: steps.secrets.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-pop-ipa
+          path: export/ipa/*.ipa
+          if-no-files-found: error

@@ -1,34 +1,92 @@
+# Runs the full project verification on every push and pull request:
+#   tools/security_check.sh   secret/key scan
+#   tools/run_all_tests.sh    import, unit + simulation tests, UI smoke test, gdlint; writes docs/TEST_REPORT.md
+# A failing test fails the job. Nothing here is allowed to continue on error.
 name: Test
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   GODOT_VERSION: "4.5-stable"
+  PULSE_SIM_GAMES: "2000"
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # The Godot zip is cached to save bandwidth, but it is verified against the official
+      # SHA512-SUMS.txt of the release on EVERY run, so a poisoned cache entry cannot be used.
+      - name: Cache Godot download
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Install Godot (checksum verified)
+        shell: bash
         run: |
-          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          unzip -q godot.zip
-          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
-          sudo chmod +x /usr/local/bin/godot
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          zip="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          mkdir -p "$HOME/godot-dl" "$HOME/godot-bin"
+          cd "$HOME/godot-dl"
+          curl -fsSL --retry 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep -F " ${zip}" SHA512-SUMS.txt > expected.sum
+          [ -s expected.sum ] || { echo "no checksum for ${zip} in SHA512-SUMS.txt"; exit 1; }
+          if ! sha512sum -c expected.sum >/dev/null 2>&1; then
+            echo "Godot zip missing or checksum mismatch, downloading"
+            rm -f "$zip"
+            curl -fsSL --retry 3 -O "$base/$zip"
+          fi
+          sha512sum -c expected.sum
+          unzip -oq "$zip" -d "$HOME/godot-bin"
+          chmod +x "$HOME/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64"
+          ln -sf "$HOME/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/godot-bin/godot"
+          echo "$HOME/godot-bin" >> "$GITHUB_PATH"
+
       - name: Install gdtoolkit
-        run: pip install "gdtoolkit>=4,<5"
+        run: python3 -m pip install --user "gdtoolkit>=4,<5" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Show tool versions
+        run: |
+          godot --version
+          gdlint --version
+
+      - name: Import, unit and simulation tests, UI smoke test, lint
+        shell: bash
+        run: |
+          set -o pipefail
+          tools/run_all_tests.sh 2>&1 | tee test-output.log
+
+      # Runs even when the tests failed, so that both results are reported. A finding still fails the job.
       - name: Security checks
-        run: tools/security_check.sh
-      - name: Import, unit, simulation, UI smoke and lint
-        run: tools/run_all_tests.sh
-        env:
-          PULSE_SIM_GAMES: "2000"
-      - name: Upload test report
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          tools/security_check.sh 2>&1 | tee security-output.log
+
+      - name: Upload test report and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-report
-          path: docs/TEST_REPORT.md
+          path: |
+            docs/TEST_REPORT.md
+            test-output.log
+            security-output.log
+          if-no-files-found: warn

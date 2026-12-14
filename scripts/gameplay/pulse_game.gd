@@ -23,6 +23,21 @@ const BOLT_V := 3   # clears its column when popped
 const MULT := 4     # +1 to the multiplier of the popping round
 const CHAMELEON := 5  # changes colour at the end of every pulse
 const MAGNET := 6   # never slides; pulls same-colour stones two cells away next to it
+const PRISM := 7    # joins the neighbouring colour that gives it the biggest group
+const NOVA := 8     # when popped clears every stone within `nova_radius` (diamond shape)
+const TIME := 9     # when popped refunds one pulse and adds seconds in Time Attack
+const FREEZE := 10  # when popped the next spawn is skipped (the board is never left empty)
+const GRAVITY := 11 # when popped pulls stones within GRAVITY_RANGE cells towards its cell
+const MAX_SPECIAL := 11
+const GRAVITY_RANGE := 2
+const TIME_SECONDS := 3.0
+const MAX_FREEZE_CHARGES := 2
+## Special stones introduced with rules version 2. Their spawn weights live in `special_weights2`
+## so that configurations that do not mention them (challenges, stored replays) behave exactly as before.
+const RULES_VERSION := 2
+const NEW_SPECIAL_WEIGHTS: Array = [2, 1, 1, 1, 2]  # prism, nova, time, freeze, gravity
+const MAX_LOG := 20000
+const MAX_SCORE := 1000000000
 
 var grid := PackedInt32Array()
 var special := PackedInt32Array()
@@ -38,6 +53,13 @@ var cleared_by_color: Array[int] = [0, 0, 0, 0, 0, 0]
 var specials_triggered := 0
 var perfect_clears := 0
 var undo_charges := 0
+## Freeze stones popped but not yet spent: each one skips one spawn.
+var freeze_charges := 0
+## Seconds earned from Time stones during the whole run (the UI adds them to the Time Attack clock).
+var time_earned := 0.0
+var best_pulse := 0
+## chain_hist[n] = pulses whose chain reached n (index 6 means 6 or more).
+var chain_hist: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 var game_over := false
 var over_reason := ""
 ## Every accepted action: cell index of a valid pulse, or -1 for an undo. Replayable by a server.
@@ -58,8 +80,40 @@ static func default_config() -> Dictionary:
 		"special_rate": 8,     # percent of spawned stones that are special
 		"special_after": 2,    # no specials during the first N pulses
 		"special_weights": [3, 2, 2, 2, 2],  # bomb, bolt, multiplier, chameleon, magnet
+		"special_weights2": [0, 0, 0, 0, 0],  # prism, nova, time, freeze, gravity (rules version 2)
 		"bomb_radius": 1,
+		"nova_radius": 2,
+		"ramp_speed": 1,       # how fast `ramp` adds colours and spawns (Survival uses 2)
 	}
+
+
+## Returns a complete, valid configuration built from untrusted input. Unknown keys are dropped, numbers are
+## clamped, wrong types fall back to the default. Used for stored games, replays and anything from a server.
+static func sanitize_config(src: Variant) -> Dictionary:
+	var out := default_config()
+	if not (src is Dictionary):
+		return out
+	var limits := {"range": [1, 6], "pulses": [1, 9999], "spawn": [0, 8], "colors": [3, 6], "fill": [0, 40], "undo": [0, 20],
+		"special_rate": [0, 100], "special_after": [0, 10000], "bomb_radius": [1, 3], "nova_radius": [1, 4], "ramp_speed": [1, 4]}
+	for k in limits:
+		if src.has(k) and typeof(src[k]) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(src[k])):
+			out[k] = clampi(int(src[k]), int(limits[k][0]), int(limits[k][1]))
+	for k in ["ramp", "bonus"]:
+		if src.has(k) and typeof(src[k]) == TYPE_BOOL:
+			out[k] = src[k]
+	for k in ["special_weights", "special_weights2"]:
+		var w: Variant = src.get(k)
+		if w is Array and w.size() == 5:
+			var ok := true
+			var clean: Array = []
+			for v in w:
+				if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)):
+					clean.append(clampi(int(v), 0, 100))
+				else:
+					ok = false
+			if ok:
+				out[k] = clean
+	return out
 
 
 static func cell_index(row: int, col: int) -> int:
@@ -71,8 +125,7 @@ static func in_bounds(row: int, col: int) -> bool:
 
 
 func setup(seed_value: int, config: Dictionary = {}) -> void:
-	cfg = default_config()
-	cfg.merge(config, true)
+	cfg = sanitize_config(config)
 	rng = PulseRng.new(seed_value)
 	grid.resize(CELLS)
 	grid.fill(EMPTY)
@@ -88,6 +141,10 @@ func setup(seed_value: int, config: Dictionary = {}) -> void:
 	specials_triggered = 0
 	perfect_clears = 0
 	undo_charges = int(cfg["undo"])
+	freeze_charges = 0
+	time_earned = 0.0
+	best_pulse = 0
+	chain_hist = [0, 0, 0, 0, 0, 0, 0]
 	game_over = false
 	over_reason = ""
 	tap_log = []
@@ -131,6 +188,10 @@ func clone() -> PulseGame:
 	g.specials_triggered = specials_triggered
 	g.perfect_clears = perfect_clears
 	g.undo_charges = undo_charges
+	g.freeze_charges = freeze_charges
+	g.time_earned = time_earned
+	g.best_pulse = best_pulse
+	g.chain_hist = chain_hist.duplicate()
 	g.tap_log = tap_log.duplicate()
 	g.game_over = game_over
 	g.over_reason = over_reason
@@ -143,15 +204,25 @@ func clone() -> PulseGame:
 ## numbers lose precision above 2^53).
 func to_dict() -> Dictionary:
 	return {
-		"grid": Array(grid), "special": Array(special), "rng": str(rng.state), "cfg": cfg,
+		"grid": Array(grid), "special": Array(special), "rng": str(rng.state if rng != null else 1), "cfg": cfg,
 		"score": score, "pulses_left": pulses_left, "pulses_used": pulses_used, "best_chain": best_chain,
 		"total_cleared": total_cleared, "groups_cleared": groups_cleared, "cleared_by_color": cleared_by_color,
 		"specials_triggered": specials_triggered, "perfect_clears": perfect_clears, "undo_charges": undo_charges,
-		"game_over": game_over, "over_reason": over_reason, "tap_log": tap_log,
+		"freeze_charges": freeze_charges, "time_earned": time_earned, "best_pulse": best_pulse, "chain_hist": chain_hist,
+		"game_over": game_over, "over_reason": over_reason, "tap_log": tap_log, "rules": RULES_VERSION,
 	}
 
 
-## Restores a state produced by to_dict(). Returns false (and leaves the game untouched)
+## Reads a number from untrusted data. Returns `fallback` for missing values and wrong types.
+static func _num(d: Dictionary, key: String, lo: int, hi: int, fallback: int = 0) -> int:
+	var v: Variant = d.get(key)
+	if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)):
+		return clampi(int(v), lo, hi)
+	return fallback
+
+
+## Restores a state produced by to_dict(). The data may come from a damaged or edited file, so every
+## field is type-checked and range-checked first. Returns false (and leaves the game untouched)
 ## if the data is malformed or describes an impossible board.
 func from_dict(d: Dictionary) -> bool:
 	if not (d.get("grid") is Array and d.get("special") is Array and d.get("cfg") is Dictionary):
@@ -161,40 +232,64 @@ func from_dict(d: Dictionary) -> bool:
 	var g := PackedInt32Array()
 	var s := PackedInt32Array()
 	for i in CELLS:
-		var v := int(d["grid"][i])
-		var sp := int(d["special"][i])
-		if v < EMPTY or v >= MAX_COLORS or sp < NONE or sp > MAGNET or (v == EMPTY and sp != NONE):
+		var gv: Variant = d["grid"][i]
+		var sv: Variant = d["special"][i]
+		if not (typeof(gv) in [TYPE_INT, TYPE_FLOAT] and typeof(sv) in [TYPE_INT, TYPE_FLOAT]):
+			return false
+		var v := int(gv)
+		var sp := int(sv)
+		if v < EMPTY or v >= MAX_COLORS or sp < NONE or sp > MAX_SPECIAL or (v == EMPTY and sp != NONE):
 			return false
 		g.append(v)
 		s.append(sp)
-	var seed_probe := PulseRng.new(1)
 	var rng_text: String = d["rng"]
-	if not rng_text.is_valid_int():
+	if not rng_text.is_valid_int() or _num(d, "rules", 0, 100000, 1) > RULES_VERSION:
 		return false
+	var log_in: Variant = d.get("tap_log", [])
+	var new_log: Array[int] = []
+	if not (log_in is Array) or log_in.size() > MAX_LOG:
+		return false
+	for v in log_in:
+		if not (typeof(v) in [TYPE_INT, TYPE_FLOAT]) or int(v) < -1 or int(v) >= CELLS:
+			return false
+		new_log.append(int(v))
+	var new_cbc: Array[int] = [0, 0, 0, 0, 0, 0]
+	var cbc: Variant = d.get("cleared_by_color", [])
+	if cbc is Array:
+		for i in mini(6, cbc.size()):
+			if typeof(cbc[i]) in [TYPE_INT, TYPE_FLOAT]:
+				new_cbc[i] = clampi(int(cbc[i]), 0, MAX_SCORE)
+	var new_hist: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+	var hist: Variant = d.get("chain_hist", [])
+	if hist is Array:
+		for i in mini(7, hist.size()):
+			if typeof(hist[i]) in [TYPE_INT, TYPE_FLOAT]:
+				new_hist[i] = clampi(int(hist[i]), 0, MAX_SCORE)
+	var seed_probe := PulseRng.new(1)
 	seed_probe.state = rng_text.to_int()
-	cfg = default_config()
-	cfg.merge(d["cfg"], true)
+	cfg = sanitize_config(d["cfg"])
 	grid = g
 	special = s
 	rng = seed_probe
-	score = maxi(0, int(d.get("score", 0)))
-	pulses_left = int(d.get("pulses_left", 0))
-	pulses_used = maxi(0, int(d.get("pulses_used", 0)))
-	best_chain = maxi(0, int(d.get("best_chain", 0)))
-	total_cleared = maxi(0, int(d.get("total_cleared", 0)))
-	groups_cleared = maxi(0, int(d.get("groups_cleared", 0)))
-	cleared_by_color = [0, 0, 0, 0, 0, 0]
-	var cbc: Array = d.get("cleared_by_color", [])
-	for i in mini(6, cbc.size()):
-		cleared_by_color[i] = maxi(0, int(cbc[i]))
-	specials_triggered = maxi(0, int(d.get("specials_triggered", 0)))
-	perfect_clears = maxi(0, int(d.get("perfect_clears", 0)))
-	undo_charges = maxi(0, int(d.get("undo_charges", 0)))
-	game_over = bool(d.get("game_over", false))
-	over_reason = String(d.get("over_reason", ""))
-	tap_log = []
-	for v in d.get("tap_log", []):
-		tap_log.append(int(v))
+	score = _num(d, "score", 0, MAX_SCORE)
+	pulses_left = _num(d, "pulses_left", 0, 99999)
+	pulses_used = _num(d, "pulses_used", 0, 99999)
+	best_chain = _num(d, "best_chain", 0, MAX_CHAIN)
+	total_cleared = _num(d, "total_cleared", 0, MAX_SCORE)
+	groups_cleared = _num(d, "groups_cleared", 0, MAX_SCORE)
+	cleared_by_color = new_cbc
+	specials_triggered = _num(d, "specials_triggered", 0, MAX_SCORE)
+	perfect_clears = _num(d, "perfect_clears", 0, MAX_SCORE)
+	undo_charges = _num(d, "undo_charges", 0, 99)
+	freeze_charges = _num(d, "freeze_charges", 0, MAX_FREEZE_CHARGES)
+	var te: Variant = d.get("time_earned", 0.0)
+	time_earned = clampf(float(te), 0.0, 100000.0) if typeof(te) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(te)) else 0.0
+	best_pulse = _num(d, "best_pulse", 0, MAX_SCORE)
+	chain_hist = new_hist
+	game_over = typeof(d.get("game_over")) == TYPE_BOOL and d["game_over"]
+	var reason: Variant = d.get("over_reason", "")
+	over_reason = reason if reason is String and reason in ["", "out_of_pulses", "stuck"] else ""
+	tap_log = new_log
 	_history = []
 	return true
 
@@ -324,15 +419,20 @@ func apply_pulse(row: int, col: int) -> Dictionary:
 	_magnet_pull(events)
 	pulses_used += 1
 	pulses_left -= 1
-	var chain := _resolve(events)
+	var time_before := time_earned
+	var chain := _resolve(events, true)
 	if stone_count() == 0:
 		score += PERFECT_BONUS
 		perfect_clears += 1
 		events.append({"type": "perfect", "points": PERFECT_BONUS})
 	_spawn(events)
-	chain = maxi(chain, _resolve(events))
+	chain = maxi(chain, _resolve(events, false))
 	if _cycle_chameleons(events):
 		chain = maxi(chain, _resolve(events))
+	if time_earned > time_before:
+		events.append({"type": "time", "seconds": time_earned - time_before, "pulses": 0})
+	chain_hist[mini(chain, 6)] += 1
+	best_pulse = maxi(best_pulse, score - before)
 	if pulses_left <= 0:
 		game_over = true
 		over_reason = "out_of_pulses"
@@ -341,7 +441,37 @@ func apply_pulse(row: int, col: int) -> Dictionary:
 		over_reason = "stuck"
 	if game_over:
 		events.append({"type": "game_over", "reason": over_reason})
-	return {"valid": true, "events": events, "gained": score - before, "game_over": game_over, "chain": chain}
+	return {"valid": true, "events": events, "gained": score - before, "game_over": game_over, "chain": chain,
+		"summary": summarize(events)}
+
+
+## Condenses the events of one pulse into numbers for the combo breakdown shown after a pulse.
+static func summarize(events: Array) -> Dictionary:
+	var out := {"groups": 0, "stones": 0, "chain": 0, "best_group": 0, "mult": 1, "specials": 0, "bonus_pulses": 0,
+		"perfect": false, "seconds": 0.0, "points": 0, "frozen": false}
+	for e in events:
+		match String(e["type"]):
+			"clear":
+				out["groups"] += 1
+				out["stones"] += e["cells"].size()
+				out["chain"] = maxi(out["chain"], int(e["chain"]))
+				out["best_group"] = maxi(out["best_group"], e["cells"].size())
+				out["mult"] = maxi(out["mult"], int(e["mult"]))
+				out["points"] += int(e["points"])
+			"blast":
+				out["specials"] += 1
+				out["stones"] += e["cells"].size()
+				out["points"] += int(e["points"])
+			"bonus":
+				out["bonus_pulses"] += int(e["pulses"])
+			"perfect":
+				out["perfect"] = true
+				out["points"] += int(e["points"])
+			"time":
+				out["seconds"] += float(e["seconds"])
+			"freeze":
+				out["frozen"] = true
+	return out
 
 
 func _snapshot() -> Dictionary:
@@ -467,9 +597,11 @@ func group_size_at(cell: int) -> int:
 ## chain level. The round multiplier is the chain level plus one per multiplier stone popped in
 ## that round. Special stones inside a popping group fire once (bombs, bolts), possibly
 ## triggering further special stones they remove. Returns the chain length.
-func _resolve(events: Array) -> int:
+func _resolve(events: Array, adopt_prism: bool = true) -> int:
 	var chain := 0
 	while chain < MAX_CHAIN:
+		if adopt_prism:
+			_prism_adopt(events)
 		var groups := find_groups()
 		if groups.is_empty():
 			break
@@ -484,6 +616,7 @@ func _resolve(events: Array) -> int:
 					queue.append(cell)
 		var mult_bonus := 0
 		var blasts: Array[Dictionary] = []
+		var gravity_origins: Array[int] = []
 		var qi := 0
 		while qi < queue.size():
 			var origin: int = queue[qi]
@@ -507,6 +640,19 @@ func _resolve(events: Array) -> int:
 						targets.append(rr * SIZE + c)
 				MULT:
 					mult_bonus += 1
+				NOVA:
+					var nr: int = cfg["nova_radius"]
+					for dr in range(-nr, nr + 1):
+						for dc in range(-nr, nr + 1):
+							if absi(dr) + absi(dc) <= nr and in_bounds(r + dr, c + dc):
+								targets.append((r + dr) * SIZE + c + dc)
+				TIME:
+					pulses_left += 1
+					time_earned += TIME_SECONDS
+				FREEZE:
+					freeze_charges = mini(MAX_FREEZE_CHARGES, freeze_charges + 1)
+				GRAVITY:
+					gravity_origins.append(origin)
 			specials_triggered += 1
 			var newly: Array[int] = []
 			for t in targets:
@@ -563,6 +709,9 @@ func _resolve(events: Array) -> int:
 		# Echo: every emptied cell pulls its direct neighbours in (range 1).
 		for cell in removed:
 			_slide(cell / SIZE, cell % SIZE, 1, events, true)
+		gravity_origins.sort()
+		for origin in gravity_origins:
+			_slide(origin / SIZE, origin % SIZE, GRAVITY_RANGE, events, true)
 	if chain > best_chain:
 		best_chain = chain
 	if chain >= 2 and bool(cfg["bonus"]):
@@ -570,6 +719,37 @@ func _resolve(events: Array) -> int:
 		pulses_left += bonus
 		events.append({"type": "bonus", "pulses": bonus, "chain": chain})
 	return chain
+
+
+## Prism stones that are not part of a group yet take the neighbouring colour that gives them the largest
+## group (at least MIN_GROUP). Ties go to the lower colour index, stones are handled in cell order.
+func _prism_adopt(events: Array) -> void:
+	for cell in CELLS:
+		if special[cell] != PRISM or grid[cell] == EMPTY or group_size_at(cell) >= MIN_GROUP:
+			continue
+		var own := grid[cell]
+		var r := cell / SIZE
+		var c := cell % SIZE
+		var candidates: Array[int] = []
+		for d in DIRS:
+			var nr := r + d.x
+			var nc := c + d.y
+			if in_bounds(nr, nc):
+				var nv := grid[nr * SIZE + nc]
+				if nv != EMPTY and not candidates.has(nv):
+					candidates.append(nv)
+		candidates.sort()
+		var best_color := own
+		var best_size := 0
+		for col in candidates:
+			grid[cell] = col
+			var n := group_size_at(cell)
+			if n >= MIN_GROUP and n > best_size:
+				best_size = n
+				best_color = col
+		grid[cell] = best_color
+		if best_color != own:
+			events.append({"type": "recolor", "cell": Vector2i(r, c), "color": best_color, "prism": true})
 
 
 ## Chameleon stones step to the next colour at the end of every pulse (after spawning, so the
@@ -588,18 +768,23 @@ func _cycle_chameleons(events: Array) -> bool:
 func _color_count() -> int:
 	var n := int(cfg["colors"])
 	if bool(cfg["ramp"]):
-		n = mini(MAX_COLORS, n + pulses_used / 12)
+		n = mini(MAX_COLORS, n + pulses_used * int(cfg["ramp_speed"]) / 12)
 	return clampi(n, 3, MAX_COLORS)
 
 
 func _spawn_count() -> int:
 	var n := int(cfg["spawn"])
 	if bool(cfg["ramp"]):
-		n += mini(2, pulses_used / 20)
+		n += mini(2 + int(cfg["ramp_speed"]) - 1, pulses_used * int(cfg["ramp_speed"]) / 20)
 	return n
 
 
 func _spawn(events: Array) -> void:
+	# A popped Freeze stone skips one spawn, but never leaves the board empty.
+	if freeze_charges > 0 and stone_count() > 0:
+		freeze_charges -= 1
+		events.append({"type": "freeze"})
+		return
 	for i in _spawn_count():
 		var cell := _random_empty()
 		if cell < 0:
@@ -622,7 +807,7 @@ func _roll_special() -> int:
 		return NONE
 	if rng.next_int(100) >= int(cfg["special_rate"]):
 		return NONE
-	var weights: Array = cfg["special_weights"]
+	var weights: Array = cfg["special_weights"] + cfg["special_weights2"]
 	var total := 0
 	for w in weights:
 		total += int(w)
@@ -644,7 +829,17 @@ func _roll_special() -> int:
 			return MULT
 		3:
 			return CHAMELEON
-	return MAGNET
+		4:
+			return MAGNET
+		5:
+			return PRISM
+		6:
+			return NOVA
+		7:
+			return TIME
+		8:
+			return FREEZE
+	return GRAVITY
 
 
 func _random_empty() -> int:

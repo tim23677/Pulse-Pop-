@@ -38,6 +38,7 @@ func _init() -> void:
 	test_save_store()
 	test_simulation_random(int(OS.get_environment("PULSE_SIM_GAMES") if OS.get_environment("PULSE_SIM_GAMES") != "" else "10000"))
 	SuiteSpecials.new().run(self)
+	SuiteRules2.new().run(self)
 	SuiteSave.new().run(self)
 	SuiteTutorial.new().run(self)
 	SuiteServices.new().run(self)

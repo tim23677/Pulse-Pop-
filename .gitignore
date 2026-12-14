@@ -1,16 +1,24 @@
+# Godot
 .godot/
 .import/
 *.translation
-export/*.apk
-export/*.aab
-export/*.ipa
-export/*.keystore
-export/*.jks
-*.keystore
-*.p12
-*.mobileprovision
-.env
-android/build/
-builds/
 .mono/
 data_*.log
+# Build outputs: never commit packages or signing material
+export/
+android/
+builds/
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+# Secrets
+.env
+.env.*
+!.env.example
