@@ -77,6 +77,9 @@ func show_splash() -> void:
 
 
 func show_menu() -> void:
+	# stock up for the next ranked rounds; does nothing while signed out or already stocked
+	for mode in GameModes.RANKED:
+		OnlineService.shared().fetch_seed(mode)
 	_swap(Screens.menu(self))
 	on_menu = true
 
@@ -93,6 +96,14 @@ func start_tutorial() -> void:
 
 func start_game(mode: String, opts: Dictionary = {}) -> void:
 	var g := GameScreen.new()
+	if OnlineService.needs_seed(mode) and not opts.has("resume") and not opts.has("replay"):
+		opts = opts.duplicate()
+		opts.erase("ranked_seed")
+		var online := OnlineService.shared()
+		var value := online.take_seed(mode)
+		if value >= 0:
+			opts["ranked_seed"] = value
+		online.fetch_seed(mode)
 	g.setup(self, mode, opts)
 	_swap(g)
 

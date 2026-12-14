@@ -15,6 +15,7 @@ const MESSAGES := {
 	"rate_limited": "Too many requests. Wait a minute and try again.",
 	"server_error": "The server has a problem. Try again later.",
 	"conflict": "Another device saved at the same time. Sync again.",
+	"unknown_seed": "The server does not know this round. It cannot be submitted.",
 	"newer_version": "The cloud save is from a newer version. Update the game first.",
 	"duplicate_run": "This run was already submitted.",
 	"already_submitted": "Today's Daily Pulse score was already submitted.",

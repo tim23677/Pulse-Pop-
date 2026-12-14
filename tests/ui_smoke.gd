@@ -267,6 +267,7 @@ func _extra_checks(main_scene: Control) -> void:
 	await frames(3)
 	await _buffer_checks(main_scene)
 	await _long_round_checks(main_scene)
+	await _ranked_seed_checks(main_scene)
 	await _regression_checks(main_scene)
 	await _feature_checks(main_scene)
 	# language switch rebuilds every screen in German
@@ -398,6 +399,46 @@ func _long_round_checks(main_scene: Control) -> void:
 			func(l: Label) -> bool: return l.name.begins_with("LongRoundNote")
 		)
 		check(note.size() == (1 if too_long else 0), "long round note at %d moves" % length)
+	main_scene.show_menu()
+	await frames(3)
+
+
+## A ranked round is built from the server's seed; without one it cannot be submitted.
+func _ranked_seed_checks(main_scene: Control) -> void:
+	var real := OnlineService.shared()
+	var svc := OnlineService.new()
+	svc.transport = SuiteOnline.MockTransport.new()
+	svc.session_path = "user://test_seed_session.json"
+	svc.base_url = "https://demo.invalid"
+	svc.anon_key = "anon-test-value"
+	OnlineService._shared = svc
+	await svc.sign_in_anonymously()
+	for has_seed in [true, false]:
+		svc.seeds = {"classic": {"seed": 4242, "at": int(Time.get_unix_time_from_system())}} if has_seed else {}
+		(svc.transport as SuiteOnline.MockTransport).reachable = has_seed
+		Save.data["resume"] = {}
+		main_scene.start_game("classic", {"new": true})
+		await frames(3)
+		var gs: GameScreen = main_scene.current
+		check((gs.game.initial_seed == 4242) == has_seed, "server seed used: %s" % has_seed)
+		if has_seed:
+			var m: Vector2i = gs.game.valid_pulses()[0]
+			gs._on_tap(m.x, m.y)
+			await _settle(gs)
+			check(
+				int(Save.data["resume"]["opts"].get("ranked_seed", -1)) == 4242,
+				"a resumed round keeps its ranked seed"
+			)
+		gs.game.game_over = true
+		gs._finish("GAME OVER")
+		await main_scene.get_tree().create_timer(0.8).timeout
+		await frames(3)
+		var submit := _find_button(gs, "SUBMIT SCORE")
+		check((submit != null) == has_seed, "submit button offered: %s" % has_seed)
+		if has_seed:
+			check(int(svc.seeds["classic"]["seed"]) != 4242, "the next seed is fetched")
+	OnlineService._shared = real
+	svc.clear_session()
 	main_scene.show_menu()
 	await frames(3)
 

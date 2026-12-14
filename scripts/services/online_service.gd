@@ -30,10 +30,13 @@ const SUBMIT_ERRORS := [
 	"wrong_day",
 	"wrong_rules_version",
 	"log_too_large",
+	"unknown_seed",
 	"score_mismatch",
 	"run_not_finished",
 	"server_error",
 ]
+## The client gives a fetched seed back a little before the server would drop it (24 hours).
+const SEED_LIFE_SECONDS := 23 * 3600
 ## Markers in an auth error answer which mean that the stored refresh token will never work again.
 const DEAD_SESSION_MARKERS := [
 	"invalid_grant",
@@ -129,6 +132,9 @@ var refresh_token := ""
 var expires_at := 0
 ## Cloud save revision this device last stored locally.
 var save_revision := 0
+## Seeds fetched for the next ranked round, per mode: {"seed": int, "at": unix time}.
+var seeds := {}
+var _fetching := {}
 ## True while a sign-in, sync, submission, sign-out or deletion is running. A second one is refused.
 var busy := false
 var _refreshing := false
@@ -219,6 +225,13 @@ func load_session() -> bool:
 	refresh_token = parsed["refresh_token"]
 	var rev: Variant = parsed.get("save_revision", 0)
 	save_revision = maxi(0, int(rev)) if _is_number(rev) else 0
+	seeds = {}
+	var stored: Variant = parsed.get("seeds", {})
+	if stored is Dictionary:
+		for mode in stored:
+			var entry: Variant = stored[mode]
+			if entry is Dictionary and _is_number(entry.get("seed")) and _is_number(entry.get("at")):
+				seeds[mode] = {"seed": int(entry["seed"]), "at": int(entry["at"])}
 	return signed_in()
 
 
@@ -232,7 +245,12 @@ func _store_session() -> void:
 		return
 	f.store_string(
 		JSON.stringify(
-			{"url": base_url, "refresh_token": refresh_token, "save_revision": save_revision}
+			{
+				"url": base_url,
+				"refresh_token": refresh_token,
+				"save_revision": save_revision,
+				"seeds": seeds
+			}
 		)
 	)
 	f.close()
@@ -244,6 +262,7 @@ func clear_session() -> void:
 	refresh_token = ""
 	expires_at = 0
 	save_revision = 0
+	seeds = {}
 	for p in [session_path, session_path + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
@@ -623,6 +642,45 @@ func apply_sync(store: SaveStore, before: String, result: Dictionary) -> bool:
 	remember_revision(int(result["revision"]))
 	store.changed.emit()
 	return true
+
+
+# ---- ranked seeds --------------------------------------------------------------------------------------
+
+
+## Ranked rounds other than Daily are built from a seed the server hands out, so that it cannot be picked.
+static func needs_seed(mode: String) -> bool:
+	return mode in GameModes.RANKED and mode != "daily"
+
+
+func _has_fresh_seed(mode: String) -> bool:
+	return seeds.has(mode) and _now() - int(seeds[mode]["at"]) < SEED_LIFE_SECONDS
+
+
+## Fetches the seed for the next round of the mode, unless one is in stock. Safe to call without awaiting.
+func fetch_seed(mode: String) -> void:
+	if not needs_seed(mode) or not configured() or not signed_in():
+		return
+	if _has_fresh_seed(mode) or _fetching.get(mode, false):
+		return
+	_fetching[mode] = true
+	var r: Dictionary = await _send_signed(
+		"POST", "/rest/v1/rpc/issue_ranked_seed", {"p_mode": mode}
+	)
+	_fetching[mode] = false
+	var body: Variant = r["body"]
+	if int(r["status"]) == 200 and body is Dictionary and _is_number(body.get("seed")):
+		seeds[mode] = {"seed": int(body["seed"]), "at": _now()}
+		_store_session()
+
+
+## The stored seed for this mode, or -1. It is handed out once; without one the round stays off the leaderboard.
+func take_seed(mode: String) -> int:
+	if not signed_in() or not _has_fresh_seed(mode):
+		return -1
+	var value := int(seeds[mode]["seed"])
+	seeds.erase(mode)
+	_store_session()
+	return value
 
 
 # ---- scores --------------------------------------------------------------------------------------------

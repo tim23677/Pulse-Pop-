@@ -893,6 +893,9 @@ msgstr "Spiele den Tagespuls an 5 Tagen"
 msgid "Play Daily Pulse once."
 msgstr "Spiele den Tagespuls einmal."
 
+msgid "Played offline, not for the leaderboard"
+msgstr "Offline gespielt, nicht für die Rangliste"
+
 msgid "Pop %d stones (shape: %s), %d pulses to start"
 msgstr "Poppe %d Steine (Form: %s), Start mit %d Pulsen"
 
@@ -1360,6 +1363,9 @@ msgstr "Der Saisonpass kann in dieser Version nicht gekauft werden."
 
 msgid "The server did not answer in time."
 msgstr "Der Server hat nicht rechtzeitig geantwortet."
+
+msgid "The server does not know this round. It cannot be submitted."
+msgstr "Der Server kennt diese Runde nicht. Sie kann nicht eingereicht werden."
 
 msgid "The server has a problem. Try again later."
 msgstr "Der Server hat ein Problem. Versuche es später nochmal."

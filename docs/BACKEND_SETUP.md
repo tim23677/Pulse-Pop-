@@ -13,6 +13,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 | migrations/0001_init.sql | Profiles, cloud save, score table, leaderboard view |
 | migrations/0002_score_verification.sql | Submission ledger, rate limit, server-side write function, tighter privileges |
 | migrations/0003_names_and_purchases.sql | Display name rules, purchase records |
+| migrations/0004_ranked_seeds.sql | Single-use seeds for ranked rounds; deploy together with the matching game and function |
 | functions/verify-purchase/ | Edge Function: records purchases a store confirmed. No store verifier is wired, so it answers `not_configured` |
 | functions/submit-score/ | Edge Function: authenticates, re-plays the run, records it |
 | functions/_shared/ | TypeScript port of the rules and the verifier |

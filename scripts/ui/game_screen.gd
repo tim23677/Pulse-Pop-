@@ -103,7 +103,8 @@ func _start_game() -> void:
 			level_def = Challenges.get_level(level)
 		"boss":
 			level_def = Bosses.get_level(level)
-	var seed_value := GameModes.seed_for(mode, day, level, int(Time.get_ticks_usec() % 2147483647))
+	var local_seed := int(Time.get_ticks_usec() % 2147483647)
+	var seed_value := GameModes.seed_for(mode, day, level, int(opts.get("ranked_seed", local_seed)))
 	game.setup(seed_value, cfg)
 
 
@@ -641,10 +642,21 @@ func _show_result(title: String, summary: Dictionary, won: bool, stars: int) -> 
 	else:
 		buttons.add_child(UIKit.btn("SHARE RESULT", accent, 120, 44, _share))
 	if OnlineScreen.can_offer(mode, game, summary["practice"], replaying):
-		buttons.add_child(OnlineScreen.submit_button(OnlineService.ranked_run(mode, game, day)))
+		if _has_ranked_seed():
+			buttons.add_child(OnlineScreen.submit_button(OnlineService.ranked_run(mode, game, day)))
+		else:
+			var offline := UIKit.lbl("Played offline, not for the leaderboard", 30, Color(1, 1, 1, 0.6))
+			offline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			offline.custom_minimum_size = Vector2(700, 0)
+			buttons.add_child(offline)
 	buttons.add_child(
 		UIKit.btn("MENU", Color(1, 1, 1, 0.8), 110, 40, func() -> void: main.show_menu())
 	)
+
+
+## Daily has its seed from the day; other ranked rounds need the one from the server.
+func _has_ranked_seed() -> bool:
+	return not OnlineService.needs_seed(mode) or int(opts.get("ranked_seed", -1)) == game.initial_seed
 
 
 func _share() -> void:
@@ -756,6 +768,8 @@ func _resume_opts() -> Dictionary:
 	o["great"] = great_pulses
 	if _ad_used:
 		o["ad_used"] = 1
+	if opts.has("ranked_seed"):
+		o["ranked_seed"] = int(opts["ranked_seed"])
 	return o
 
 

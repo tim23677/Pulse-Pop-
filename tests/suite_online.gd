@@ -21,6 +21,7 @@ class MockTransport:
 	var issued := 0
 	## Number of save_cloud calls that another device gets in ahead of.
 	var conflicts := 0
+	var next_seed := 500
 	var valid_token := ""
 	var refresh_reply: Dictionary = {}
 	var delete_status := 204
@@ -70,6 +71,9 @@ class MockTransport:
 			return {"status": 204, "body": null}
 		if url.ends_with("/rpc/delete_my_account"):
 			return {"status": delete_status, "body": null}
+		if url.ends_with("/rpc/issue_ranked_seed"):
+			next_seed += 1
+			return {"status": 200, "body": {"seed": next_seed}}
 		if url.ends_with("/functions/v1/submit-score"):
 			return submit_reply
 		if url.contains("/rest/v1/saves"):
@@ -111,6 +115,7 @@ func run(t: Object) -> void:
 	_urls_and_config(t)
 	await _service(t)
 	await _session_tests(t)
+	await _seed_tests(t)
 	await _sync_tests(t)
 	await _recovery_tests(t)
 	await _account_tests(t)
@@ -321,6 +326,34 @@ func _session_tests(t: Object) -> void:
 		answers.size() == 2 and answers[0]["ok"] and answers[1]["ok"],
 		"both requests succeed after the shared renewal"
 	)
+
+
+func _seed_tests(t: Object) -> void:
+	print("[online seeds]")
+	_wipe()
+	var tr := MockTransport.new()
+	var s := _svc(tr)
+	await s.fetch_seed("classic")
+	t.check(tr.requests.is_empty() and s.take_seed("classic") == -1, "signed out: no seed")
+	await s.sign_in_anonymously()
+	await s.fetch_seed("classic")
+	await s.fetch_seed("classic")
+	await s.fetch_seed("daily")
+	await s.fetch_seed("zen")
+	t.check(tr.requests.size() == 2, "one request, none while a seed is in stock or for unseeded modes")
+	var later := _svc(tr)
+	later.load_session()
+	t.check(later.take_seed("classic") == 501, "the fetched seed survives a restart")
+	t.check(later.take_seed("classic") == -1, "a seed is handed out once")
+	var third := _svc(tr)
+	third.load_session()
+	t.check(third.take_seed("classic") == -1, "a used seed is not restored")
+	await s.fetch_seed("survival")
+	s.seeds["survival"]["at"] = 0
+	t.check(s.take_seed("survival") == -1, "an old seed is not used")
+	tr.reachable = false
+	await s.fetch_seed("endless")
+	t.check(s.take_seed("endless") == -1, "offline: no seed, the round stays local")
 
 
 func _sync_tests(t: Object) -> void:
