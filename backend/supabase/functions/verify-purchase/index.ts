@@ -1,9 +1,10 @@
 // Edge Function entry point: POST /functions/v1/verify-purchase with the player's access token.
-// No store verifier is wired yet: the function answers "not_configured" and grants nothing until the publisher
-// adds one that uses the Google Play Developer API / App Store Server API with their own credentials.
+// The store checks are switched on by setting the publisher's credentials as function secrets (see
+// docs/BACKEND_SETUP.md). Without them the function answers "not_configured" and grants nothing.
 
 import { type Env } from "../_shared/handler.ts";
 import { handleVerifyPurchase } from "../_shared/purchase.ts";
+import { createStoreVerifier, type StoreConfig } from "../_shared/stores.ts";
 
 declare const Deno: {
   readonly env: { get(name: string): string | undefined };
@@ -20,4 +21,22 @@ function readEnv(): Env {
 
 const env = readEnv();
 
-Deno.serve((req: Request) => handleVerifyPurchase(req, { env, fetch, verifier: null }));
+function readStores(): StoreConfig {
+  const get = (name: string): string => Deno.env.get(name) ?? "";
+  const serviceAccount = get("GOOGLE_PLAY_SERVICE_ACCOUNT");
+  const packageName = get("GOOGLE_PLAY_PACKAGE");
+  const apple = {
+    bundleId: get("APPLE_BUNDLE_ID"),
+    issuerId: get("APPLE_ISSUER_ID"),
+    keyId: get("APPLE_KEY_ID"),
+    privateKey: get("APPLE_PRIVATE_KEY"),
+  };
+  return {
+    ...(serviceAccount && packageName ? { google: { serviceAccount, packageName } } : {}),
+    ...(Object.values(apple).every((v) => v !== "") ? { apple } : {}),
+  };
+}
+
+const verifier = createStoreVerifier(readStores(), fetch);
+
+Deno.serve((req: Request) => handleVerifyPurchase(req, { env, fetch, verifier }));

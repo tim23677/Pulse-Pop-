@@ -64,7 +64,7 @@ async function verify(req: Request, deps: PurchaseDeps): Promise<Response> {
     p_product: claim.productId,
   });
   if (saved.status === "used_by_other") return reply(409, { valid: false, error: "used_by_other" });
-  if (saved.status !== "recorded" && saved.status !== "already_owned") throw new Error("unknown database status");
+  if (saved.status !== "recorded" && saved.status !== "already_owned" && saved.status !== "transferred") throw new Error("unknown database status");
   return reply(200, { valid: true, product_id: claim.productId, transaction_id: claim.transactionId });
 }
 

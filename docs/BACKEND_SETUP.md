@@ -15,6 +15,7 @@ IMPLEMENTED and tested against mocks and a local stub server only.
 | migrations/0003_names_and_purchases.sql | Display name rules, purchase records |
 | migrations/0004_ranked_seeds.sql | Single-use seeds for ranked rounds; deploy together with the matching game and function |
 | migrations/0005_name_moderation.sql | Unique default names, word filter, name reports (review `name_reports`, extend `blocked_name_parts`) |
+| migrations/0006_purchase_transfer.sql | Moves a verified purchase to the new guest account after a reinstall |
 | functions/verify-purchase/ | Edge Function: records purchases a store confirmed. No store verifier is wired, so it answers `not_configured` |
 | functions/submit-score/ | Edge Function: authenticates, re-plays the run, records it |
 | functions/_shared/ | TypeScript port of the rules and the verifier |
@@ -140,3 +141,18 @@ backend/supabase/tests/run_rls_tests.sh   # needs a local Postgres server packag
 
 The server accepts only its own rules version, so deploy the function together with the game release that
 changes the rules.
+
+## Store verification (verify-purchase)
+
+Set these as function secrets (`supabase secrets set NAME=value`), never in a file of this repository:
+
+| Secret | Content |
+|---|---|
+| GOOGLE_PLAY_PACKAGE | the app id in Google Play |
+| GOOGLE_PLAY_SERVICE_ACCOUNT | JSON key of a service account with access to the app in the Play Console |
+| APPLE_BUNDLE_ID | the bundle id |
+| APPLE_ISSUER_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY | an in-app purchase key from App Store Connect |
+
+The `transaction_id` the game sends is the order id (Google) or the transaction id (Apple); `receipt` is the
+purchase token on Google. The function does not acknowledge Google purchases; the billing plugin in the game
+has to do that within three days, otherwise Google refunds them. Not tested against the real stores.

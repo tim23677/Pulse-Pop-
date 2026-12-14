@@ -52,6 +52,7 @@ test("rejected, mismatching, foreign and malformed claims grant nothing", async 
   assert.equal(swapped.status, 422);
   assert.equal(swapped.recorded.length, 0);
   assert.equal((await run(OK, CLAIM, "used_by_other")).status, 409);
+  assert.equal((await run(OK, CLAIM, "transferred")).status, 200);
   assert.equal((await run(OK, { ...CLAIM, product_id: "coins" })).status, 400);
   assert.equal((await run(OK, CLAIM, "recorded", "forged.user.token")).status, 401);
 });
