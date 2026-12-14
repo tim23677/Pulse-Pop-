@@ -1,5 +1,5 @@
 // Local test server for tests/online_http_test.gd. It listens on 127.0.0.1 only and exits after 90 seconds.
-// /functions/v1/submit-score runs the real handler; only auth and the two database functions are faked.
+// /functions/v1/submit-score runs the real handler; only auth and the database functions are faked.
 // Usage: node --experimental-strip-types tests/online_stub_server.mjs <file to write the port to>
 
 import { createServer } from "node:http";
@@ -12,7 +12,7 @@ async function fakeFetch(url, init) {
   const json = (body) => new Response(JSON.stringify(body), { status: 200 });
   if (url.endsWith("/auth/v1/user")) return init.headers.Authorization === "Bearer access-1" ? json({ id: "u1" }) : new Response("", { status: 401 });
   if (url.endsWith("/rpc/register_score_attempt")) return json({ allowed: true, server_epoch: Math.floor(Date.now() / 1000) });
-  if (url.endsWith("/rpc/record_verified_score")) return json({ status: "recorded" });
+  if (url.endsWith("/rpc/record_ranked_score")) return json({ status: "recorded" });
   return new Response("", { status: 404 });
 }
 
