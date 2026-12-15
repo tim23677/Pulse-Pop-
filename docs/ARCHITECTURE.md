@@ -9,7 +9,7 @@ scripts/services/   AdPolicy, AdService, PurchaseService, Analytics, SaveMerge, 
 scripts/ui/         main, screens (one file per page in pages/), game_screen (HUD, overlays, replay, saving in game/), tutorial_screen, board_view, stone_node, ring_fx, background_fx, ui_kit
 tests/              run_tests.gd and suite_*.gd (unit and simulation), ui_smoke.tscn, shots.tscn (screenshots)
 tools/              run_all_tests.sh, security_check.sh, solve_challenges.gd
-backend/supabase/   migrations 0001 to 0006, Edge Functions submit-score (TypeScript port of the rules) and verify-purchase (not deployed)
+backend/supabase/   migrations 0001 to 0007, Edge Functions submit-score (TypeScript port of the rules), verify-purchase and crash-report (not deployed)
 ```
 
 ## Rules and presentation are separate
@@ -19,9 +19,11 @@ so they run headless in tests, in bots and in the solver. Every game is a pure f
 is the basis for challenge solutions. The server check is a TypeScript port of the ranked rules; `tools/make_vectors.gd` records runs from
 the GDScript rules and CI fails if the port or the recorded vectors drift apart.
 
+GameScreen owns a MoveHint instance. The worker receives copied board arrays and a deep copy of configuration. The main thread checks the current position before displaying a result. An exact snapshot comparison protects the single cached result against hash collisions. Screen exit cancels and joins outstanding work. BoardGesture tracks one press through release or cancellation.
+
 ## Persistence
 One file `user://pulse_pop_save.dat`: first line `PULSEPOP2 <sha256 of body>`, then JSON. A save writes a temp file, reads it back and
-verifies the checksum, copies the previous file to `.bak`, then renames. A file with a wrong checksum is copied to `.corrupt` and the
+verifies the checksum, checks a staged copy of the previous valid generation in `.bak.tmp`, rotates it to `.bak`, then renames the new file. A failed rotation aborts the write. A file with a wrong checksum is copied to `.corrupt` and the
 backup is tried; a file from a newer format is copied to `.future` and never overwritten silently. v1 files (`pulse_pop_save.json`) are
 migrated and kept as `.v1.bak`. Loaded data is sanitised (ranges, unknown ids). The checksum finds accidental damage, it does not stop a
 player from editing their own file.
