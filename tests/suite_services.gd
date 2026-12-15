@@ -100,6 +100,14 @@ func _purchases(t: Object) -> void:
 		not bool((await svc.buy(d, "remove_ads"))["ok"]), "verification for another product is rejected"
 	)
 	t.check(not bool((await svc.buy(d, "bogus"))["ok"]), "unknown product rejected")
+	svc.verifier = func(p: String, _r: String, tx: String) -> Dictionary:
+		return {"valid": "false", "product_id": p, "transaction_id": tx}
+	t.check(not (await svc.buy(d, "season_pass")).ok, "non-boolean verification cannot grant")
+	svc.provider = PurchaseService.TestProvider.new()
+	(svc.provider as PurchaseService.TestProvider).owned = [
+		null, {}, {"product_id": "season_pass", "receipt": "", "transaction_id": "x"},
+		{"product_id": "remove_ads", "receipt": "r", "transaction_id": "t-remove_ads"}
+	]
 	var fresh := SaveStore.default_data()
 	svc.verifier = func(p: String, _r: String, tx: String) -> Dictionary:
 		return {"valid": true, "product_id": p, "transaction_id": tx}
