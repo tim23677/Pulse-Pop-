@@ -201,16 +201,21 @@ func _read_json(p: String) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
-func _copy_file(from: String, to: String) -> void:
+func _copy_file(from: String, to: String) -> bool:
 	var src := FileAccess.open(from, FileAccess.READ)
 	if src == null:
-		return
-	var bytes := src.get_buffer(src.get_length())
+		return false
+	var length := src.get_length()
+	var bytes := src.get_buffer(length)
 	src.close()
+	if bytes.size() != length:
+		return false
 	var dst := FileAccess.open(to, FileAccess.WRITE)
-	if dst != null:
-		dst.store_buffer(bytes)
-		dst.close()
+	if dst == null:
+		return false
+	var written := dst.store_buffer(bytes)
+	dst.close()
+	return written
 
 
 ## Upgrades older data in place. Never deletes progress.
@@ -552,9 +557,23 @@ func save() -> bool:
 		DirAccess.remove_absolute(tmp)
 		return false
 	# only a readable file may replace the backup, otherwise a damaged file would destroy it
-	if _read_file(path).has("data"):
-		_copy_file(path, path + ".bak")
+	if _read_file(path).has("data") and not _rotate_backup():
+		push_warning("Pulse Pop: backup failed, keeping previous save")
+		DirAccess.remove_absolute(tmp)
+		return false
 	return DirAccess.rename_absolute(tmp, path) == OK
+
+
+## Never truncate the last backup if storage runs out during rotation.
+func _rotate_backup() -> bool:
+	var backup := path + ".bak"
+	var staging := backup + ".tmp"
+	if _copy_file(path, staging) and _read_file(staging).has("data"):
+		if DirAccess.rename_absolute(staging, backup) == OK:
+			return true
+	if FileAccess.file_exists(staging):
+		DirAccess.remove_absolute(staging)
+	return false
 
 
 func reset_all() -> void:

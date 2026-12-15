@@ -13,7 +13,7 @@ func _store() -> SaveStore:
 
 
 func _clean() -> void:
-	for suffix in ["", ".bak", ".tmp", ".corrupt", ".future"]:
+	for suffix in ["", ".bak", ".bak.tmp", ".tmp", ".corrupt", ".future"]:
 		DirAccess.remove_absolute(TMP + suffix)
 	for p in ["user://test_legacy.json", "user://test_legacy.json.v1.bak"]:
 		DirAccess.remove_absolute(p)
@@ -38,6 +38,7 @@ func run(t: Object) -> void:
 	_time_bonus(t)
 	_newer_file_is_protected(t)
 	_corrupt_main_keeps_backup(t)
+	_backup_failure(t)
 	_resume_slot(t)
 	_daily_counts_once(t)
 	_review_findings(t)
@@ -650,4 +651,29 @@ func _growth(t: Object) -> void:
 		"a new day pushes out the oldest"
 	)
 	_clean()
+	s.free()
+
+
+func _backup_failure(t: Object) -> void:
+	print("[save backup failure]")
+	_clean()
+	var s := _store()
+	s.load_data()
+	s.data["xp"] = 100
+	t.check(s.save(), "first generation saved")
+	s.data["xp"] = 200
+	t.check(s.save(), "second generation saved")
+	var main := FileAccess.get_file_as_string(TMP)
+	var backup := FileAccess.get_file_as_string(TMP + ".bak")
+	# A directory at the staging path reliably simulates an unwritable backup.
+	var staging := TMP + ".bak.tmp"
+	t.check(DirAccess.make_dir_absolute(staging) == OK, "block backup staging")
+	s.data["xp"] = 300
+	t.check(not s.save(), "failed backup aborts the write")
+	t.check(FileAccess.get_file_as_string(TMP) == main, "failed backup preserves main")
+	t.check(FileAccess.get_file_as_string(TMP + ".bak") == backup, "old backup intact")
+	t.check(not FileAccess.file_exists(TMP + ".tmp"), "failed save removes pending write")
+	DirAccess.remove_absolute(staging)
+	t.check(s.save(), "retry succeeds after storage recovers")
+	t.check(FileAccess.get_file_as_string(TMP + ".bak") == main, "retry rotates backup")
 	s.free()
