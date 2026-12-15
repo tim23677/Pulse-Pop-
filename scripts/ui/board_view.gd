@@ -19,7 +19,8 @@ var layer: Node2D
 var cs := 100.0
 var origin := Vector2.ZERO
 var preview := Vector2i(-1, -1)
-var pressing := false
+const Gesture := preload("res://scripts/ui/board_gesture.gd")
+var _gesture := Gesture.new()
 var hint_cell := Vector2i(-1, -1)
 var show_moves := true
 ## Also outline the later chain steps and name the points (setting, off by default).
@@ -49,11 +50,13 @@ func _ready() -> void:
 
 
 func bind(g: PulseGame) -> void:
+	cancel_input()
 	game = g
 	sync_all()
 
 
 func _relayout() -> void:
+	cancel_input()
 	cs = minf(size.x, size.y) / PulseGame.SIZE
 	origin = (size - Vector2(cs, cs) * PulseGame.SIZE) / 2.0
 	if layer != null:
@@ -249,33 +252,35 @@ func float_note(text: String, tint: Color) -> void:
 	_float_text(text, Vector2(size.x / 2.0, cs * 0.3), tint, 1.0)
 
 
-func _cell_at(pos: Vector2) -> Vector2i:
-	var p := (pos - origin) / cs
-	var c := int(floor(p.x))
-	var r := int(floor(p.y))
-	if PulseGame.in_bounds(r, c):
-		return Vector2i(r, c)
-	return Vector2i(-1, -1)
+func cancel_input() -> void:
+	_gesture.cancel()
+	preview = Gesture.NONE
+	_preview_key = Gesture.NONE
+	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE]:
+		cancel_input()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		cancel_input()
 
 
 func _gui_input(event: InputEvent) -> void:
-	hint_cell = Vector2i(-1, -1) if event is InputEventMouseButton and event.pressed else hint_cell
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			pressing = true
-			preview = _cell_at(event.position) if not busy else Vector2i(-1, -1)
+		var cell := Gesture.cell_at(event.position, origin, cs)
+		var tapped := _gesture.button(event, cell)
+		if _gesture.active:
+			hint_cell = Gesture.NONE
+			preview = cell if not busy else Gesture.NONE
 			queue_redraw()
 		else:
-			pressing = false
-			var cell := _cell_at(event.position)
-			preview = Vector2i(-1, -1)
-			_preview_key = Vector2i(-1, -1)
-			queue_redraw()
-			# also while animating: the screen decides whether to keep or drop the tap
-			if cell.x >= 0:
-				cell_tapped.emit(cell.x, cell.y)
-	elif event is InputEventMouseMotion and pressing and not busy:
-		var cell := _cell_at(event.position)
+			cancel_input()
+			# The screen owns the single buffered tap during playback.
+			if tapped != Gesture.NONE:
+				cell_tapped.emit(tapped.x, tapped.y)
+	elif event is InputEventMouseMotion and _gesture.active and not busy:
+		var cell := Gesture.cell_at(event.position, origin, cs)
 		if cell != preview:
 			preview = cell
 			queue_redraw()

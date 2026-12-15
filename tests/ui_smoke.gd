@@ -252,6 +252,9 @@ func _extra_checks(main_scene: Control) -> void:
 		"undo restores the previous state"
 	)
 	gs._hint()
+	var hint_deadline := Time.get_ticks_msec() + 2000
+	while gs.board.hint_cell.x < 0 and Time.get_ticks_msec() < hint_deadline:
+		await frames(1)
 	check(gs.board.hint_cell.x >= 0, "hint highlights a cell")
 	# resume: leave mid-round, then resume from the menu
 	gs._on_tap(m.x, m.y)

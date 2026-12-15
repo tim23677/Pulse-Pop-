@@ -27,6 +27,7 @@ var processing := false
 var queued_tap := Vector2i(-1, -1)
 var undo_btn: Button
 var hint_btn: Button
+var _hints := MoveHint.new()
 var ad_btn: Button
 var _ad_used := false
 var great_pulses := 0
@@ -127,7 +128,15 @@ func _replay_bar(accent: Color) -> HBoxContainer:
 	return ReplayView.bar(self, accent)
 
 
+func _exit_tree() -> void:
+	_hints.shutdown()
+
+
 func _process(delta: float) -> void:
+	if _hints.pending():
+		if finished or paused or processing or board.busy or overlay != null:
+			_hints.cancel()
+		_show_hint(_hints.poll(game))
 	if finished or paused:
 		return
 	if started:
@@ -212,7 +221,10 @@ func _rewarded_undo() -> void:
 func _hint() -> void:
 	if replaying or finished or paused or processing or board.busy or overlay != null:
 		return
-	var cell := game.suggest()
+	_show_hint(_hints.request(game))
+
+
+func _show_hint(cell: Vector2i) -> void:
 	if cell.x >= 0:
 		board.show_hint(cell)
 		Sfx.play("tap", 1.2)
@@ -269,10 +281,11 @@ func _on_tap(row: int, col: int) -> void:
 		)
 	if bool(sm["perfect"]):
 		board.float_note(Loc.t("PERFECT CLEAR!"), Color(1, 0.9, 0.3))
-	var pulse_tw := create_tween()
-	score_label.pivot_offset = score_label.size / 2.0
-	pulse_tw.tween_property(score_label, "scale", Vector2(1.06, 1.06), 0.08)
-	pulse_tw.tween_property(score_label, "scale", Vector2.ONE, 0.12)
+	if not board.low_fx:
+		var pulse_tw := create_tween()
+		score_label.pivot_offset = score_label.size / 2.0
+		pulse_tw.tween_property(score_label, "scale", Vector2(1.06, 1.06), 0.08)
+		pulse_tw.tween_property(score_label, "scale", Vector2.ONE, 0.12)
 	await board.play(res["events"])
 	if not is_inside_tree():
 		return
