@@ -130,6 +130,8 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path . -s tools/bench.gd 2>&1 | tee benchmark.log
+          godot --headless --path . -s tools/profile_rules.gd 2>&1 | tee -a benchmark.log
+          grep -q '^PROFILE chains=' benchmark.log
           grep -q '^BENCH games=' benchmark.log
           grep -q '^BENCH suggest_ms=' benchmark.log
           grep -q '^BENCH valid_pulses_us=' benchmark.log
