@@ -15,7 +15,7 @@ Nothing in this project is VERIFIED on a real device. All checks ran headless or
 - Haptics, audio output, touch, safe areas and frame rate were never tried on a device.
 
 ## Online features
-- Supabase: migrations 0001 to 0006, the Edge Functions `submit-score` and `verify-purchase`, the client (guest sign-in,
+- Supabase: migrations 0001 to 0007, the Edge Functions `submit-score` and `verify-purchase` plus `crash-report`, the client (guest sign-in,
   cloud sync, submission, leaderboards, display name, e-mail recovery, account deletion) and the online page are IMPLEMENTED and TESTED locally (local Postgres, mocks, a stub server).
   Nothing is deployed and nothing ran against a real Supabase project.
 - The online page is hidden unless an operator places `user://online_config.json` on the device. Android INTERNET is off, the

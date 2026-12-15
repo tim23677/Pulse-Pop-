@@ -252,6 +252,9 @@ func _extra_checks(main_scene: Control) -> void:
 		"undo restores the previous state"
 	)
 	gs._hint()
+	var hint_deadline := Time.get_ticks_msec() + 2000
+	while gs.board.hint_cell.x < 0 and Time.get_ticks_msec() < hint_deadline:
+		await frames(1)
 	check(gs.board.hint_cell.x >= 0, "hint highlights a cell")
 	# resume: leave mid-round, then resume from the menu
 	gs._on_tap(m.x, m.y)
@@ -366,6 +369,12 @@ func _consent_checks(main_scene: Control) -> void:
 	main_scene.show_screen("settings")
 	await frames(3)
 	check(_find_button(main_scene.current, "Privacy choices") != null, "changeable in settings")
+	main_scene.show_screen("consent")
+	await frames(3)
+	check(main_scene.current.find_children("*", "SpinBox", true, false).is_empty(), "no second age entry")
+	_find_button(main_scene.current, "SAVE CHOICE").pressed.emit()
+	await frames(3)
+	check(Consent.ads_allowed(Save.data["settings"]), "editing preferences preserves adult status")
 
 
 ## A tap ends the splash at once; the timer that is still running must not switch screens again.

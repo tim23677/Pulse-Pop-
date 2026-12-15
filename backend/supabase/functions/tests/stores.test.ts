@@ -101,3 +101,16 @@ test("a store that is not configured grants nothing", async () => {
   const check = createStoreVerifier({ apple: CONFIG.apple }, fetch);
   assert.equal((await check!(GOOGLE)).valid, false);
 });
+
+test("missing Google OAuth token stops before the purchase lookup", async () => {
+  let calls = 0;
+  const verifier = createStoreVerifier(CONFIG, async (_url, init) => {
+    calls++;
+    assert.ok(init?.signal);
+    assert.equal(init.redirect, "error");
+    return Response.json({});
+  });
+  assert.ok(verifier);
+  await assert.rejects(verifier(GOOGLE), /Missing Google access token/);
+  assert.equal(calls, 1);
+});

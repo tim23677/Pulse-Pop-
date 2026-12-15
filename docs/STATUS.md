@@ -1,6 +1,6 @@
 # Stand
 
-Der Stand ist auf vier Dokumente verteilt, ältere Prüfberichte wurden entfernt (sie stehen in der Git-Historie).
+Den Stand des Entwicklungsbranches mit Messwerten, Testumfang und offenen Aufgaben beschreibt [der Engineering-Bericht](ENGINEERING_OVERHAUL_REPORT.md).
 
 | Frage | Dokument |
 |---|---|

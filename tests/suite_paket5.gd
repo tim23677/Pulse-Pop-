@@ -114,6 +114,23 @@ func _crash_log(t: Object) -> void:
 	t.check(c.entries().size() == CrashLog.MAX_ENTRIES, "keeps the entries")
 	t.check(await c.flush({"crash_consent": true, "age_group": "adult"}, ok), "with consent they are sent")
 	t.check(c.entries().is_empty() and sent == [CrashLog.MAX_ENTRIES], "and removed")
+	c.add("/private/name.gd", 3, "tap", "first")
+	var during := func(_batch: Array) -> bool:
+		c.add("/private/name.gd", 3, "tap", "first")
+		c.add("game", 4, "tap", "second")
+		return true
+	await c.flush({"crash_consent": true, "age_group": "adult"}, during)
+	var kept := CrashLog.new(log_path).entries()
+	t.check(kept.size() == 2 and kept[0].count == 1, "new occurrences survive an upload")
+	t.check(not kept.is_empty() and kept[0].file == "?", "private file path removed")
+	c.add("res://scripts/a.gd", -1, "tap", "same")
+	c.add("res://scripts/b.gd", -1, "tap", "same")
+	var reloaded := CrashLog.new(log_path).entries()
+	t.check(reloaded.size() == 4 and reloaded[-1].line == 0, "source identity and valid line")
+	var broken := FileAccess.open(log_path, FileAccess.WRITE)
+	broken.store_string('[{"message":"incomplete"}]')
+	broken.close()
+	t.check(CrashLog.new(log_path).entries().is_empty(), "invalid records ignored")
 	DirAccess.remove_absolute(log_path)
 
 

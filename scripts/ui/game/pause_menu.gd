@@ -10,6 +10,7 @@ static func open(s: GameScreen) -> void:
 	if s.finished or s.paused or not s._summary.is_empty():
 		return
 	s.paused = true
+	s.board.cancel_input()
 	s.queued_tap = Vector2i(-1, -1)
 	var accent := UIKit.accent()
 	s.overlay = ColorRect.new()

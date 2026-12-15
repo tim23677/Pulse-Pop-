@@ -1,3 +1,4 @@
+import { upstream } from "./http.ts";
 // Store checks for verify-purchase: Google Play Developer API and App Store Server API.
 // Credentials are passed in from function secrets; nothing is stored in the repository.
 
@@ -57,17 +58,18 @@ async function googleCheck(
     iat: now,
     exp: now + 600,
   });
-  const tokenRes = await fetcher(GOOGLE_TOKEN_URL, {
+  const tokenRes = await upstream(fetcher, GOOGLE_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }).toString(),
   });
   if (!tokenRes.ok) throw new Error(`Google token service answered ${tokenRes.status}`);
   const { access_token: token } = (await tokenRes.json()) as { access_token?: string };
+  if (typeof token !== "string" || !token.trim()) throw new Error("Missing Google access token");
   const path = [config.packageName, "purchases/products", claim.productId, "tokens", claim.receipt]
     .map((p) => (p === "purchases/products" ? p : encodeURIComponent(p)))
     .join("/");
-  const res = await fetcher(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${path}`, {
+  const res = await upstream(fetcher, `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${path}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (res.status === 400 || res.status === 404 || res.status === 410) return NO;
@@ -93,7 +95,7 @@ async function appleCheck(
   });
   // Production first; a transaction from TestFlight or review exists only in the sandbox.
   for (const host of APPLE_HOSTS) {
-    const res = await fetcher(`${host}/inApps/v1/transactions/${encodeURIComponent(claim.transactionId)}`, {
+    const res = await upstream(fetcher, `${host}/inApps/v1/transactions/${encodeURIComponent(claim.transactionId)}`, {
       headers: { Authorization: `Bearer ${jwt}` },
     });
     if (res.status === 404) continue;

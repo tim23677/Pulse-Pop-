@@ -66,7 +66,7 @@ func buy(data: Dictionary, product_id: String) -> Dictionary:
 	var result: Dictionary
 	@warning_ignore("redundant_await")
 	var res: Dictionary = await provider.purchase(product_id)
-	if bool(res.get("ok", false)):
+	if is_same(res.get("ok"), true) and _has_receipt(res):
 		result = await _grant(data, product_id, String(res["receipt"]), String(res["transaction_id"]))
 	else:
 		result = {"ok": false, "reason": String(res.get("reason", "failed"))}
@@ -82,6 +82,8 @@ func restore(data: Dictionary) -> Dictionary:
 	@warning_ignore("redundant_await")
 	var owned: Array = await provider.restore()
 	for item in owned:
+		if not item is Dictionary or not item.get("product_id") is String or not _has_receipt(item):
+			continue
 		var r: Dictionary = await _grant(
 			data,
 			String(item["product_id"]),
@@ -95,6 +97,13 @@ func restore(data: Dictionary) -> Dictionary:
 	return {"restored": restored}
 
 
+static func _has_receipt(item: Dictionary) -> bool:
+	for field in ["receipt", "transaction_id"]:
+		if not item.get(field) is String or item[field].strip_edges().is_empty():
+			return false
+	return true
+
+
 func _grant(
 	data: Dictionary, product_id: String, receipt: String, tx: String, allow_known: bool = false
 ) -> Dictionary:
@@ -103,13 +112,13 @@ func _grant(
 	@warning_ignore("redundant_await")
 	var v: Dictionary = await verifier.call(product_id, receipt, tx)
 	if (
-		not bool(v.get("valid", false))
-		or String(v.get("product_id", "")) != product_id
-		or String(v.get("transaction_id", "")) != tx
+		not is_same(v.get("valid"), true)
+		or not is_same(v.get("product_id"), product_id)
+		or not is_same(v.get("transaction_id"), tx)
 	):
 		return {"ok": false, "reason": "verification_failed"}
 	var seen: Dictionary = data["entitlements"]["transactions"]
-	if seen.has(tx) and not allow_known:
+	if seen.has(tx) and (not allow_known or seen[tx] != product_id):
 		return {"ok": false, "reason": "duplicate_transaction"}
 	var is_new := not seen.has(tx)
 	seen[tx] = product_id

@@ -1,3 +1,4 @@
+import { upstream } from "./http.ts";
 // HTTP logic of submit-score, separated from Deno so that it can be tested with a fake fetch.
 
 import { MAX_LOG_ENTRIES, parseSubmission, runHash, verifyRun } from "./verify.ts";
@@ -35,32 +36,30 @@ export function reply(status: number, body: Record<string, unknown>): Response {
 export async function readBody(req: Request, limit: number): Promise<string | null> {
   if (req.body === null) return "";
   const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
+  const buffer = new Uint8Array(limit);
   let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > limit) {
-      await reader.cancel();
-      return null;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (size + value.byteLength > limit) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      buffer.set(value, size);
+      size += value.byteLength;
     }
-    chunks.push(value);
+  } finally {
+    reader.releaseLock();
   }
-  const all = new Uint8Array(size);
-  let offset = 0;
-  for (const c of chunks) {
-    all.set(c, offset);
-    offset += c.byteLength;
-  }
-  return new TextDecoder().decode(all);
+  return new TextDecoder().decode(buffer.subarray(0, size));
 }
 
 /** Asks Supabase Auth who owns the token. Returns null unless it is a valid signed-in user. */
 export async function userId(deps: Deps, req: Request): Promise<string | null> {
   const match = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/.exec(req.headers.get("Authorization") ?? "");
   if (match === null) return null;
-  const res = await deps.fetch(`${deps.env.url}/auth/v1/user`, {
+  const res = await upstream(deps.fetch, `${deps.env.url}/auth/v1/user`, {
     headers: { apikey: deps.env.secretKey, Authorization: `Bearer ${match[1]}` },
   });
   if (res.status === 401 || res.status === 403) return null;
@@ -70,13 +69,15 @@ export async function userId(deps: Deps, req: Request): Promise<string | null> {
 }
 
 export async function rpc(deps: Deps, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const res = await deps.fetch(`${deps.env.url}/rest/v1/rpc/${name}`, {
+  const res = await upstream(deps.fetch, `${deps.env.url}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: deps.env.secretKey, "Content-Type": "application/json" },
     body: JSON.stringify(args),
   });
   if (!res.ok) throw new Error(`database function ${name} answered ${res.status}`);
-  return (await res.json()) as Record<string, unknown>;
+  const payload: unknown = await res.json();
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid RPC response");
+  return payload as Record<string, unknown>;
 }
 
 async function submit(req: Request, deps: Deps): Promise<Response> {
@@ -85,9 +86,10 @@ async function submit(req: Request, deps: Deps): Promise<Response> {
 
   // Counted before the body is looked at, so rejected and oversized attempts are limited too.
   const attempt = await rpc(deps, "register_score_attempt", { p_user: uid });
-  if (attempt.allowed !== true) return reply(429, { error: "rate_limited" });
+  if (typeof attempt.allowed !== "boolean") throw new Error("Invalid rate limit response");
+  if (!attempt.allowed) return reply(429, { error: "rate_limited" });
   const now = attempt.server_epoch;
-  if (typeof now !== "number") throw new Error("database did not return the server time");
+  if (typeof now !== "number" || !Number.isSafeInteger(now) || now < 0) throw new Error("database did not return the server time");
 
   const text = await readBody(req, MAX_BODY_BYTES);
   if (text === null) return reply(413, { error: "log_too_large", max_entries: MAX_LOG_ENTRIES });
@@ -115,9 +117,9 @@ async function submit(req: Request, deps: Deps): Promise<Response> {
     p_rules_version: parsed.submission.rulesVersion,
     p_seed: parsed.submission.seed,
   });
-  const status = String(saved.status);
+  const status = saved.status;
+  if (typeof status !== "string" || !Object.hasOwn(STATUS, status)) throw new Error("unknown database status");
   const code = STATUS[status];
-  if (code === undefined) throw new Error("unknown database status");
   if (code !== 200) return reply(code, { error: status });
   return reply(200, {
     status,
@@ -131,9 +133,9 @@ export async function handleSubmitScore(req: Request, deps: Deps): Promise<Respo
   if (req.method !== "POST") return reply(405, { error: "method_not_allowed" });
   try {
     return await submit(req, deps);
-  } catch (error) {
-    // Messages here are our own and hold no token or key; the client gets no detail.
-    console.error("submit-score failed:", error instanceof Error ? error.message : "unknown");
+  } catch {
+    // Network and parsing exceptions may include receipts, URLs or response fragments.
+    console.error("handler request failed");
     return reply(500, { error: "server_error" });
   }
 }

@@ -8,6 +8,7 @@ static func blank(cfg: Dictionary = {}) -> PulseGame:
 
 
 func run(t: Object) -> void:
+	_async_hint(t)
 	_prism(t)
 	_nova(t)
 	_time_stone(t)
@@ -557,3 +558,31 @@ func _mode_simulation(t: Object) -> void:
 	t.check(diverged == 0, "mode simulation: every replay is identical (%d diverged)" % diverged)
 	t.check(unended == 0, "mode simulation: every game terminates (%d did not)" % unended)
 	t.check(invalid_moves == 0, "mode simulation: stuck endings really have no move")
+
+
+func _async_hint(t: Object) -> void:
+	var game := PulseGame.new()
+	game.setup(3)
+	var hints := MoveHint.new()
+	var expected := game.suggest()
+	var state := game.rng.state
+	hints.request(game)
+	hints.request(game)
+	var deadline := Time.get_ticks_msec() + 3000
+	var result := MoveHint.NONE
+	while hints.pending() and Time.get_ticks_msec() < deadline:
+		result = hints.poll(game)
+		OS.delay_msec(1)
+	t.check(result == expected and not hints.pending(), "async hint matches visible-board search")
+	t.check(hints.request(game) == expected and not hints.pending(), "same board hits hint cache")
+	t.check(state == game.rng.state, "worker leaves RNG untouched")
+	game.cfg["range"] = int(game.cfg["range"]) + 1
+	hints.request(game)
+	t.check(hints.pending(), "rule change invalidates cache")
+	game.grid.fill(PulseGame.EMPTY)
+	deadline = Time.get_ticks_msec() + 3000
+	while hints.pending() and Time.get_ticks_msec() < deadline:
+		result = hints.poll(game)
+		OS.delay_msec(1)
+	t.check(result == MoveHint.NONE and not hints.pending(), "discard stale hint")
+	hints.shutdown()
