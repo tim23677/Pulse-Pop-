@@ -9,17 +9,20 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "27 3 * * *"
 
 permissions:
   contents: read
 
 concurrency:
-  group: test-${{ github.workflow }}-${{ github.ref }}
+  group: test-${{ github.event_name }}-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   GODOT_VERSION: "4.5-stable"
-  PULSE_SIM_GAMES: "2000"
+  PULSE_SIM_GAMES: ${{ github.event_name == 'schedule' && '20000' || '2000' }}
+  PULSE_SIM2_GAMES: ${{ github.event_name == 'schedule' && '12000' || '1200' }}
 
 jobs:
   test:
@@ -27,12 +30,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # The Godot zip is cached to save bandwidth, but it is verified against the official
       # SHA512-SUMS.txt of the release on EVERY run, so a poisoned cache entry cannot be used.
       - name: Cache Godot download
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/godot-dl
           key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
@@ -60,7 +65,7 @@ jobs:
           echo "$HOME/godot-bin" >> "$GITHUB_PATH"
 
       - name: Install gdtoolkit
-        run: python3 -m pip install --user "gdtoolkit>=4,<5" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        run: python3 -m pip install --user "gdtoolkit==4.5.0" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Show tool versions
         run: |
@@ -69,9 +74,15 @@ jobs:
 
       # Needed by the HTTP test of the online client and by the server tests below.
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
+
+      - name: Strict TypeScript check of shared server logic
+        run: |
+          npx --yes --package typescript@5.9.3 tsc --noEmit --strict \
+            --allowImportingTsExtensions --target ES2022 --module ESNext \
+            backend/supabase/functions/_shared/*.ts
 
       - name: Import, unit and simulation tests, UI smoke test, lint
         shell: bash
@@ -113,13 +124,25 @@ jobs:
           tests/security_check_test.sh 2>&1 | tee security-output.log
           tools/security_check.sh 2>&1 | tee -a security-output.log
 
+      - name: Record nightly CPU benchmark
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . -s tools/bench.gd 2>&1 | tee benchmark.log
+          grep -q '^BENCH games=' benchmark.log
+          grep -q '^BENCH suggest_ms=' benchmark.log
+          grep -q '^BENCH valid_pulses_us=' benchmark.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error' benchmark.log; then exit 1; fi
+
       - name: Upload test report and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-report
           path: |
             docs/TEST_REPORT.md
             test-output.log
             security-output.log
+            benchmark.log
           if-no-files-found: warn

@@ -36,7 +36,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Check which signing secrets exist
         id: secrets
@@ -60,7 +62,7 @@ jobs:
           fi
 
       - name: Cache Godot downloads
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/godot-dl
           key: godot-${{ env.GODOT_VERSION }}-macos-templates
@@ -132,6 +134,10 @@ jobs:
           security list-keychains -d user -s "$keychain" login.keychain-db
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision")")"
+          [[ "$uuid" =~ ^[0-9A-Fa-f-]{36}$ ]] || exit 1
+          profile="$HOME/Library/MobileDevice/Provisioning Profiles/${uuid}.mobileprovision"
+          [[ ! -e "$profile" ]] || exit 1
+          printf '%s\n' "$uuid" > "$RUNNER_TEMP/installed-profile-uuid"
           cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${uuid}.mobileprovision"
 
       - name: Archive and export IPA with xcodebuild
@@ -169,10 +175,14 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/build.keychain-db" ]; then security delete-keychain "$RUNNER_TEMP/build.keychain-db"; fi
           rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/profile.mobileprovision"
-          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles"
+          if [[ -f "$RUNNER_TEMP/installed-profile-uuid" ]]; then
+            uuid="$(cat "$RUNNER_TEMP/installed-profile-uuid")"
+            [[ "$uuid" =~ ^[0-9A-Fa-f-]{36}$ ]] || exit 1
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${uuid}.mobileprovision"
+          fi
 
       - name: Upload Xcode project
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pulse-pop-xcode-project
           path: export/ios
@@ -180,7 +190,7 @@ jobs:
 
       - name: Upload IPA
         if: steps.secrets.outputs.signed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pulse-pop-ipa
           path: export/ipa/*.ipa
