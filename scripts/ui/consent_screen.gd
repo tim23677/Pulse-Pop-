@@ -13,13 +13,14 @@ static func build(main: Control) -> Control:
 	)
 	content.add_child(UIKit.lbl(intro, 36, Color(1, 1, 1, 0.85)))
 	var now_year: int = Time.get_date_dict_from_system()["year"]
-	var year := SpinBox.new()
-	year.min_value = now_year - 100
-	year.max_value = now_year
-	year.value = now_year
-	year.custom_minimum_size = Vector2(0, 90)
-	year.get_line_edit().add_theme_font_size_override("font_size", int(40 * CosmeticFx.text_scale))
+	var year: SpinBox
 	if not Consent.asked(settings):
+		year = SpinBox.new()
+		year.min_value = now_year - 100
+		year.max_value = now_year
+		year.value = now_year
+		year.custom_minimum_size = Vector2(0, 90)
+		year.get_line_edit().add_theme_font_size_override("font_size", int(40 * CosmeticFx.text_scale))
 		content.add_child(UIKit.lbl("Year of birth", 34, Color.WHITE))
 		content.add_child(year)
 	var choice := {
@@ -44,7 +45,10 @@ static func build(main: Control) -> Control:
 			UIKit.lbl("Not available at your age.", 34, Color(1, 1, 1, 0.6))
 		)
 	var store := func() -> void:
-		Consent.answer(settings, int(year.value), now_year, choice["ads"], choice["analytics"], choice["crashes"])
+		if year == null:
+			Consent.update_choices(settings, choice["ads"], choice["analytics"], choice["crashes"])
+		else:
+			Consent.answer(settings, int(year.value), now_year, choice["ads"], choice["analytics"], choice["crashes"])
 		if not Consent.crash_allowed(settings):
 			Services.crashes.clear()
 		Services.analytics.set_consent(Consent.analytics_allowed(settings))

@@ -369,6 +369,12 @@ func _consent_checks(main_scene: Control) -> void:
 	main_scene.show_screen("settings")
 	await frames(3)
 	check(_find_button(main_scene.current, "Privacy choices") != null, "changeable in settings")
+	main_scene.show_screen("consent")
+	await frames(3)
+	check(main_scene.current.find_children("*", "SpinBox", true, false).is_empty(), "no second age entry")
+	_find_button(main_scene.current, "SAVE CHOICE").pressed.emit()
+	await frames(3)
+	check(Consent.ads_allowed(Save.data["settings"]), "editing preferences preserves adult status")
 
 
 ## A tap ends the splash at once; the timer that is still running must not switch screens again.
