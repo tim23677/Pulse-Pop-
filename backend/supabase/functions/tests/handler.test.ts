@@ -110,3 +110,20 @@ test("duplicates and database failures", async () => {
   assert.equal((await server({ status: "not_improved" }).send(g)).status, 200);
   assert.deepEqual(await server({ fail: true }).send(g), { status: 500, body: { error: "server_error" } });
 });
+
+test("malformed rpc replies never masquerade as rate limits", async () => {
+  for (const payload of [[], null, {}, { allowed: true, server_epoch: -1 }]) {
+    const req = new Request("https://example.invalid", {
+      method: "POST", headers: { Authorization: "Bearer token" }, body: "{}",
+    });
+    const res = await handleSubmitScore(req, {
+      env: ENV,
+      fetch: async (url, init) => {
+        assert.ok(init?.signal);
+        assert.equal(init.redirect, "error");
+        return Response.json(String(url).endsWith("/user") ? { id: USER } : payload);
+      },
+    });
+    assert.equal(res.status, 500);
+  }
+});

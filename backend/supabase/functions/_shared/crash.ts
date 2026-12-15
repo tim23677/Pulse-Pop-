@@ -48,6 +48,7 @@ export async function handleCrashReport(req: Request, deps: Deps): Promise<Respo
       p_platform: platform,
       p_reports: clean,
     });
+    if (answer.status !== "recorded" && answer.status !== "full") throw new Error("Invalid crash response");
     return answer["status"] === "recorded" ? reply(200, { status: "recorded" }) : reply(429, { error: "full" });
   } catch {
     return reply(500, { error: "server_error" });

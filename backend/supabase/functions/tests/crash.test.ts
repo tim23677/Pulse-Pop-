@@ -55,3 +55,7 @@ test("a full table and a database error keep the reports on the device", async (
   assert.equal(await server({ status: "full" }).send(GOOD), 429);
   assert.equal(await server({ fail: true }).send(GOOD), 500);
 });
+
+test("unexpected database status is not a quota rejection", async () => {
+  assert.equal(await server({ status: "unknown" }).send(GOOD), 500);
+});

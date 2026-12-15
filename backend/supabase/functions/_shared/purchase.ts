@@ -72,8 +72,9 @@ export async function handleVerifyPurchase(req: Request, deps: PurchaseDeps): Pr
   if (req.method !== "POST") return reply(405, { error: "method_not_allowed" });
   try {
     return await verify(req, deps);
-  } catch (error) {
-    console.error("verify-purchase failed:", error instanceof Error ? error.message : "unknown");
+  } catch {
+    // Network and parsing exceptions may include receipts, URLs or response fragments.
+    console.error("purchase request failed");
     return reply(500, { valid: false, error: "server_error" });
   }
 }
